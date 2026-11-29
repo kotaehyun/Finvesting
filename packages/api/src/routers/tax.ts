@@ -24,6 +24,7 @@ import {
 import { router, publicProcedure } from "../trpc";
 import { loadHoldings, latestUsdKrw } from "../lib/holdings";
 import { exportTaxLedgerCsv, loadTaxYear } from "../lib/tax";
+import { loadAvailableYears } from "../lib/available-years";
 import {
   parseHometaxJson,
   parseHometaxRows,
@@ -36,6 +37,9 @@ function n(v: string | number | null | undefined): number {
 }
 
 export const taxRouter = router({
+  /** KST 올해부터 거래·체결·배당·이자·급여가 있는 가장 이른 연도까지. */
+  availableYears: publicProcedure.query(({ ctx }) => loadAvailableYears(ctx.db, ctx.userId)),
+
   yearSummary: publicProcedure
     .input(z.object({ year: z.number().int().min(2000).max(2100) }))
     .query(({ ctx, input }) => loadTaxYear(ctx.db, ctx.userId, input.year)),

@@ -32,6 +32,27 @@ export function seoulCalendarYear(isoOrDate: string): number {
   return Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric" }).format(d));
 }
 
+/** KST 기준 오늘 연도. */
+export function seoulTodayYear(now: Date = new Date()): number {
+  return Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric" }).format(now));
+}
+
+/**
+ * 세금·전표 연도 버튼 목록.
+ * - 데이터가 있으면 오늘 연도부터 earliestYear까지 내림차순
+ * - 데이터가 없으면 [오늘, 작년] 폴백 (A6/B5)
+ */
+export function buildYearChoices(todayYear: number, earliestYear: number | null): number[] {
+  if (!Number.isFinite(todayYear)) return [];
+  if (earliestYear == null || !Number.isFinite(earliestYear)) {
+    return [todayYear, todayYear - 1];
+  }
+  const start = Math.min(Math.trunc(earliestYear), todayYear);
+  const years: number[] = [];
+  for (let y = todayYear; y >= start; y -= 1) years.push(y);
+  return years;
+}
+
 export function isOverseasEquity(input: {
   market: string;
   symbol: string;

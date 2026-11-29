@@ -38,6 +38,7 @@
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
 | 비즈니스 화면 안 메뉴 (B1) | ✅ 비즈니스×라이트·다크: profile 13칸·erp·tax 탭·fund 83·statements 국내/해외·accounting 칩 클릭. 일반 profile은 카드형(erp-menu 0). 좁은 화면·엑셀 ❌ | 2026-11-29 | Cursor |
+| B5 계좌·보유 ERP·연도 목록 | ✅ 비즈 accounts/holdings ERP 껍데기×라이트·다크. 일반 카드형. tax/accounting `availableYears`(로컬은 2026만). 이른 해 다건 UI·좁은 화면 ❌ | 2026-11-29 | Cursor |
 | `/statements` 재무제표 화면 | ✅ 다크 비즈니스. 왼쪽 메뉴·국내 카카오·해외 Apple 제표. 라이트·일반·섹터 편집·읽어주기 ❌ | 2026-11-26 | Grok |
 | `/fundamentals` 기업 숫자 화면 | ✅ 다크 비즈니스. 종목 목록·AAPL 그림·숫자 표 83종·검색 `삼성` 2종. 라이트·일반·AI 응답·ETF ❌ | 2026-11-26 | Grok |
 | `/accounting` 전표 화면 | ✅ 다크 비즈니스. 흰 칸 제거·월급 칩 1건·옆 상세. 라이트·일반·파일 다운로드 ❌ | 2026-11-26 | Grok |

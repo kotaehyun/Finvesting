@@ -137,20 +137,36 @@ export default function HoldingsPage() {
   const busy = create.isPending || ensure.isPending;
 
   return (
-    <div className={personal ? "card-page" : undefined}>
-      <div className={personal ? "card-page-head" : undefined}>
-        <div>
-          <h1 style={personal ? undefined : { marginBottom: 4 }}>{personal ? "내 보유" : "보유 · 체결"}</h1>
-          <p className={personal ? "lead" : "muted"}>
-            {personal
-              ? "산 주식·코인을 적으면 평단과 이익·손실을 보여 줍니다. 시세가 있으면 평가손익도 나옵니다."
-              : "매수·매도를 넣으면 평단·실현손익을 계산합니다. 워커가 모은 최근 종가가 있으면 평가손익도 표시합니다. 순자산의 투자 금액은 보유 평가액과 증권·코인·연금 예수금의 합입니다."}
-          </p>
+    <div className={personal ? "card-page" : "erp wehago holdings-page"}>
+      {personal ? (
+        <div className="card-page-head">
+          <div>
+            <h1>내 보유</h1>
+            <p className="lead">
+              산 주식·코인을 적으면 평단과 이익·손실을 보여 줍니다. 시세가 있으면 평가손익도 나옵니다.
+            </p>
+          </div>
         </div>
-      </div>
-      {!personal && <InvestTrail current="holdings" />}
+      ) : (
+        <div className="erp-titlebar">
+          <h1>
+            <span className="wehago-mark" aria-hidden>보유</span>
+            보유 · 체결
+          </h1>
+          <div className="wehago-title-meta">
+            <a href="/accounts">계좌·거래</a>
+            <a href="/fundamentals">기업 숫자</a>
+          </div>
+        </div>
+      )}
+      {!personal && (
+        <div className="erp-toolbar">
+          <InvestTrail current="holdings" variant="erp" />
+        </div>
+      )}
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <div className={personal ? undefined : "erp-body holdings-erp-body"}>
+      <div className={personal ? "card" : "erp-panel"} style={{ marginBottom: 16 }}>
         <h3>{personal ? "사고팔기 기록 추가" : "체결 추가"}</h3>
         {!accounts.data?.length && <p className="muted">먼저 <a href="/accounts">계좌</a>를 등록하세요.</p>}
         <form onSubmit={onCreate}>
@@ -211,7 +227,7 @@ export default function HoldingsPage() {
         {msg && <p className="muted" style={{ marginTop: 8 }}>{msg}</p>}
       </div>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <div className={personal ? "card" : "erp-panel"} style={{ marginBottom: 16 }}>
         <h3>보유</h3>
         {!h?.positions.length && <p className="muted">아직 열린 포지션이 없습니다.</p>}
         {h && h.totals.openCount > 0 && (
@@ -240,7 +256,7 @@ export default function HoldingsPage() {
         )}
       </div>
 
-      <div className="card">
+      <div className={personal ? "card" : "erp-panel"}>
         <h3>최근 체결</h3>
         {!trades.data?.length && <p className="muted">체결이 없습니다.</p>}
         {!!trades.data?.length && (
@@ -263,6 +279,7 @@ export default function HoldingsPage() {
             </table>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -1826,6 +1826,43 @@
   color: var(--fg);
 }
 
+/* 계좌·보유. 본문은 한 칸. 통장·표 UX는 card.css ledger 규칙을 그대로 쓴다. */
+.ledger-page .erp-body,
+.holdings-page .erp-body { grid-template-columns: 1fr; }
+.ledger-erp-body,
+.holdings-erp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px 12px 16px;
+  overflow: auto;
+  min-height: 0;
+}
+.ledger-page .ledger-accts { margin: 0; }
+.ledger-page .ledger-acct {
+  background: var(--erp-cell);
+  border-color: var(--erp-line);
+  color: inherit;
+}
+.ledger-page .ledger-acct.on {
+  border-color: var(--erp-navy);
+  box-shadow: inset 0 0 0 1px var(--erp-navy);
+}
+.ledger-page .ledger-chips {
+  border-color: var(--erp-line);
+  border-radius: 2px;
+}
+.ledger-page .ledger-chips button.on {
+  background: var(--erp-navy);
+  color: #fff;
+}
+.ledger-page .ledger-book.erp-panel,
+.holdings-page .erp-panel {
+  background: var(--erp-cell);
+  border: 1px solid var(--erp-line);
+  border-radius: 2px;
+}
+
 /* 회계전표. 종류 칩은 셸에 가리지 않는다. 본문은 fund-triangle 흰 칸을 쓰지 않는다. */
 .journal-page .erp-body { grid-template-columns: 1fr; }
 .journal-toolbar { row-gap: 8px; }
