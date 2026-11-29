@@ -11,5 +11,7 @@
 | stash | `git stash drop stash@{0}` | 옛 review-doc-b2 제거 |
 
 ## 검증 못 함
-- FRED 키 발급·`run:once`로 실제 수집 (키 없음)
-- ECOS·DART·NAVER·SEC 발급 절차 문서화 (이번 범위 밖, M7 원안의 추가 제안)
+- FRED·ECOS·DART·NAVER·SEC 키/UA 발급과 `run:once` 실수집 (키 없음)
+
+## 후속 (같은 날)
+- `docs/m7-api-key-setup`: ECOS·DART·NAVER·SEC 절을 `setup.md`에 추가. 문서·링크만 확인, 발급·수집은 안 함

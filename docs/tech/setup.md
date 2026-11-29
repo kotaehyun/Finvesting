@@ -58,6 +58,77 @@ pnpm dev:worker                  # 또는 pnpm --filter @finvesting/worker run:o
 
 출처: [FRED API Key 문서](https://fred.stlouisfed.org/docs/api/api_key.html)
 
+### ECOS (한국은행 거시지표, `ECOS_API_KEY`)
+
+수집 대상: 원/달러·기준금리·CPI·국고채·가계대출 등 (`apps/worker/src/sources/ecos.ts`). 키가 없으면 skip.
+
+1. https://ecos.bok.or.kr/api/ 접속
+2. **OPEN API 인증키 신청** (본인인증·성명·전화번호·이메일 등 사이트 안내에 따름)
+3. 발급된 키를 루트 `.env`에 넣는다.
+
+   ```bash
+   ECOS_API_KEY=여기에_발급받은_키
+   ```
+
+4. 확인: `pnpm --filter @finvesting/worker run:once` 에서 `ecos` 줄이 `skipped`가 아니어야 함.
+
+출처: [한국은행 Open API](https://ecos.bok.or.kr/api/)
+
+### DART / OpenDART (한국 재무·공시, `DART_API_KEY`)
+
+수집 대상: 국내 재무제표·감사의견·기업개황 등 (`apps/worker/src/sources/dart.ts`, `company-profile.ts`). 키가 없으면 skip.
+
+1. https://opendart.fss.or.kr/ 접속 → **인증키 신청/관리 → 인증키 신청**  
+   (바로가기: https://opendart.fss.or.kr/uss/umt/EgovMberInsertView.do )
+2. 이용약관·개인정보 동의 후 개인/기업 구분·이메일·비밀번호·사용환경·용도를 적어 등록
+3. 발급 키는 **인증키 관리**에서 다시 볼 수 있다
+4. 루트 `.env`에 넣는다. 값에 `#`가 있으면 따옴표로 감싼다 (dotenv가 키를 자르지 않게).
+
+   ```bash
+   DART_API_KEY=여기에_발급받은_키
+   ```
+
+5. (선택) 보유·관심 밖 종목은 `DART_TARGETS`에 종목코드 또는 `종목코드:corp_code:이름`
+6. 확인: `run:once`에서 `dart`가 skip이 아니어야 함
+
+출처: [OpenDART](https://opendart.fss.or.kr/)
+
+### NAVER 뉴스 검색 (`NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET`)
+
+수집 대상: 국내 종목 관련 뉴스 제목·링크·요약 (`apps/worker/src/sources/naver-news.ts`, ADR 0057). 본문은 저장하지 않는다. 키가 없으면 skip. 호출은 **NAVER API HUB** 게이트웨이(`naverapihub.apigw.ntruss.com`)다.
+
+1. https://console.ncloud.com 로그인 (네이버클라우드)
+2. **Services → Application Services → NAVER API HUB → Subscription** 에서 서비스 이용 신청·약관 동의
+3. **Application → Application 등록** → 검색(뉴스) API를 포함해 등록
+4. 해당 Application의 **인증 정보**에서 Client ID·Client Secret을 복사
+5. 루트 `.env`:
+
+   ```bash
+   NAVER_CLIENT_ID=여기에_Client_ID
+   NAVER_CLIENT_SECRET=여기에_Client_Secret
+   ```
+
+6. 콘솔에 표시된 호출 한도·무료 기간을 확인한다 (한도는 공지·콘솔이 기준이다)
+7. 확인: `run:once`에서 `naver`/`naver-news`가 skip이 아니어야 함
+
+참고: [뉴스 검색 API 문서](https://developers.naver.com/docs/serviceapi/search/news/news.md) (요청 형식). 새 키 발급 창구는 네이버클라우드 API HUB다.
+
+### SEC EDGAR (`SEC_USER_AGENT`)
+
+수집 대상: 미국 10-K/10-Q·기업개황 (`apps/worker/src/sources/edgar.ts`, `company-profile.ts`). **API 키는 없다.** SEC 정책상 요청 헤더 `User-Agent`에 앱 이름과 연락 이메일이 있어야 한다. 없으면 skip. 요청은 초당 10회를 넘기지 않는다.
+
+1. 쓸 앱 이름과 받을 수 있는 이메일을 정한다
+2. 루트 `.env`에 한 줄 (따옴표 권장):
+
+   ```bash
+   SEC_USER_AGENT="Finvesting your@email.example"
+   ```
+
+3. (선택) `EDGAR_TARGETS`에 티커 또는 `티커:CIK`
+4. 확인: `run:once`에서 `edgar`가 skip이 아니어야 함. `Undeclared Automated Tool`이면 User-Agent 형식을 다시 본다
+
+출처: [Accessing EDGAR Data](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data), [Webmaster FAQ](https://www.sec.gov/about/webmaster-frequently-asked-questions)
+
 ## worker 컨테이너
 
 로컬 개발은 `pnpm dev:worker`다. 이미지로 띄울 때만 아래를 쓴다. DB는 compose 서비스 이름 `db`로 붙고, 기동 즉시 수집은 꺼 둔다(`WORKER_RUN_ON_START=false`). `.env`는 이미지에 넣지 않는다.
