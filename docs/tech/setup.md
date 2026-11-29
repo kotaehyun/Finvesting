@@ -16,8 +16,8 @@
 | 기기  | 경로                                  |
 | --- | ----------------------------------- |
 | 맥북  | `/Users/th/개발/workspace/Finvesting` |
-| 윈도우 | (미정 — 정해지면 여기 기록)                   |
-| 원격  | `https://github.com/kotaehyun/Finvesting` (브랜치 `main`) |
+| 윈도우 | `C:\dev_task\workspace\project\self_project\Finvesting` |
+| 원격  | `https://github.com/kotaehyun/Finvesting` (작업 기준 `dev`) |
 
 
 ## 첫 실행
@@ -31,9 +31,32 @@ pnpm db:generate && pnpm db:migrate
 psql postgresql://finvesting:finvesting@localhost:5432/finvesting -f packages/db/seed/001_default_user.sql
 pnpm dev:web                     # http://127.0.0.1:3000 (로컬만)
 # APP_PASSWORD 가 비어 있으면 로그인 없이 연다. 값을 두면 SESSION_SECRET(32바이트 이상 무작위)으로 서명한 쿠키가 있어야 한다. 비밀번호와 서명 키는 다르다.
+# SESSION_SECRET 생성 예: openssl rand -base64 48
 # 같은 Wi‑Fi의 폰에서 볼 때만: pnpm --filter @finvesting/web dev:lan  → 0.0.0.0:3000
 pnpm dev:worker                  # 또는 pnpm --filter @finvesting/worker run:once 로 1회 수집
 ```
+
+## 외부 API 키 발급
+
+### FRED (미국 거시지표, `FRED_API_KEY`)
+
+수집 대상: 연방기금금리·CPI·국채 2y/10y·달러지수·실업률·VIX (`apps/worker/src/sources/fred.ts`). 키가 없으면 해당 수집은 `FRED_API_KEY not set`으로 건너뛴다.
+
+1. https://fred.stlouisfed.org/ 접속 → 우측 상단 **My Account** → **Create New Account** (구글 또는 이메일로 가입)
+2. 로그인 후 **My Account → API Keys** (주소: https://fredaccount.stlouisfed.org/apikeys)
+3. **Request API Key** 클릭 → 용도 설명란에 입력(예: `personal analysis, Finvesting local app`) → 약관 동의 → **Request API Key**
+4. 발급된 32자리 소문자·숫자 키를 복사 (발급 키는 같은 API Keys 페이지에서 다시 볼 수 있음)
+5. 저장소 루트 `.env`에 한 줄 입력 후 저장. 따옴표·공백 없이 값만:
+
+   ```bash
+   FRED_API_KEY=여기에_발급받은_키
+   ```
+
+6. 확인: `pnpm --filter @finvesting/worker run:once` 실행 시 `fred` 줄이 `skipped`가 아니어야 함. 실패 시 로그의 HTTP 상태를 확인한다.
+
+규칙: 키는 `.env`에만 두고 커밋하지 않는다. 다른 사람과 공유하는 앱이면 사용자마다 자기 키를 쓴다 (FRED 공식 문서 권장).
+
+출처: [FRED API Key 문서](https://fred.stlouisfed.org/docs/api/api_key.html)
 
 ## worker 컨테이너
 

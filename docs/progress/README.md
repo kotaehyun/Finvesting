@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-11-29 — FRED 설정 문서·리뷰 표·stash 정리 (Cursor)
+**한 일**
+- `docs/tech/setup.md`에 FRED 키 발급 절차·경로 표(윈도우·작업 기준 `dev`)·`SESSION_SECRET` 생성 예 반영 (`docs/fred-api-key-setup` 내용)
+- 리뷰 `2026-11-26-mac-claude` B2·B4를 실제 `dev` 머지 상태로 맞춤
+- 쓸모없는 `stash@{0}`(옛 B2/B4 문구) 삭제
+
+**다음 할 일**
+1. 윈도우 `git pull` 후 화면 확인
+2. (요청 시) 국내 DART 재수집·코스닥 APPLY·FRED 키 넣고 worker 수집
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-11-29 — B5 계좌·보유 ERP·연도 목록 (Cursor)
 **한 일**
 - 비즈니스 `/accounts`·`/holdings`에 `erp wehago` 제목줄·본문. 일반은 카드형 유지. 통장·체결 UX는 그대로
