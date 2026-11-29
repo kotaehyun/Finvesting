@@ -164,16 +164,135 @@
   overflow: hidden;
 }
 .statements-personal-nav {
-  display: flex; flex-direction: column; gap: 10px;
+  display: flex; flex-direction: column; gap: 8px;
   padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card);
 }
-.statements-personal-nav .statements-area { display: flex; flex-wrap: wrap; gap: 6px; }
-.statements-personal-nav .statements-tree { max-height: 280px; overflow: auto; }
-.statements-personal-nav .statements-folder,
+/* 전역 button(파란 채움)을 덮어 칩·목록만 남긴다 */
+.statements-personal-nav button {
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.statements-personal-nav .statements-area {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px; margin: 0;
+}
+.statements-personal-nav .statements-area button {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.statements-personal-nav .statements-area button.on {
+  background: var(--user);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.statements-personal-nav .statements-tree {
+  max-height: 320px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.statements-personal-nav .statements-folder-block {
+  border-bottom: 0;
+  padding: 2px 0;
+}
+.statements-personal-nav .statements-folder {
+  width: 100%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 8px 8px 4px;
+}
+.statements-personal-nav .statements-folder.open { color: var(--fg); }
+.statements-personal-nav .statements-folder .chev { opacity: 0.55; }
 .statements-personal-nav .lv2,
 .statements-personal-nav .lv3 {
   color: var(--fg);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
 }
+.statements-personal-nav .lv2 { padding-left: 18px; }
+.statements-personal-nav .lv3 {
+  margin-left: 18px;
+  width: calc(100% - 18px);
+  border-left: 1px solid var(--border);
+  border-radius: 0 8px 8px 0;
+}
+.statements-personal-nav .lv2.on,
+.statements-personal-nav .lv3.on,
+.statements-personal-nav .statements-item.on .lv2 {
+  background: var(--user);
+  color: var(--accent);
+  font-weight: 650;
+}
+.statements-personal-nav .statements-cat-sym,
+.statements-personal-nav .statements-cat-empty {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 12px;
+}
+.statements-personal-nav .lv2.on .statements-cat-sym,
+.statements-personal-nav .lv3.on .statements-cat-sym {
+  color: var(--accent);
+  opacity: 0.85;
+}
+.statements-personal-nav .statements-edit,
+.statements-personal-nav .statements-mini,
+.statements-personal-nav .statements-add button {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.statements-personal-nav .statements-edit.on {
+  background: var(--user);
+  color: var(--accent);
+  border-color: var(--accent);
+  opacity: 1;
+}
+/* 일반 모드 오른쪽 요약도 --erp 흰 칸 대신 카드 변수 */
+.statements-personal .statements-erp-side {
+  background: transparent;
+  border-left: 0;
+  padding: 0;
+  gap: 10px;
+}
+.statements-personal .statements-side-card,
+.statements-personal .statements-side-card.reserved {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.statements-personal .statements-side-card h3 {
+  color: var(--fg);
+  background: var(--bg);
+  border-bottom-color: var(--border);
+}
+.statements-personal .statements-side-card .erp-props th,
+.statements-personal .statements-side-card .erp-props td,
+.statements-personal .statements-side-card .erp-props td.ro {
+  color: var(--fg);
+  background: var(--card);
+}
+.statements-personal .statements-side-card .erp-props th {
+  color: var(--muted);
+  background: var(--bg);
+}
+.statements-personal .statements-side-card .erp-hint { color: var(--muted); }
+.statements-personal .statements-side-card .erp-slip a { color: var(--accent); }
 .profile-personal .erp-props th { color: var(--muted); background: var(--bg); }
 
 @media (max-width: 900px) {

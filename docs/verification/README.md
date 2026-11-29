@@ -41,6 +41,7 @@
 | B5 계좌·보유 ERP·연도 목록 | ✅ 비즈 accounts/holdings ERP 껍데기×라이트·다크. 일반 카드형. tax/accounting `availableYears`(로컬은 2026만). 이른 해 다건 UI·좁은 화면 ❌ | 2026-11-29 | Cursor |
 | FRED setup 문서 (M7) | ✅ `setup.md`에 FRED·경로·SESSION·ECOS·DART·NAVER·SEC. stash@{0} 삭제. 키 발급·실수집 ❌ | 2026-11-29 | Cursor |
 | `/statements` 재무제표 화면 | ✅ 다크 비즈니스. 왼쪽 메뉴·국내 카카오·해외 Apple 제표. 라이트·일반·섹터 편집·읽어주기 ❌ | 2026-11-26 | Grok |
+| `/statements` 일반 내비 정리 | ✅ 일반 다크: 지역 칩·폴더 라벨·고른 항목만 강조(전역 button 파란 채움 제거). 비즈 로드. 라이트·편집 ❌ | 2026-11-29 | Cursor |
 | `/fundamentals` 기업 숫자 화면 | ✅ 다크 비즈니스. 종목 목록·AAPL 그림·숫자 표 83종·검색 `삼성` 2종. 라이트·일반·AI 응답·ETF ❌ | 2026-11-26 | Grok |
 | `/accounting` 전표 화면 | ✅ 다크 비즈니스. 흰 칸 제거·월급 칩 1건·옆 상세. 라이트·일반·파일 다운로드 ❌ | 2026-11-26 | Grok |
 | 은행 계좌 API (ADR 0068) | ⏸ 문서만. 호출 코드 없음. 엔드포인트는 공식 문서 대조 ❌ | 2026-11-26 | Grok |

@@ -25,6 +25,12 @@
   padding: 9px 6px;
   font-weight: 700;
   font-size: 13px;
+  background: transparent;
+  color: inherit;
+}
+.statements-area button.on {
+  background: var(--erp-navy, #0a3d62);
+  color: #fff;
 }
 .statements-tree button,
 .statements-tree a {
@@ -48,7 +54,7 @@
 }
 .statements-tree .lv3.on { font-weight: 600; }
 .erp.wehago .statements-tree .lv3 { color: inherit; }
-.statements-folder-block { border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.statements-folder-block { border-bottom: 1px solid var(--erp-line, rgba(0, 0, 0, 0.06)); }
 .erp-menu .statements-folder,
 .erp-menu .statements-edit,
 .erp-menu .statements-mini { width: auto; }
@@ -63,9 +69,12 @@
   letter-spacing: 0.06em;
   text-align: left;
   white-space: nowrap;
+  background: transparent;
+  color: inherit;
+  border: 0;
 }
 .statements-folder .chev { width: 10px; opacity: 0.7; }
-.erp.wehago .statements-folder { color: var(--erp-label); }
+.erp.wehago .statements-folder { color: var(--erp-label); background: transparent; }
 .erp.wehago .statements-folder.open { color: inherit; }
 .statements-folder-row { display: flex; align-items: center; }
 .statements-folder-row .statements-folder { flex: 1; width: auto; }

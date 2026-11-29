@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-11-29 — 재무제표 일반 내비 정리 (Cursor)
+**한 일**
+- `/statements` 일반 모드 왼쪽 내비가 전역 `button` 파란 채움으로 전부 파랗던 것을 고침. 지역 칩·폴더 라벨·고른 항목만 강조. 오른쪽 요약도 다크에서 흰 칸 대신 카드 변수
+- `feat/statements-nav-clean`. 검증 `docs/verification/2026-11-29-cursor-statements-nav.md`
+
+**다음 할 일**
+1. 윈도우 `git pull` 후 `/statements` 일반 내비 확인
+2. kofia skip 원인(요청 시)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-11-29 — M7 나머지 API 키 발급 절차 (Cursor)
 **한 일**
 - `docs/tech/setup.md`에 ECOS·DART·NAVER(API HUB)·SEC `User-Agent` 발급·설정 절차 추가 (공식 URL만)
