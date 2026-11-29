@@ -176,6 +176,6 @@ git branch -f main origin/main
 | M4 | 낮음 | api overview | 체결 두 번 조회 | |
 | M5 | 낮음 | risk-explain, proactive-alerts, progress | 환율 표기, 알림 링크, 복사된 다음 할 일 | |
 | M6 | 높음 | DB | DART 재수집 요청 | |
-| M7 | 중간 | `docs/fred-api-key-setup` | push + 키 발급 절차 보강 | |
+| M7 | 중간 | `docs/fred-api-key-setup` | push + 키 발급 절차 보강 | 2026-11-29 `setup.md`에 FRED·경로·SESSION 예 반영. ECOS·DART·NAVER·SEC 절차는 아직 |
 | M8 | 중간 | `stash@{0}` | CLAUDE.md만 살림 | |
 | M9 | 중간 | CLAUDE·AGENTS·ChatGPT.md | 이중 작업 방지 규칙, 지금 범위 | |
