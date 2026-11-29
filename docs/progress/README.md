@@ -2,6 +2,19 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-11-29 — B1 화면 안 메뉴 클릭 검증 (Cursor)
+**한 일**
+- Colima·`finvesting-db` 기동 후 Chrome headless로 비즈니스 화면 안 메뉴 클릭 확인. `/profile` 13칸, `/erp` 용역수입·원천세, `/tax` 해외·배당·연말정산, `/fundamentals` 83종·종목 선택, `/statements` 국내·해외, `/accounting` 월급·배당·이자. 라이트·다크. 일반 `/profile`은 카드형
+- 검증 기록 `docs/verification/2026-11-29-cursor-b1.md`, 현황 표 B1 ✅
+
+**다음 할 일**
+1. B5 잔여(장부 ERP화·세금 연도 목록 등) — 리뷰에 낮음으로 남아 있음
+
+**막힌 것**
+- 없음(로컬 DB가 꺼져 있으면 tax 탭·fund/statements 목록이 안 떠 재검증 불가)
+
+---
+
 ## 2026-11-26 — 화면 정리를 dev에 넣음 (Grok)
 **한 일**
 - `feat/globals-css-split`을 `dev`에 머지. 윈도우에서 `git pull` 하면 회계·기업 숫자·재무제표·계좌·세금 화면과 CSS 분리를 이어서 볼 수 있음
