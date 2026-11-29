@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-11-29 — M7 나머지 API 키 발급 절차 (Cursor)
+**한 일**
+- `docs/tech/setup.md`에 ECOS·DART·NAVER(API HUB)·SEC `User-Agent` 발급·설정 절차 추가 (공식 URL만)
+- 리뷰 M7 반영란 갱신
+
+**다음 할 일**
+1. 윈도우 `git pull` 후 화면 확인
+2. (요청 시) 키 넣고 `run:once` 실수집·국내 DART 재수집·코스닥 APPLY
+
+**막힌 것**
+- 없음 (키 발급·실수집은 하지 않음)
+
+---
+
 ## 2026-11-29 — FRED 설정 문서·리뷰 표·stash 정리 (Cursor)
 **한 일**
 - `docs/tech/setup.md`에 FRED 키 발급 절차·경로 표(윈도우·작업 기준 `dev`)·`SESSION_SECRET` 생성 예 반영 (`docs/fred-api-key-setup` 내용)
