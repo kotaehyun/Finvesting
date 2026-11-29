@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { buildYearChoices, seoulTodayYear } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 
 const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
@@ -18,21 +19,27 @@ const SOURCE_LABELS: Record<SourceFilter, string> = {
 
 const SOURCE_MENU: SourceFilter[] = ["all", "transaction", "dividend", "interest", "trade", "payroll"];
 
-function kstYear(): number {
-  return Number(new Date().toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 4));
-}
-
 export default function AccountingPage() {
-  const yearChoices = useMemo(() => {
-    const y = kstYear();
-    return [y, y - 1];
-  }, []);
-  const [selectedYear, setSelectedYear] = useState<number>(() => kstYear());
+  const yearsQuery = trpc.accounting.availableYears.useQuery();
+  const yearChoices = useMemo(
+    () => yearsQuery.data?.years ?? buildYearChoices(seoulTodayYear(), null),
+    [yearsQuery.data?.years],
+  );
+  const [selectedYear, setSelectedYear] = useState<number>(() => seoulTodayYear());
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
   const [sourceType, setSourceType] = useState<SourceFilter>("all");
   const [isExporting, setIsExporting] = useState<string | null>(null);
   const [showChartGuide, setShowChartGuide] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!yearChoices.length) return;
+    if (!yearChoices.includes(selectedYear)) {
+      setSelectedYear(yearChoices[0]!);
+      setSelectedMonth("all");
+      setSelectedVoucher(null);
+    }
+  }, [yearChoices, selectedYear]);
 
   const { data: journal, isLoading, refetch } = trpc.accounting.preview.useQuery({
     year: selectedYear,

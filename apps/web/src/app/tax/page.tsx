@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { pnlTone, signedWon } from "@finvesting/core";
+import { useEffect, useState, useMemo } from "react";
+import { buildYearChoices, pnlTone, seoulTodayYear, signedWon } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
 
@@ -16,19 +16,21 @@ function kstToday(): string {
   return new Date().toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 10);
 }
 
-function kstYear(): number {
-  return Number(kstToday().slice(0, 4));
-}
-
 export default function TaxPage() {
   const mode = useUiMode();
   const personal = mode === "personal";
-  const yearChoices = useMemo(() => {
-    const y = kstYear();
-    return [y, y - 1];
-  }, []);
-  const [selectedYear, setSelectedYear] = useState<number>(() => kstYear());
+  const yearsQuery = trpc.tax.availableYears.useQuery();
+  const yearChoices = useMemo(
+    () => yearsQuery.data?.years ?? buildYearChoices(seoulTodayYear(), null),
+    [yearsQuery.data?.years],
+  );
+  const [selectedYear, setSelectedYear] = useState<number>(() => seoulTodayYear());
   const [activeTab, setActiveTab] = useState<TaxTab>("capital_gains");
+
+  useEffect(() => {
+    if (!yearChoices.length) return;
+    if (!yearChoices.includes(selectedYear)) setSelectedYear(yearChoices[0]!);
+  }, [yearChoices, selectedYear]);
 
   // Summary query
   const { data: summary, isLoading: summaryLoading, refetch: refetchSummary } =

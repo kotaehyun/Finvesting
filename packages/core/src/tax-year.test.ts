@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   OVERSEAS_STOCK_CGT_DEDUCTION_KRW,
   applyTradeLot,
+  buildYearChoices,
   cashTxnsToLedgerRows,
   isOverseasEquity,
   overseasStockCgtPreview,
@@ -34,6 +35,13 @@ describe("해외주식 양도 미리보기", () => {
     expect(isOverseasEquity({ market: "UPBIT", symbol: "BTC", assetClass: "crypto" })).toBe(false);
     expect(isOverseasEquity({ market: "NASDAQ", symbol: "AAPL", assetClass: "stock" })).toBe(true);
     expect(isOverseasEquity({ market: "NYSE", symbol: "SPY", assetClass: "etf" })).toBe(true);
+  });
+
+  it("연도 목록은 데이터 첫 해까지, 없으면 올해·작년", () => {
+    expect(buildYearChoices(2026, null)).toEqual([2026, 2025]);
+    expect(buildYearChoices(2026, 2023)).toEqual([2026, 2025, 2024, 2023]);
+    expect(buildYearChoices(2026, 2026)).toEqual([2026]);
+    expect(buildYearChoices(2026, 2028)).toEqual([2026]);
   });
 
   it("서울 달력 연도를 쓴다", () => {

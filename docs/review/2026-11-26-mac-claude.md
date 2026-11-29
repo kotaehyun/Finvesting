@@ -9,4 +9,4 @@
 | B2 | 높음 | `fix/data-cleanup-rate-period`가 `dev`에 없음 | 머지하지 않음. 사용자 확인 전 |
 | B3 | 중간 | 화면 확인 없이 머지 | `docs/tech/ui.md`, `AGENTS.md`, `CLAUDE.md`, `ChatGPT.md`에 한 줄 |
 | B4 | — | CSS 분리 | 워킹트리에 있음. 분리 이후 화면 CSS가 같은 파일에 더해져 분리만의 커밋으로는 나누지 못함 |
-| B5 | 낮음 | 계좌 제목 삼항, 장부 ERP화, 연도 목록 | 제목은 이미 「계좌 · 거래」 한 문자열. 나머지 둘은 이번 범위 밖 |
+| B5 | 낮음 | 계좌 제목 삼항, 장부 ERP화, 연도 목록 | 제목 완료. 2026-11-29 Cursor: 비즈 accounts/holdings ERP 껍데기 + tax/accounting `availableYears` (`docs/verification/2026-11-29-cursor-b5.md`) |

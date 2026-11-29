@@ -23,12 +23,16 @@ import {
   type ExportJournalRow,
 } from "@finvesting/interop";
 import { router, publicProcedure } from "../trpc";
+import { loadAvailableYears } from "../lib/available-years";
 
 function n(v: string | number | null | undefined): number {
   return v != null ? Number(v) : 0;
 }
 
 export const accountingRouter = router({
+  /** 세금과 같은 규칙의 연도 목록 (거래·체결·배당·이자·급여). */
+  availableYears: publicProcedure.query(({ ctx }) => loadAvailableYears(ctx.db, ctx.userId)),
+
   /**
    * 복식부기 분개 미리보기 및 대차평형 검증
    */

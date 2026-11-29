@@ -33,7 +33,7 @@ function kstToday(): string {
 
 function monthsBefore(iso: string, months: number): string {
   const [y, m, d] = iso.split("-").map(Number);
-  const dt = new Date(y, (m ?? 1) - 1 - months, d ?? 1);
+  const dt = new Date(y ?? 0, (m ?? 1) - 1 - months, d ?? 1);
   const mm = String(dt.getMonth() + 1).padStart(2, "0");
   const dd = String(dt.getDate()).padStart(2, "0");
   return `${dt.getFullYear()}-${mm}-${dd}`;
@@ -49,8 +49,8 @@ function isoDay(value: string | Date): string {
 
 function dayHeading(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  const dt = new Date(y, (m ?? 1) - 1, d ?? 1);
-  return `${y}년 ${m}월 ${d}일 ${WEEK[dt.getDay()]}요일`;
+  const dt = new Date(y ?? 0, (m ?? 1) - 1, d ?? 1);
+  return `${y ?? 0}년 ${m ?? 0}월 ${d ?? 0}일 ${WEEK[dt.getDay()]}요일`;
 }
 
 const TYPES = [
@@ -199,21 +199,30 @@ export default function AccountsPage() {
   const capped = (txns.data?.length ?? 0) >= 200;
 
   return (
-    <div className={personal ? "card-page ledger" : "ledger"}>
-      <div className={personal ? "card-page-head" : "page-head"}>
-        <div>
-          <h1>계좌 · 거래</h1>
-          <p className={personal ? "lead" : "muted"}>
-            통장처럼 계좌를 고르고, 날짜별로 입금·출금을 봅니다. 파일로 가져온 거래만 나옵니다.
-          </p>
-        </div>
-        {!personal && (
-          <div className="row">
-            <a className="starter" href="/accounting">회계 전표 내보내기 (더존/위하고)</a>
+    <div className={personal ? "card-page ledger" : "erp wehago ledger-page"}>
+      {personal ? (
+        <div className="card-page-head">
+          <div>
+            <h1>계좌 · 거래</h1>
+            <p className="lead">
+              통장처럼 계좌를 고르고, 날짜별로 입금·출금을 봅니다. 파일로 가져온 거래만 나옵니다.
+            </p>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="erp-titlebar">
+          <h1>
+            <span className="wehago-mark" aria-hidden>통장</span>
+            계좌 · 거래
+          </h1>
+          <div className="wehago-title-meta">
+            <a href="/accounting">회계전표</a>
+            <a href="/tax">세금</a>
+          </div>
+        </div>
+      )}
 
+      <div className={personal ? undefined : "erp-body ledger-erp-body"}>
       <div className="ledger-accts" role="group" aria-label="내 계좌">
           {list.data?.map((a) => (
             <button
@@ -237,7 +246,7 @@ export default function AccountsPage() {
       {!list.data?.length && !list.isLoading && <p className="muted">아직 계좌가 없습니다. 계좌 추가로 등록하세요.</p>}
 
       {(addOpen || (!list.isLoading && !list.data?.length)) && (
-        <div className="card">
+        <div className={personal ? "card" : "erp-panel"}>
           <h3>계좌 추가</h3>
           <form onSubmit={onCreate} className="field-grid">
             <label>이름<input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 입출금" required /></label>
@@ -257,7 +266,7 @@ export default function AccountsPage() {
       )}
 
       {selected && (
-        <section className="card ledger-book" aria-label={`${selected.name} 거래`}>
+        <section className={personal ? "card ledger-book" : "erp-panel ledger-book"} aria-label={`${selected.name} 거래`}>
           <header className="ledger-hero">
             <div>
               <p className="who">{selected.institution?.trim() || "기관 없음"} · {typeLabel(selected.type)}</p>
@@ -354,6 +363,7 @@ export default function AccountsPage() {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 }

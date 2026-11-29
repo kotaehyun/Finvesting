@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-11-29 — B5 계좌·보유 ERP·연도 목록 (Cursor)
+**한 일**
+- 비즈니스 `/accounts`·`/holdings`에 `erp wehago` 제목줄·본문. 일반은 카드형 유지. 통장·체결 UX는 그대로
+- `tax.availableYears` / `accounting.availableYears`: KST 올해~데이터 첫 해. 없으면 올해·작년. core `buildYearChoices` 테스트
+- `docs/tech/ui.md` 한 줄, 검증 `docs/verification/2026-11-29-cursor-b5.md`
+
+**다음 할 일**
+1. 윈도우에서 `git pull`로 `dev` 받아 계좌·보유·세금 연도 화면 확인
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-11-29 — B1 화면 안 메뉴 클릭 검증 (Cursor)
 **한 일**
 - Colima·`finvesting-db` 기동 후 Chrome headless로 비즈니스 화면 안 메뉴 클릭 확인. `/profile` 13칸, `/erp` 용역수입·원천세, `/tax` 해외·배당·연말정산, `/fundamentals` 83종·종목 선택, `/statements` 국내·해외, `/accounting` 월급·배당·이자. 라이트·다크. 일반 `/profile`은 카드형
