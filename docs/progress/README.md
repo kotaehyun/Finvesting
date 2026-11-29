@@ -16,6 +16,20 @@
 
 ---
 
+## 2026-11-29 — worker run:once 수집 (Cursor)
+**한 일**
+- `pnpm --filter @finvesting/worker run:once` 완료(~38분, exit 0). rss 584·naver 39·ecos 2294·fred 162·yahoo 99·dart 2275·edgar 2530·dart-profile 326·edgar-profile 127·worldbank 16·bis 14. kofia는 parse empty로 skip
+- 검증 `docs/verification/2026-11-29-cursor-worker-once.md`
+
+**다음 할 일**
+1. 웹에서 수집분 화면 확인
+2. kofia 파싱 실패 원인(요청 시)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-11-29 — M7 나머지 API 키 발급 절차 (Cursor)
 **한 일**
 - `docs/tech/setup.md`에 ECOS·DART·NAVER(API HUB)·SEC `User-Agent` 발급·설정 절차 추가 (공식 URL만)
