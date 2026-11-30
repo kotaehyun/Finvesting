@@ -7,9 +7,10 @@
 - core `yearEndWhatIf`·`yearEndLimitProgress`·`daysUntilYearEnd` + `data/tax/year-end-limits.json`
 - `/tax` 연말정산 탭: 한도 막대·지금/바꾼 뒤/차이·12월 31일까지 N일·되돌리기(저장 안 함)
 - ADR 0069. 브랜치 `feat/year-end-what-if` (dev `d6e497a`에서). 로컬 `feat/ui-basics`와 별개
+- 브라우저 일반·비즈 × 라이트·다크 확인. 첫 입력 seed 버그 수정(`baseYeInput`). 연금저축 변경·되돌리기 동작 확인
 
 **다음 할 일**
-1. 일반·비즈 × 라이트·다크 화면 확인 후 push(요청 시)
+1. push·`dev` 머지(요청 시)
 2. N1 월간 결산 / N2 흐름 그림
 
 **막힌 것**

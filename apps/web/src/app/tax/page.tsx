@@ -251,8 +251,24 @@ export default function TaxPage() {
   };
 
   const handleYeInputChange = (key: keyof typeof yeInputs, value: number) => {
+    setYeInputs((prev) => {
+      const src = isYeCustomized
+        ? prev
+        : {
+            grossSalary: baseYeInput.grossSalary,
+            prepaidTax: baseYeInput.prepaidTax,
+            prepaidInsurance: baseYeInput.prepaidInsurance,
+            pensionSavingsContribution: baseYeInput.pensionSavingsContribution ?? 0,
+            irpContribution: baseYeInput.irpContribution ?? 0,
+            housingSubscriptionDeposit: baseYeInput.housingSubscriptionDeposit ?? 0,
+            insurancePremiumPaid: baseYeInput.insurancePremiumPaid ?? 0,
+            creditCardSpent: baseYeInput.creditCardSpent ?? 0,
+            debitCardCashSpent: baseYeInput.debitCardCashSpent ?? 0,
+            dependentsCount: baseYeInput.dependentsCount ?? 0,
+          };
+      return { ...src, [key]: value };
+    });
     setIsYeCustomized(true);
-    setYeInputs((prev) => ({ ...prev, [key]: value }));
   };
 
   const cg = summary?.capitalGainsTax;
