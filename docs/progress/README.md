@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-11-30 — 다가오는 돈 달력 (N3, Cursor)
+**한 일**
+- `feat/money-calendar`: `/calendar` 월 그리드·목록, `calendar.month`
+- core `taxFilingEventsForMonth`(5월 종소세·양도 확정, 8월/2월 예정신고). ADR 0071
+
+**다음 할 일**
+1. 브라우저 일반·비즈 × 라이트·다크 검증
+2. push·`dev` 머지(요청 시)
+3. 반복 지출 후보 제안(나중)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-11-30 — 결산 `/settle` 뼈대 (N1+N2, Cursor)
 **한 일**
 - `feat/settle-report`: 메뉴·`settle.report`·`/settle` 페이지·ADR 0070

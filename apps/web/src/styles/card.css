@@ -2029,3 +2029,46 @@ button.news-stat.on { border-color: var(--accent); }
   opacity: 0.35;
 }
 .settle-flow-arrow { fill: var(--accent); }
+
+/* money calendar (N3) */
+.cal-page { display: flex; flex-direction: column; gap: 20px; padding: 16px 0 40px; }
+.cal-header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+.cal-header h1 { margin: 0 0 6px; font-size: 22px; }
+.cal-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cal-controls button {
+  background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px; font-weight: 600; cursor: pointer;
+}
+.cal-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+@media (max-width: 900px) { .cal-layout { grid-template-columns: 1fr; } }
+.cal-section { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--card); }
+.cal-section h2 { margin: 0 0 10px; font-size: 16px; }
+.cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; }
+.cal-weekday { text-align: center; font-size: 12px; color: var(--muted); font-weight: 600; padding: 4px 0; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-cell {
+  min-height: 56px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--fg); padding: 6px; text-align: left;
+  display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+}
+.cal-cell.empty { border: 0; background: transparent; min-height: 56px; }
+.cal-cell.has { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.cal-cell.on { outline: 2px solid var(--accent); }
+.cal-daynum { font-size: 13px; font-weight: 700; }
+.cal-dot {
+  align-self: flex-start; font-size: 11px; font-weight: 700;
+  background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 6px;
+}
+.cal-hint { margin: 10px 0 0; font-size: 12px; }
+.cal-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cal-list li { border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.cal-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cal-list-main { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cal-kind {
+  font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.cal-kind.tax_filing { border-color: var(--accent); color: var(--accent); }
+.cal-title { color: var(--fg); font-weight: 650; text-decoration: none; }
+.cal-title:hover { color: var(--accent); }
+.cal-list-meta { font-size: 12px; margin-top: 4px; }
