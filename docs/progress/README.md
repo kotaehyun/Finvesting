@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-11-30 — 연말정산 바꿔 보면·한도 (N4, Cursor)
+**한 일**
+- core `yearEndWhatIf`·`yearEndLimitProgress`·`daysUntilYearEnd` + `data/tax/year-end-limits.json`
+- `/tax` 연말정산 탭: 한도 막대·지금/바꾼 뒤/차이·12월 31일까지 N일·되돌리기(저장 안 함)
+- ADR 0069. 브랜치 `feat/year-end-what-if` (dev `d6e497a`에서). 로컬 `feat/ui-basics`와 별개
+
+**다음 할 일**
+1. 일반·비즈 × 라이트·다크 화면 확인 후 push(요청 시)
+2. N1 월간 결산 / N2 흐름 그림
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-11-29 — 재무제표 일반 내비 정리 (Cursor)
 **한 일**
 - `/statements` 일반 모드 왼쪽 내비가 전역 `button` 파란 채움으로 전부 파랗던 것을 고침. 지역 칩·폴더 라벨·고른 항목만 강조. 오른쪽 요약도 다크에서 흰 칸 대신 카드 변수

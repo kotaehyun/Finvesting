@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import { buildYearChoices, pnlTone, seoulTodayYear, signedWon } from "@finvesting/core";
+import {
+  buildYearChoices,
+  daysUntilYearEnd,
+  pnlTone,
+  seoulTodayYear,
+  signedWon,
+  YEAR_END_LIMITS_SOURCE,
+  yearEndLimitProgress,
+  yearEndWhatIf,
+  type YearEndTaxInput,
+} from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
 
@@ -14,6 +24,40 @@ type TaxTab = "capital_gains" | "financial_income" | "year_end";
 
 function kstToday(): string {
   return new Date().toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 10);
+}
+
+function baselineYeInput(settlement: {
+  grossSalary: number;
+  prepaidTax: number;
+  pensionInsuranceDeduction: number;
+  healthInsuranceDeduction: number;
+} | undefined): YearEndTaxInput {
+  if (!settlement) {
+    return {
+      grossSalary: 60_000_000,
+      prepaidTax: 3_600_000,
+      prepaidInsurance: 5_400_000,
+      pensionSavingsContribution: 3_000_000,
+      irpContribution: 1_500_000,
+      housingSubscriptionDeposit: 2_400_000,
+      insurancePremiumPaid: 1_296_000,
+      creditCardSpent: 12_000_000,
+      debitCardCashSpent: 9_000_000,
+      dependentsCount: 0,
+    };
+  }
+  return {
+    grossSalary: settlement.grossSalary,
+    prepaidTax: settlement.prepaidTax,
+    prepaidInsurance: settlement.pensionInsuranceDeduction + settlement.healthInsuranceDeduction,
+    pensionSavingsContribution: 3_000_000,
+    irpContribution: 1_500_000,
+    housingSubscriptionDeposit: 2_400_000,
+    insurancePremiumPaid: 1_296_000,
+    creditCardSpent: Math.round(settlement.grossSalary * 0.2),
+    debitCardCashSpent: Math.round(settlement.grossSalary * 0.15),
+    dependentsCount: 0,
+  };
 }
 
 export default function TaxPage() {
@@ -63,24 +107,31 @@ export default function TaxPage() {
 
   // Keep year-end state synced when summary loads
   const [isYeCustomized, setIsYeCustomized] = useState(false);
-  const effectiveYeInput = useMemo(() => {
-    if (isYeCustomized || !summary?.yearEndSettlement) return yeInputs;
-    return {
-      grossSalary: summary.yearEndSettlement.grossSalary,
-      prepaidTax: summary.yearEndSettlement.prepaidTax,
-      prepaidInsurance: summary.yearEndSettlement.pensionInsuranceDeduction + summary.yearEndSettlement.healthInsuranceDeduction,
-      pensionSavingsContribution: 3_000_000,
-      irpContribution: 1_500_000,
-      housingSubscriptionDeposit: 2_400_000,
-      insurancePremiumPaid: 1_296_000,
-      creditCardSpent: Math.round(summary.yearEndSettlement.grossSalary * 0.2),
-      debitCardCashSpent: Math.round(summary.yearEndSettlement.grossSalary * 0.15),
-      dependentsCount: 0,
-    };
-  }, [summary, yeInputs, isYeCustomized]);
+  const baseYeInput = useMemo(
+    () => baselineYeInput(summary?.yearEndSettlement),
+    [summary?.yearEndSettlement],
+  );
+  const effectiveYeInput = useMemo(
+    () => (isYeCustomized ? yeInputs : baseYeInput),
+    [isYeCustomized, yeInputs, baseYeInput],
+  );
 
-  // Year-end simulation query
+  useEffect(() => {
+    setIsYeCustomized(false);
+  }, [selectedYear]);
+
+  // Year-end simulation query (바꾼 뒤)
   const { data: yeSimulation } = trpc.tax.simulateYearEnd.useQuery(effectiveYeInput);
+
+  const yeWhatIf = useMemo(
+    () => yearEndWhatIf(baseYeInput, isYeCustomized ? yeInputs : {}),
+    [baseYeInput, yeInputs, isYeCustomized],
+  );
+  const yeLimits = useMemo(() => yearEndLimitProgress(effectiveYeInput), [effectiveYeInput]);
+  const daysLeft = useMemo(
+    () => daysUntilYearEnd(kstToday(), selectedYear),
+    [selectedYear],
+  );
 
   // Export XLSX & Hometax Parser state
   const trpcUtils = trpc.useUtils();
@@ -543,80 +594,174 @@ export default function TaxPage() {
                 )}
 
                 {activeTab === "year_end" && (
-                  <div className="statements-erp-grids">
-                    <section className="wehago-widget">
-                      <h3>
-                        공제 금액 바꿔 보기
-                        <button
-                          type="button"
-                          className="link"
-                          style={{ marginLeft: 8, fontSize: 12 }}
-                          onClick={() => setIsYeCustomized(false)}
-                        >
-                          기본값 복원
-                        </button>
-                      </h3>
-                      <p className="erp-hint" style={{ margin: "0 10px 6px" }}>숫자를 바꾸면 돌려받을 돈·더 낼 돈이 바로 다시 계산됩니다.</p>
-                      <table className="erp-props ye-erp-form">
-                        <tbody>
-                          {([
-                            ["grossSalary", "연간 총급여", 1_000_000],
-                            ["prepaidTax", "기납부세액", 100_000],
-                            ["prepaidInsurance", "4대보험 납부액", 100_000],
-                            ["pensionSavingsContribution", "연금저축", 500_000],
-                            ["irpContribution", "IRP", 500_000],
-                            ["housingSubscriptionDeposit", "주택청약저축", 200_000],
-                            ["insurancePremiumPaid", "보장성 보험료", 100_000],
-                            ["creditCardSpent", "신용카드 사용액", 1_000_000],
-                            ["debitCardCashSpent", "체크/현금영수증", 1_000_000],
-                            ["dependentsCount", "부양가족 수(본인 제외)", 1],
-                          ] as const).map(([key, label, step]) => (
-                            <tr key={key}>
-                              <th>{label}</th>
-                              <td>
-                                <input
-                                  type="number"
-                                  step={step}
-                                  value={effectiveYeInput[key]}
-                                  onChange={(e) => handleYeInputChange(key, Number(e.target.value))}
-                                />
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                  <div className="ye-what-if">
+                    <p className="erp-hint" style={{ margin: "0 0 10px" }}>
+                      {daysLeft == null
+                        ? null
+                        : daysLeft < 0
+                          ? `${selectedYear}년 12월 31일은 지났습니다. 시산만 보여 줍니다.`
+                          : `12월 31일까지 ${daysLeft}일 · 화면 안 시산입니다. 저장하지 않습니다.`}
+                      {" "}
+                      이 칸을 이만큼 바꾸면 계산이 이렇게 바뀝니다. 권유·추천이 아닙니다.
+                    </p>
+
+                    <section className="wehago-widget" style={{ marginBottom: 12 }}>
+                      <h3>한도 진행</h3>
+                      <p className="erp-hint" style={{ margin: "0 10px 8px" }}>{YEAR_END_LIMITS_SOURCE}</p>
+                      {!yeLimits.length && <p className="erp-hint" style={{ margin: "0 10px 8px" }}>데이터 없음</p>}
+                      <ul className="ye-limit-list plain">
+                        {yeLimits.map((row) => {
+                          const pctUsed = row.limit > 0 ? Math.min(100, (row.used / row.limit) * 100) : 0;
+                          return (
+                            <li key={row.id} className="ye-limit-row">
+                              <div className="ye-limit-head">
+                                <strong>{row.label}</strong>
+                                <span className="muted">남은 {won(row.remaining)} / 한도 {won(row.limit)}</span>
+                              </div>
+                              <div className="ye-limit-bar" aria-hidden>
+                                <span style={{ width: `${pctUsed}%` }} />
+                              </div>
+                              <p className="muted ye-limit-article">{row.article}</p>
+                            </li>
+                          );
+                        })}
+                      </ul>
                     </section>
 
-                    <section className="wehago-widget">
-                      <h3>{selectedYear}년 연말정산 결과</h3>
-                      <p className="erp-hint" style={{ margin: "0 10px 6px" }}>미리 낸 세금과 최종 세금을 맞춰 돌려받을(더 낼) 돈입니다.</p>
-                      <table className="erp-props">
-                        <tbody>
-                          <tr>
-                            <th>{ye ? yeKicker : "연말정산"}</th>
-                            <td className={`ro num ${yeTone}`}>
-                              <strong>{yeLabel}</strong>
-                            </td>
-                          </tr>
-                          <tr><th>총급여</th><td className="ro num">{won(ye?.grossSalary ?? 0)}</td></tr>
-                          <tr><th>(-) 근로소득공제</th><td className="ro num">-{won(ye?.earnedIncomeDeduction ?? 0)}</td></tr>
-                          <tr><th>근로소득금액</th><td className="ro num">{won(ye?.earnedIncomeAmount ?? 0)}</td></tr>
-                          <tr><th>(-) 소득공제 합계</th><td className="ro num">-{won(ye?.totalIncomeDeductions ?? 0)}</td></tr>
-                          <tr><th>· 인적공제</th><td className="ro num">{won(ye?.basicDeduction ?? 0)}</td></tr>
-                          <tr><th>· 4대보험</th><td className="ro num">{won((ye?.pensionInsuranceDeduction ?? 0) + (ye?.healthInsuranceDeduction ?? 0))}</td></tr>
-                          <tr><th>· 주택청약</th><td className="ro num">{won(ye?.housingSavingsDeduction ?? 0)}</td></tr>
-                          <tr><th>· 카드 공제</th><td className="ro num">{won(ye?.cardDeduction ?? 0)}</td></tr>
-                          <tr><th>세금 매기는 금액</th><td className="ro num">{won(ye?.taxableBase ?? 0)}</td></tr>
-                          <tr><th>계산된 세금</th><td className="ro num">{won(ye?.calculatedTax ?? 0)}</td></tr>
-                          <tr><th>(-) 세액공제</th><td className="ro num">-{won(ye?.totalTaxCredits ?? 0)}</td></tr>
-                          <tr><th>· 근로소득 세액공제</th><td className="ro num">{won(ye?.wageEarnerTaxCredit ?? 0)}</td></tr>
-                          <tr><th>· 연금계좌</th><td className="ro num">{won(ye?.pensionAccountsCredit ?? 0)}</td></tr>
-                          <tr><th>· 보험료</th><td className="ro num">{won(ye?.insuranceTaxCredit ?? 0)}</td></tr>
-                          <tr><th>최종 세금</th><td className="ro num"><strong>{won(ye?.determinedTax ?? 0)}</strong></td></tr>
-                          <tr><th>미리 낸 세금</th><td className="ro num">{won(ye?.prepaidTax ?? 0)}</td></tr>
-                        </tbody>
-                      </table>
-                    </section>
+                    <div className="statements-erp-grids">
+                      <section className="wehago-widget">
+                        <h3>
+                          바꿔 보면
+                          <button
+                            type="button"
+                            className="link"
+                            style={{ marginLeft: 8, fontSize: 12 }}
+                            onClick={() => {
+                              setYeInputs({
+                                grossSalary: baseYeInput.grossSalary,
+                                prepaidTax: baseYeInput.prepaidTax,
+                                prepaidInsurance: baseYeInput.prepaidInsurance,
+                                pensionSavingsContribution: baseYeInput.pensionSavingsContribution ?? 0,
+                                irpContribution: baseYeInput.irpContribution ?? 0,
+                                housingSubscriptionDeposit: baseYeInput.housingSubscriptionDeposit ?? 0,
+                                insurancePremiumPaid: baseYeInput.insurancePremiumPaid ?? 0,
+                                creditCardSpent: baseYeInput.creditCardSpent ?? 0,
+                                debitCardCashSpent: baseYeInput.debitCardCashSpent ?? 0,
+                                dependentsCount: baseYeInput.dependentsCount ?? 0,
+                              });
+                              setIsYeCustomized(false);
+                            }}
+                          >
+                            되돌리기
+                          </button>
+                        </h3>
+                        <p className="erp-hint" style={{ margin: "0 10px 6px" }}>
+                          임시 입력입니다. 프로필·원장에 저장하지 않습니다.
+                        </p>
+                        <table className="erp-props ye-erp-form">
+                          <tbody>
+                            {([
+                              ["grossSalary", personal ? "연간 총급여" : "총급여", 1_000_000],
+                              ["prepaidTax", personal ? "미리 낸 세금" : "기납부세액", 100_000],
+                              ["prepaidInsurance", "4대보험 납부액", 100_000],
+                              ["pensionSavingsContribution", "연금저축", 500_000],
+                              ["irpContribution", "IRP", 500_000],
+                              ["housingSubscriptionDeposit", "주택청약저축", 200_000],
+                              ["insurancePremiumPaid", "보장성 보험료", 100_000],
+                              ["creditCardSpent", "신용카드 사용액", 1_000_000],
+                              ["debitCardCashSpent", "체크/현금영수증", 1_000_000],
+                              ["dependentsCount", "부양가족 수(본인 제외)", 1],
+                            ] as const).map(([key, label, step]) => (
+                              <tr key={key}>
+                                <th>{label}</th>
+                                <td>
+                                  <input
+                                    type="number"
+                                    step={step}
+                                    value={effectiveYeInput[key]}
+                                    onChange={(e) => handleYeInputChange(key, Number(e.target.value))}
+                                  />
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </section>
+
+                      <section className="wehago-widget">
+                        <h3>{selectedYear}년 · 지금 / 바꾼 뒤</h3>
+                        <p className="erp-hint" style={{ margin: "0 10px 6px" }}>
+                          {personal
+                            ? "돌려받을 돈·더 낼 돈의 차이만 나란히 봅니다."
+                            : "결정세액·차감징수세액 차이를 나란히 봅니다."}
+                        </p>
+                        <table className="erp-props ye-compare">
+                          <thead>
+                            <tr>
+                              <th>항목</th>
+                              <th className="num">지금</th>
+                              <th className="num">바꾼 뒤</th>
+                              <th className="num">차이</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <th>{personal ? "돌려받을(더 낼) 돈" : "차감징수세액"}</th>
+                              <td className={`ro num ${pnlTone(yeWhatIf.base.isRefund ? yeWhatIf.base.refundOrPayback : -Math.abs(yeWhatIf.base.refundOrPayback))}`}>
+                                {signedWon(yeWhatIf.base.isRefund ? yeWhatIf.base.refundOrPayback : -Math.abs(yeWhatIf.base.refundOrPayback))}
+                              </td>
+                              <td className={`ro num ${pnlTone(yeWhatIf.changed.isRefund ? yeWhatIf.changed.refundOrPayback : -Math.abs(yeWhatIf.changed.refundOrPayback))}`}>
+                                {signedWon(yeWhatIf.changed.isRefund ? yeWhatIf.changed.refundOrPayback : -Math.abs(yeWhatIf.changed.refundOrPayback))}
+                              </td>
+                              <td className={`ro num ${pnlTone(yeWhatIf.diff.refundOrPayback)}`}>
+                                {signedWon(yeWhatIf.diff.refundOrPayback)}
+                              </td>
+                            </tr>
+                            <tr>
+                              <th>{personal ? "최종 세금" : "결정세액"}</th>
+                              <td className="ro num">{won(yeWhatIf.base.determinedTax)}</td>
+                              <td className="ro num">{won(yeWhatIf.changed.determinedTax)}</td>
+                              <td className={`ro num ${pnlTone(-yeWhatIf.diff.determinedTax)}`}>
+                                {signedWon(yeWhatIf.diff.determinedTax)}
+                              </td>
+                            </tr>
+                            <tr>
+                              <th>{personal ? "미리 낸 세금" : "기납부세액"}</th>
+                              <td className="ro num">{won(yeWhatIf.base.prepaidTax)}</td>
+                              <td className="ro num">{won(yeWhatIf.changed.prepaidTax)}</td>
+                              <td className="ro num">{signedWon(yeWhatIf.changed.prepaidTax - yeWhatIf.base.prepaidTax)}</td>
+                            </tr>
+                            <tr>
+                              <th>세금 매기는 금액{personal ? "" : "(과세표준)"}</th>
+                              <td className="ro num">{won(yeWhatIf.base.taxableBase)}</td>
+                              <td className="ro num">{won(yeWhatIf.changed.taxableBase)}</td>
+                              <td className="ro num">{signedWon(yeWhatIf.changed.taxableBase - yeWhatIf.base.taxableBase)}</td>
+                            </tr>
+                            <tr>
+                              <th>세액공제 합계</th>
+                              <td className="ro num">{won(yeWhatIf.base.totalTaxCredits)}</td>
+                              <td className="ro num">{won(yeWhatIf.changed.totalTaxCredits)}</td>
+                              <td className="ro num">{signedWon(yeWhatIf.changed.totalTaxCredits - yeWhatIf.base.totalTaxCredits)}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                        <table className="erp-props" style={{ marginTop: 10 }}>
+                          <tbody>
+                            <tr><th>총급여</th><td className="ro num">{won(ye?.grossSalary ?? 0)}</td></tr>
+                            <tr><th>(-) 근로소득공제</th><td className="ro num">-{won(ye?.earnedIncomeDeduction ?? 0)}</td></tr>
+                            <tr><th>근로소득금액</th><td className="ro num">{won(ye?.earnedIncomeAmount ?? 0)}</td></tr>
+                            <tr><th>(-) 소득공제 합계</th><td className="ro num">-{won(ye?.totalIncomeDeductions ?? 0)}</td></tr>
+                            <tr><th>· 인적공제</th><td className="ro num">{won(ye?.basicDeduction ?? 0)}</td></tr>
+                            <tr><th>· 4대보험</th><td className="ro num">{won((ye?.pensionInsuranceDeduction ?? 0) + (ye?.healthInsuranceDeduction ?? 0))}</td></tr>
+                            <tr><th>· 주택청약</th><td className="ro num">{won(ye?.housingSavingsDeduction ?? 0)}</td></tr>
+                            <tr><th>· 카드 공제</th><td className="ro num">{won(ye?.cardDeduction ?? 0)}</td></tr>
+                            <tr><th>(-) 세액공제 · 근로</th><td className="ro num">{won(ye?.wageEarnerTaxCredit ?? 0)}</td></tr>
+                            <tr><th>· 연금계좌</th><td className="ro num">{won(ye?.pensionAccountsCredit ?? 0)}</td></tr>
+                            <tr><th>· 보험료</th><td className="ro num">{won(ye?.insuranceTaxCredit ?? 0)}</td></tr>
+                          </tbody>
+                        </table>
+                      </section>
+                    </div>
                   </div>
                 )}
               </div>
