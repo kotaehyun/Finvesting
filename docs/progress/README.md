@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-11-30 — 결산 `/settle` 뼈대 (N1+N2, Cursor)
+**한 일**
+- `feat/settle-report`: 메뉴·`settle.report`·`/settle` 페이지·ADR 0070
+- core `settle-report.ts` 세 함수 구현·테스트 8 통과
+- `GrossFlowSvg` 3열 배치 + 베지어 링크(금액 비례 굵기)
+
+**다음 할 일**
+1. 원장 있는 달에서 분류·소비 노드 링크 재확인(요청 시)
+2. N3 다가오는 돈 달력(요청 시)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-11-30 — 연말정산 바꿔 보면·한도 (N4, Cursor)
 **한 일**
 - core `yearEndWhatIf`·`yearEndLimitProgress`·`daysUntilYearEnd` + `data/tax/year-end-limits.json`
