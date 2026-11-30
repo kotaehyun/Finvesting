@@ -2023,3 +2023,20 @@
   margin-top: 8px;
 }
 
+/* 연말정산 한도·바꿔 보면 (N4) */
+.ye-limit-list { display: grid; gap: 12px; padding: 0 10px 12px; margin: 0; }
+.ye-limit-row { list-style: none; }
+.ye-limit-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
+  font-size: 13px; margin-bottom: 4px;
+}
+.ye-limit-bar {
+  height: 8px; border-radius: 999px; background: var(--border, #d9dde3); overflow: hidden;
+}
+.ye-limit-bar > span {
+  display: block; height: 100%; background: var(--accent, #2563eb); border-radius: 999px;
+}
+.ye-limit-article { margin: 4px 0 0; font-size: 11px; }
+.ye-compare th, .ye-compare td { font-variant-numeric: tabular-nums; }
+.ye-compare thead th { font-size: 12px; color: var(--muted, #5c6470); }
+
