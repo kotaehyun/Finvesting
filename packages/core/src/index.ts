@@ -84,6 +84,7 @@ export * from "./tax-brackets";
 export * from "./timeline";
 export * from "./watchlist";
 export * from "./tax";
+export * from "./year-end-what-if";
 export * from "./net-worth";
 export * from "./accounting-journal";
 export * from "./session";

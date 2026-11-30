@@ -21,6 +21,7 @@ import corpLocal from "../data/tax/corp-local-rate.json";
 import payroll from "../data/tax/payroll-rates-2026.json";
 import ei from "../data/tax/ei-stability.json";
 import civil from "../data/tax/civil-pay-2026.json";
+import yearEndLimits from "../data/tax/year-end-limits.json";
 
 const TAX_FILES: { path: string; data: DataFile }[] = [
   { path: "tax/brackets.json", data: brackets as DataFile },
@@ -28,6 +29,7 @@ const TAX_FILES: { path: string; data: DataFile }[] = [
   { path: "tax/payroll-rates-2026.json", data: payroll as DataFile },
   { path: "tax/ei-stability.json", data: ei as DataFile },
   { path: "tax/civil-pay-2026.json", data: civil as DataFile },
+  { path: "tax/year-end-limits.json", data: yearEndLimits as unknown as DataFile },
 ];
 
 const REALTY_FILES: { path: string; data: DataFile }[] = [
@@ -52,7 +54,7 @@ const CONFIG_PATHS = new Set(["realty/map.json", "realty/ref.json", "realty/loan
 
 describe("packages/core/data JSON 스키마", () => {
   it("등록된 데이터 파일이 있다", () => {
-    expect(TAX_FILES.length + REALTY_FILES.length).toBe(20);
+    expect(TAX_FILES.length + REALTY_FILES.length).toBe(21);
   });
 
   it("tax 파일은 entries + sourceUrl·asOf·verifiedBy(패턴)가 있다", () => {
