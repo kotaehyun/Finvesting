@@ -85,6 +85,7 @@ export * from "./timeline";
 export * from "./watchlist";
 export * from "./tax";
 export * from "./year-end-what-if";
+export * from "./settle-report";
 export * from "./net-worth";
 export * from "./accounting-journal";
 export * from "./session";

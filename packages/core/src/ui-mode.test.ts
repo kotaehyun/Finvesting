@@ -50,7 +50,7 @@ describe("메뉴 정의", () => {
     expect(BUSINESS_NAV).toHaveLength(7);
   });
   it("지금 있는 화면은 두 모드 중 적어도 한 곳 메뉴에 있다", () => {
-    const pages = ["/", "/timeline", "/accounts", "/holdings", "/invest", "/markets", "/realty", "/statements", "/fundamentals", "/profile", "/tax", "/accounting", "/news", "/opinions", "/chat", "/erp"];
+    const pages = ["/", "/timeline", "/accounts", "/settle", "/holdings", "/invest", "/markets", "/realty", "/statements", "/fundamentals", "/profile", "/tax", "/accounting", "/news", "/opinions", "/chat", "/erp"];
     for (const p of pages) {
       const inAny = !isHiddenInMode("personal", p) || !isHiddenInMode("business", p);
       expect(inAny, p).toBe(true);

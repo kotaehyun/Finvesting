@@ -1997,3 +1997,35 @@ button.news-stat.on { border-color: var(--accent); }
 }
 
 
+
+/* settle (N1+N2 결산) */
+.settle-page { display: flex; flex-direction: column; gap: 20px; padding: 16px 0 40px; }
+.settle-header { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+.settle-header h1 { margin: 0 0 6px; font-size: 22px; }
+.settle-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.settle-period { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.settle-period button { background: transparent; border: 0; padding: 7px 12px; color: var(--muted); font-weight: 600; cursor: pointer; }
+.settle-period button.on { background: var(--accent); color: #fff; }
+.settle-section { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--card); }
+.settle-section h2 { margin: 0 0 10px; font-size: 16px; }
+.settle-line { margin: 0; font-size: 15px; line-height: 1.5; }
+.settle-vs-prev { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+.settle-ranks { margin: 0; padding-left: 18px; }
+.settle-raw { margin: 8px 0 0; font-size: 12px; }
+.settle-todo { margin: 0; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--border); }
+.settle-todo code { font-size: 12px; }
+.settle-flow-svg { width: 100%; max-width: 720px; height: auto; }
+.settle-flow-node { fill: var(--bg); stroke: var(--border); }
+.settle-flow-label { fill: var(--muted); font-size: 11px; }
+.settle-flow-amount { fill: var(--fg); font-size: 12px; font-weight: 700; }
+.settle-flow-link {
+  fill: none;
+  stroke: var(--accent);
+  opacity: 0.55;
+  stroke-linecap: round;
+}
+.settle-flow-ribbon {
+  fill: var(--accent);
+  opacity: 0.35;
+}
+.settle-flow-arrow { fill: var(--accent); }

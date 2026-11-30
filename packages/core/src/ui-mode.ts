@@ -43,6 +43,7 @@ export const PERSONAL_NAV: NavGroup[] = [
     items: [
       { href: "/timeline", label: "거래 흐름" },
       { href: "/accounts", label: "계좌·거래" },
+      { href: "/settle", label: "결산" },
     ],
   },
   {
@@ -83,6 +84,7 @@ export const BUSINESS_NAV: NavGroup[] = [
       { href: "/accounts", label: "계좌·거래" },
       { href: "/accounting", label: "회계전표·내보내기" },
       { href: "/timeline", label: "거래 흐름" },
+      { href: "/settle", label: "결산" },
     ],
   },
   {
