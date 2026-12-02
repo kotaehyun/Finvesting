@@ -7,6 +7,7 @@ import {
   pnlTone,
   seoulTodayYear,
   signedWon,
+  YEAR_END_LIMITS_EFFECTIVE_YEAR,
   YEAR_END_LIMITS_SOURCE,
   yearEndLimitProgress,
   yearEndWhatIf,
@@ -623,6 +624,12 @@ export default function TaxPage() {
 
                     <section className="wehago-widget" style={{ marginBottom: 12 }}>
                       <h3>한도 진행</h3>
+                      {Number.isFinite(YEAR_END_LIMITS_EFFECTIVE_YEAR) &&
+                        selectedYear !== YEAR_END_LIMITS_EFFECTIVE_YEAR && (
+                          <p className="erp-hint" style={{ margin: "0 10px 8px" }}>
+                            {YEAR_END_LIMITS_EFFECTIVE_YEAR}년 귀속 기준 한도
+                          </p>
+                        )}
                       <p className="erp-hint" style={{ margin: "0 10px 8px" }}>{YEAR_END_LIMITS_SOURCE}</p>
                       {!yeLimits.length && <p className="erp-hint" style={{ margin: "0 10px 8px" }}>데이터 없음</p>}
                       <ul className="ye-limit-list plain">

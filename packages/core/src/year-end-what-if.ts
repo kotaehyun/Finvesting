@@ -13,6 +13,11 @@ assertDataFile(limitsFile as Parameters<typeof assertDataFile>[0], "tax/year-end
 
 export const YEAR_END_LIMITS_SOURCE = dataSourceLine(limitsFile.defaults);
 
+/** JSON `effectiveFrom` 연도. 화면 연도와 다르면 「N년 귀속 기준 한도」를 붙인다. */
+export const YEAR_END_LIMITS_EFFECTIVE_YEAR = Number(
+  String(limitsFile.defaults.effectiveFrom ?? "").slice(0, 4),
+);
+
 export type YearEndOverrides = Partial<YearEndTaxInput>;
 
 export type YearEndWhatIfResult = {

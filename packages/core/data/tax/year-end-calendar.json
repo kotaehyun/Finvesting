@@ -1,0 +1,57 @@
+{
+  "defaults": {
+    "asOf": "2026-01-14",
+    "effectiveFrom": "2026-01-01",
+    "effectiveTo": "2026-12-31",
+    "sourceTitle": "국세청 연말정산 간소화 서비스 보도참고자료",
+    "sourceUrl": "https://www.nts.go.kr/",
+    "article": "국세청 안내(법령 아님). 매년 개통일은 보도자료를 본다.",
+    "verifiedBy": "AI:Cursor",
+    "verifiedOn": "2026-12-02",
+    "unit": "day_of_month"
+  },
+  "entries": [
+    {
+      "id": "hometax_simplify.open.day",
+      "value": 15,
+      "unit": "day_of_month",
+      "asOf": "2026-01-14",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "sourceTitle": "국세청 보도참고자료 「연말정산 간소화 서비스」 1월 15일 개통",
+      "sourceUrl": "https://in.nts.go.kr/jongno/na/ntt/selectNttInfo.do?mi=2201&nttSn=1347979",
+      "article": "국세청 안내(2026년 귀속·서비스 개통 1.15)",
+      "verifiedBy": "AI:Cursor",
+      "verifiedOn": "2026-12-02"
+    },
+    {
+      "id": "hometax_simplify.final.day",
+      "value": 20,
+      "unit": "day_of_month",
+      "asOf": "2026-01-14",
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": "2026-12-31",
+      "sourceTitle": "국세청 보도참고자료 — 최종 확정자료 1.20부터",
+      "sourceUrl": "https://in.nts.go.kr/jongno/na/ntt/selectNttInfo.do?mi=2201&nttSn=1347979",
+      "article": "국세청 안내(2026년 최종 확정자료 1.20)",
+      "verifiedBy": "AI:Cursor",
+      "verifiedOn": "2026-12-02"
+    }
+  ],
+  "items": [
+    {
+      "id": "hometax_simplify_open",
+      "label": "연말정산 간소화 서비스 개통",
+      "month": 1,
+      "dayEntryId": "hometax_simplify.open.day",
+      "deadline": false
+    },
+    {
+      "id": "hometax_simplify_final",
+      "label": "연말정산 간소화 최종 확정자료",
+      "month": 1,
+      "dayEntryId": "hometax_simplify.final.day",
+      "deadline": false
+    }
+  ]
+}

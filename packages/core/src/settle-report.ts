@@ -1,14 +1,12 @@
 /**
  * 월간·연간 결산(N1)과 세전 돈의 흐름(N2).
- * ADR 0070.
- *
- * --- 사용자 구현 구간 ---
- * 아래 세 함수 본문을 채우면 된다. 시그니처·타입은 바꾸지 말 것.
- * 테스트: `pnpm --filter @finvesting/core exec vitest run src/settle-report.test.ts`
- * 규칙: 원장·프로필 숫자만. 「평균 대비」 등 외부 비교 금지.
+ * ADR 0070. 흐름 보존·원천 중복 제외는 2026-12-02 리뷰 R3.
  */
 
 import type { CashflowSummary } from "./cashflow";
+
+/** 왼쪽 원천과 겹쳐 그림 고정비에서 빼는 원장 분류 */
+export const FLOW_WITHHELD_CATEGORIES = new Set(["income_tax", "health_insurance"]);
 
 export type CategoryTotal = {
   category: string;
@@ -33,12 +31,8 @@ export type SettleVsPrev = {
 };
 
 export type SettleSummary = {
-  /**
-   * todo = 아직 본문 미구현(뼈대).
-   * ok = 사용자가 구현 완료.
-   * empty = 입력 없음.
-   */
-  status: "ok" | "todo" | "empty";
+  /** ok = 숫자 있음. empty = 입력 없음. */
+  status: "ok" | "empty";
   line: SettleLine;
   vsPrev: SettleVsPrev | null;
   /** 소비 분류 큰 순서(원장 out만). 저축·투자·이체 제외 권장. */
@@ -49,6 +43,8 @@ export type FlowNodeId =
   | "gross"
   | "tax_insurance"
   | "net"
+  | "other_income"
+  | "unrecorded_pay"
   | "fixed"
   | "variable"
   | "saving"
@@ -67,7 +63,10 @@ export type FlowLink = {
 };
 
 export type GrossFlow = {
-  status: "ok" | "todo" | "empty";
+  /** ok = 그림. empty = 그릴 것 없음. unavailable = 급여 근거 없어 숨김. */
+  status: "ok" | "empty" | "unavailable";
+  /** unavailable일 때 한 줄 이유 */
+  reason?: string;
   nodes: FlowNode[];
   links: FlowLink[];
 };
@@ -82,21 +81,17 @@ export type SettlePaySlice = {
   withholdTotal?: number | null;
 };
 
-const emptyLine = (): SettleLine => ({
-  income: 0,
-  spent: 0,
-  savingAndInvest: 0,
-  remaining: 0,
-});
+/** 분류 합에서 원천 중복 분류만 골라 합산. */
+export function withheldLedgerAmount(categoryTotals: CategoryTotal[]): number {
+  let sum = 0;
+  for (const c of categoryTotals) {
+    if (FLOW_WITHHELD_CATEGORIES.has(c.category)) sum += c.amount;
+  }
+  return sum;
+}
 
 /**
  * N1 월 결산 요약.
- *
- * 기대 동작 (구현 시):
- * 1. line = current의 income / (fixed+variable) / savingAndInvest / net
- * 2. previous가 있으면 vsPrev에 각 항목 차이(current - previous)
- * 3. categoryTotals를 amount 내림차순으로 정렬해 categoryRanks
- * 4. current.income·spent·saving 모두 0이고 ranks 비면 status "empty", 아니면 "ok"
  */
 export function buildSettleSummary(input: {
   current: CashflowSummary;
@@ -112,24 +107,22 @@ export function buildSettleSummary(input: {
     savingAndInvest: current.savingAndInvest,
     remaining: current.net, // = income - spent - savingAndInvest
   };
- 
-  const vsPrev: SettleVsPrev | null = previous ? {
-    incomeDelta: current.income - previous.income,
-    spentDelta: spent - (previous.fixedCost + previous.variableCost),
-    remainingDelta: current.net - previous.net,
-  } 
-  : null;
 
-  // 원본 배열을 깨지 않게 복사 후 정렬
+  const vsPrev: SettleVsPrev | null = previous
+    ? {
+        incomeDelta: current.income - previous.income,
+        spentDelta: spent - (previous.fixedCost + previous.variableCost),
+        remainingDelta: current.net - previous.net,
+      }
+    : null;
+
   const categoryRanks = [...categoryTotals].sort((a, b) => b.amount - a.amount);
 
-
-  const empty = 
-    line.income === 0 && 
-    line.spent === 0 && 
-    line.savingAndInvest === 0 && 
+  const empty =
+    line.income === 0 &&
+    line.spent === 0 &&
+    line.savingAndInvest === 0 &&
     categoryRanks.length === 0;
-
 
   return {
     status: empty ? "empty" : "ok",
@@ -140,37 +133,66 @@ export function buildSettleSummary(input: {
 }
 
 /**
+ * 오른쪽 목적지들에 from 용량을 앞에서부터 배분한 링크.
+ */
+function allocateLinks(
+  from: FlowNodeId,
+  capacity: number,
+  destinations: Array<{ id: FlowNodeId; amount: number }>,
+  has: (id: FlowNodeId) => boolean,
+  links: FlowLink[],
+): void {
+  let left = capacity;
+  for (const d of destinations) {
+    if (left <= 0 || d.amount <= 0 || !has(d.id)) continue;
+    const take = Math.min(left, d.amount);
+    if (take > 0) links.push({ from, to: d.id, amount: take });
+    left -= take;
+  }
+}
+
+/**
  * N2 세전 → 공제 → 소비 → 저축 → 잔여 흐름.
  *
- * 기대 노드(금액 > 0만 넣어도 됨):
- * - gross: 세전 급여
- * - tax_insurance: 세금+4대보험(원천)
- * - net: 실수령(또는 gross - 원천)
- * - fixed / variable / saving / remain: cashflow 쪽
- *
- * 기대 링크 예:
- * gross → tax_insurance, gross → net
- * net → fixed, net → variable, net → saving, net → remain
- *
- * 급여(gross)가 0이고 cashflow도 비면 status "empty".
+ * - other_income = max(0, 원장 수입 − 실수령)
+ * - unrecorded_pay = max(0, 실수령 − 원장 수입)
+ * - 그림 고정비는 원장 고정비 − withheldInLedger(income_tax·health_insurance)
+ * - 보존: 고정+변동+저축+남은돈 + withheldInLedger = 실수령 + other_income − unrecorded_pay
  */
 export function buildGrossFlowLinks(input: {
   pay: SettlePaySlice;
   cashflow: CashflowSummary;
+  /** 원장 고정비 중 왼쪽 원천과 겹치는 합. 기본 0. */
+  withheldInLedger?: number;
+  /** true면 급여 근거 없음 → unavailable */
+  payUnavailable?: boolean;
+  unavailableReason?: string;
 }): GrossFlow {
+  if (input.payUnavailable) {
+    return {
+      status: "unavailable",
+      reason: input.unavailableReason ?? "급여 근거가 없어 흐름 그림을 숨깁니다.",
+      nodes: [],
+      links: [],
+    };
+  }
 
   const { pay, cashflow } = input;
+  const withheld = Math.max(0, input.withheldInLedger ?? 0);
 
   const taxInsurance =
     pay.withholdTotal != null && pay.withholdTotal > 0
-    ? pay.withholdTotal
-    : pay.tax + (pay.health ?? 0) + (pay.nationalPension ?? 0);
+      ? pay.withholdTotal
+      : pay.tax + (pay.health ?? 0) + (pay.nationalPension ?? 0);
 
   const net = Math.max(0, pay.gross - taxInsurance);
-  const remain = cashflow.net;
+  const otherIncome = Math.max(0, cashflow.income - net);
+  const unrecordedPay = Math.max(0, net - cashflow.income);
+  const fixedForFlow = Math.max(0, cashflow.fixedCost - withheld);
+  const remain = Math.max(0, cashflow.net);
 
   const noPay = pay.gross <= 0;
-  const noFlow = 
+  const noFlow =
     cashflow.income === 0 &&
     cashflow.fixedCost === 0 &&
     cashflow.variableCost === 0 &&
@@ -189,10 +211,12 @@ export function buildGrossFlowLinks(input: {
   push("gross", "세전 급여", pay.gross);
   push("tax_insurance", "세금·4대보험", taxInsurance);
   push("net", "실수령", net);
-  push("fixed", "고정비", cashflow.fixedCost);
+  push("other_income", "급여 외 들어온 돈", otherIncome);
+  push("unrecorded_pay", "원장에 없는 급여", unrecordedPay);
+  push("fixed", "고정비", fixedForFlow);
   push("variable", "변동비", cashflow.variableCost);
   push("saving", "저축·투자", cashflow.savingAndInvest);
-  push("remain", "남은 돈", Math.max(0, remain));
+  push("remain", "남은 돈", remain);
 
   const has = (id: FlowNodeId) => nodes.some((node) => node.id === id);
   const link = (from: FlowNodeId, to: FlowNodeId, amount: number) => {
@@ -200,22 +224,40 @@ export function buildGrossFlowLinks(input: {
   };
   link("gross", "tax_insurance", taxInsurance);
   link("gross", "net", net);
-  link("net", "fixed", cashflow.fixedCost);
-  link("net", "variable", cashflow.variableCost);
-  link("net", "saving", cashflow.savingAndInvest);
-  link("net", "remain", Math.max(0, remain));
+  link("net", "unrecorded_pay", unrecordedPay);
+
+  const destinations: Array<{ id: FlowNodeId; amount: number }> = [
+    { id: "fixed", amount: fixedForFlow },
+    { id: "variable", amount: cashflow.variableCost },
+    { id: "saving", amount: cashflow.savingAndInvest },
+    { id: "remain", amount: remain },
+  ];
+
+  // 실수령에서 원장에 없는 급여를 뺀 뒤 오른쪽에 배분, 모자라면 급여 외에서.
+  const netForRight = Math.max(0, net - unrecordedPay);
+  const needed = destinations.reduce((s, d) => s + d.amount, 0);
+  const fromNet = Math.min(netForRight, needed);
+  allocateLinks("net", fromNet, destinations, has, links);
+
+  const coveredByNet = new Map<FlowNodeId, number>();
+  for (const l of links) {
+    if (l.from === "net" && l.to !== "unrecorded_pay") {
+      coveredByNet.set(l.to, (coveredByNet.get(l.to) ?? 0) + l.amount);
+    }
+  }
+  const remainderDest = destinations.map((d) => ({
+    id: d.id,
+    amount: Math.max(0, d.amount - (coveredByNet.get(d.id) ?? 0)),
+  }));
+  if (otherIncome > 0 && has("other_income")) {
+    allocateLinks("other_income", otherIncome, remainderDest, has, links);
+  }
 
   return { status: "ok", nodes, links };
 }
 
 /**
  * N1 연간: 여러 달 cashflow·분류를 한 SettleSummary로.
- *
- * 기대 동작:
- * - 월별 cashflow를 합산해 line 구성
- * - categoryTotals는 같은 category끼리 합친 뒤 큰 순
- * - vsPrev는 null (연 단위 전년 비교는 이번 범위 밖)
- * - 전부 0이면 empty, 아니면 ok
  */
 export function aggregateSettleYear(
   months: Array<{
@@ -260,3 +302,15 @@ export function aggregateSettleYear(
   };
 }
 
+/** 테스트·검증용: 흐름 오른쪽+원천중복 = 실수령+급여외−원장없음 */
+export function flowConservationAmounts(flow: GrossFlow, withheldInLedger = 0): {
+  left: number;
+  right: number;
+} | null {
+  if (flow.status !== "ok") return null;
+  const amt = (id: FlowNodeId) => flow.nodes.find((n) => n.id === id)?.amount ?? 0;
+  const left = amt("net") + amt("other_income") - amt("unrecorded_pay");
+  const right =
+    amt("fixed") + amt("variable") + amt("saving") + amt("remain") + withheldInLedger;
+  return { left, right };
+}

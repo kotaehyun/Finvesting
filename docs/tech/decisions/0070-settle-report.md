@@ -13,4 +13,9 @@
 - 차트 라이브러리 없이 SVG. 흐름 링크 곡선은 데이터 함수 이후에 보강.
 
 ## 결과
-`settle.report` tRPC, `/settle` 페이지. core 세 함수는 처음에 stub(`status: "todo"`)으로 두고 본문은 구현자가 채운다.
+`settle.report` tRPC, `/settle` 페이지. core `buildSettleSummary`·`buildGrossFlowLinks`·`aggregateSettleYear` 구현됨.
+
+## 후속 (2026-12-02 R3)
+- 흐름에 `other_income`·`unrecorded_pay` 노드. 고정비에서 `income_tax`·`health_insurance` 제외(왼쪽 원천과 중복).
+- 연간은 12달 급여(명세 우선, 없으면 프로필)×원장 합. 급여 근거 없으면 `unavailable`.
+- `status: "todo"` 제거. 개발용 화면 문구 삭제.
