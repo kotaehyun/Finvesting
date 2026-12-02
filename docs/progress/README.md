@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-02 — `fix/settle-flow-and-articles` → `dev` 머지 (Cursor)
+**한 일**
+- `dev`에 `--no-ff` 머지·push (`fc431cf`). 원격 기능 브랜치 삭제
+
+**다음 할 일**
+1. R2 윈도우 ADR
+2. verifiedBy 사용자 대조
+3. UI 기본기(요청 시)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-02 — R5 연말정산 달력·R6 연간 조회 (`fix/settle-flow-and-articles`, Cursor)
 **한 일**
 - 달력 1월: 간소화 개통 1.15·최종 1.20 (`year-end-calendar.json`, 국세청 보도·2026만)
