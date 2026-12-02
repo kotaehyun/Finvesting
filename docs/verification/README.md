@@ -37,7 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
-| 리뷰 R1·R3·R4·R5 (`fix/settle-flow-and-articles`) | ✅ core 24·tsc·/settle·/tax 조문·/calendar 주말·해당자·비즈다크. 2025 귀속배너·R2 윈도우 ❌ | 2026-12-02 | Cursor |
+| 리뷰 R1·R3·R4·R5 (`fix/settle-flow-and-articles`) | ✅ core·tsc·/settle·/tax 조문·/calendar 주말·해당자·간소화 1월·R6 연간조회. 2025 귀속배너·R2·UI기본기 ❌ | 2026-12-02 | Cursor |
 | 다가오는 돈 달력 (N3) | ✅ core·브라우저 일반·비즈×라이트·다크(5월 그리드·31일 필터). R5 주말·해당자 재확인 ✅. 연말정산일정·반복후보 ❌ | 2026-12-02 | Cursor |
 | 결산 `/settle` (N1+N2) | ✅ R3/R4 반영·보존 테스트·연간 합·개발문구 제거. 원장 있는 달·좁은 화면 ❌ | 2026-12-02 | Cursor |
 | 연말정산 바꿔 보면 (N4) | ✅ R1 조문 소득세법·한도 JSON. 사용자 verifiedBy·2025 배너 UI ❌ | 2026-12-02 | Cursor |
