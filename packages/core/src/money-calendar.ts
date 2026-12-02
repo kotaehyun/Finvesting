@@ -1,10 +1,12 @@
 /**
  * 다가오는 돈 달력 — 세금 신고 일정을 월별로 날짜에 붙인다.
- * ADR 0071. 출처는 기존 *FILING_CALENDAR 문언만. 해외주식·부가세 기한은 여기 넣지 않음.
+ * ADR 0071. *FILING_CALENDAR·연말정산 조문(제137·143조)·국세청 간소화 JSON.
+ * 해외주식 양도·부가세·회사 내부 제출 기한은 넣지 않음.
  */
 
 import { GIT_FILING_CALENDAR } from "./gitax";
 import { UNLISTED_FILING_CALENDAR } from "./unlisted-filing";
+import { YEAR_END_STATUTE_CALENDAR, yearEndSimplifyEventsForYear } from "./year-end-filing";
 
 export type MoneyCalendarKind =
   | "recurring"
@@ -58,15 +60,34 @@ function withDeadlineNotes(title: string, scheduledOn: string, opts?: { applicab
 
 /**
  * 조회 월에 해당하는 세금 신고 일정만.
- * - 5월: 종소세 확정·양도 확정 (다음해 5.1~5.31) → 1일·말일
+ * - 1월: 간소화 개통·최종자료(국세청 JSON, 해당 연도만)
+ * - 2월: 연말정산 기준일·원천징수영수증(소득세법) + 양도 예정신고 하반기
+ * - 5월: 종소세 확정·양도 확정 → 1일·말일
  * - 8월: 양도 예정신고 상반기 마감 8.31
- * - 2월: 양도 예정신고 하반기 마감(말일)
  * 마감이 토·일이면 제목에 주말 안내. 예정신고는 「해당자만」.
  */
 export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
   if (!/^\d{4}-\d{2}$/.test(month)) return [];
+  const year = Number(month.slice(0, 4));
   const mon = Number(month.slice(5, 7));
   const out: MoneyCalendarItem[] = [];
+
+  if (mon === 1) {
+    for (const e of yearEndSimplifyEventsForYear(year)) {
+      if (e.month !== 1) continue;
+      const on = ymd(month, e.day);
+      const title = e.isDeadline ? `${e.label} 마감` : e.label;
+      out.push({
+        kind: "tax_filing",
+        title: withDeadlineNotes(title, on),
+        scheduledOn: on,
+        amount: null,
+        actualAmount: null,
+        href: "/tax",
+        article: e.article,
+      });
+    }
+  }
 
   if (mon === 5) {
     const git = GIT_FILING_CALENDAR.find((e) => e.id === "final");
@@ -134,9 +155,21 @@ export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
   }
 
   if (mon === 2) {
+    const endOn = ymd(month, lastDayOfMonth(month));
+    for (const e of YEAR_END_STATUTE_CALENDAR) {
+      if (e.month !== 2) continue;
+      out.push({
+        kind: "tax_filing",
+        title: withDeadlineNotes(e.title, endOn),
+        scheduledOn: endOn,
+        amount: null,
+        actualAmount: null,
+        href: "/tax",
+        article: e.article,
+      });
+    }
     const h2 = UNLISTED_FILING_CALENDAR.find((e) => e.id === "cgt_h2");
     if (h2) {
-      const endOn = ymd(month, lastDayOfMonth(month));
       out.push({
         kind: "tax_filing",
         title: withDeadlineNotes(`${h2.period} 마감`, endOn, { applicableOnly: true }),

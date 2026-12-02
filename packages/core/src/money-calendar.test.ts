@@ -26,18 +26,29 @@ describe("taxFilingEventsForMonth", () => {
     expect(e[0]?.title).toContain("해당자만");
   });
 
-  it("2월에 하반기 예정신고 마감(말일)·해당자만", () => {
+  it("2월에 연말정산·원천징수영수증·하반기 예정신고", () => {
     const e = taxFilingEventsForMonth("2026-02");
-    expect(e).toHaveLength(1);
-    expect(e[0]?.scheduledOn).toBe("2026-02-28");
-    expect(e[0]?.title).toContain("해당자만");
+    expect(e.some((x) => x.title.includes("연말정산") && x.article?.includes("제137조"))).toBe(true);
+    expect(e.some((x) => x.title.includes("원천징수영수증") && x.scheduledOn === "2026-02-28")).toBe(true);
+    expect(e.some((x) => x.title.includes("해당자만"))).toBe(true);
+    // 2026-02-28 = 토요일
+    expect(e.filter((x) => x.title.includes("마감")).every((x) => x.title.includes("주말"))).toBe(true);
   });
 
-  it("2027-02-28 일요일 마감에 주말 안내", () => {
+  it("2027-02-28 일요일 마감에 주말 안내·연말정산은 JSON 연도 밖이어도 조문은 표시", () => {
     const e = taxFilingEventsForMonth("2027-02");
-    expect(e[0]?.scheduledOn).toBe("2027-02-28");
-    expect(e[0]?.title).toContain("주말");
-    expect(e[0]?.title).toContain("해당자만");
+    expect(e.some((x) => x.title.includes("연말정산") && x.title.includes("주말"))).toBe(true);
+    expect(e.some((x) => x.title.includes("해당자만"))).toBe(true);
+  });
+
+  it("2026-01에 간소화 개통·최종자료", () => {
+    const e = taxFilingEventsForMonth("2026-01");
+    expect(e.some((x) => x.title.includes("간소화") && x.scheduledOn === "2026-01-15")).toBe(true);
+    expect(e.some((x) => x.title.includes("최종") && x.scheduledOn === "2026-01-20")).toBe(true);
+  });
+
+  it("2027-01은 간소화 JSON 연도 밖이라 비움(조문 일정만 다른 달)", () => {
+    expect(taxFilingEventsForMonth("2027-01")).toEqual([]);
   });
 
   it("다른 달은 비움", () => {
