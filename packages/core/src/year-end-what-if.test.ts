@@ -41,7 +41,7 @@ describe("yearEndLimitProgress", () => {
     expect(pension?.limit).toBe(6_000_000);
     expect(pension?.used).toBe(4_000_000);
     expect(pension?.remaining).toBe(2_000_000);
-    expect(pension?.article).toMatch(/조특법/);
+    expect(pension?.article).toMatch(/소득세법 제59조의3/);
 
     const combined = rows.find((x) => x.id === "pension_irp_combined");
     expect(combined?.used).toBe(6_000_000);
