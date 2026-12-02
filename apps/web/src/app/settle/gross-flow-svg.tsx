@@ -17,7 +17,8 @@ const MAX_BAND = 120;
 
 const COLUMNS: FlowNodeId[][] = [
   ["gross"],
-  ["tax_insurance", "net"],
+  ["tax_insurance", "net", "unrecorded_pay"],
+  ["other_income"],
   ["fixed", "variable", "saving", "remain"],
 ];
 
@@ -105,12 +106,8 @@ function buildRibbons(
 }
 
 export function GrossFlowSvg({ flow }: Props) {
-  if (flow.status === "todo") {
-    return (
-      <p className="muted settle-todo">
-        흐름 그림 데이터는 <code>buildGrossFlowLinks</code>를 채우면 여기에 그려집니다.
-      </p>
-    );
+  if (flow.status === "unavailable") {
+    return <p className="muted">{flow.reason ?? "급여 근거가 없어 흐름 그림을 숨깁니다."}</p>;
   }
   if (flow.status === "empty" || flow.nodes.length === 0) {
     return <p className="muted">그릴 급여·현금흐름이 없습니다.</p>;
