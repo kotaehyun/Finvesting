@@ -28,20 +28,49 @@ function spendingCategoryTotals(
   return [...map.entries()].map(([category, amount]) => ({ category, amount }));
 }
 
+type TxnRow = { amount: string | number; direction: string; category: string; date: string };
+
+function bundleFromRows(month: string, rows: TxnRow[]) {
+  const likes = rows.map((t) => ({
+    amount: Number(t.amount),
+    direction: t.direction as "in" | "out" | "transfer",
+    category: t.category,
+  }));
+  return {
+    month,
+    cashflow: summarizeCashflow(likes),
+    categoryTotals: spendingCategoryTotals(rows),
+    txnCount: rows.length,
+  };
+}
+
 async function monthCashflowBundle(db: Db, userId: string, month: string) {
   const { from, to } = monthRange(month);
   const rows = await db
     .select()
     .from(transactions)
     .where(and(eq(transactions.userId, userId), gte(transactions.date, from), lte(transactions.date, to)));
-  const likes = rows.map((t) => ({
-    amount: Number(t.amount),
-    direction: t.direction as "in" | "out" | "transfer",
-    category: t.category,
-  }));
-  const cashflow = summarizeCashflow(likes);
-  const categoryTotals = spendingCategoryTotals(rows);
-  return { month, cashflow, categoryTotals, txnCount: rows.length };
+  return bundleFromRows(month, rows);
+}
+
+/** 연간 원장을 한 번 읽고 월별로 나눈다 (R6). */
+async function yearCashflowBundles(db: Db, userId: string, year: string) {
+  const monthsInYear = listMonths(`${year}-12`, 12).filter((m) => m.startsWith(year));
+  const from = `${year}-01-01`;
+  const to = `${year}-12-31`;
+  const rows = await db
+    .select()
+    .from(transactions)
+    .where(and(eq(transactions.userId, userId), gte(transactions.date, from), lte(transactions.date, to)));
+
+  const byMonth = new Map<string, TxnRow[]>();
+  for (const m of monthsInYear) byMonth.set(m, []);
+  for (const t of rows) {
+    const m = t.date.slice(0, 7);
+    const list = byMonth.get(m);
+    if (list) list.push(t);
+  }
+  return monthsInYear.map((m) => bundleFromRows(m, byMonth.get(m) ?? []));
 }
 
 function emptyCashflow(): CashflowSummary {
@@ -198,26 +227,17 @@ export async function loadSettle(
   let unavailableReason: string | undefined;
 
   if (period === "year") {
-    const monthsInYear = listMonths(`${year}-12`, 12).filter((m) => m.startsWith(year));
-    const bundles: Array<{ month: string; cashflow: CashflowSummary; categoryTotals: CategoryTotal[] }> = [];
+    const bundles = await yearCashflowBundles(db, userId, year);
     const paySlices: SettlePaySlice[] = [];
     let hasAnyPayBasis = false;
 
-    for (const m of monthsInYear) {
-      const bundle =
-        m === month ? currentBundle : await monthCashflowBundle(db, userId, m);
-      bundles.push({
-        month: m,
-        cashflow: bundle.cashflow,
-        categoryTotals: bundle.categoryTotals,
-      });
-
-      const row = payrollByMonth.get(m);
+    for (const b of bundles) {
+      const row = payrollByMonth.get(b.month);
       if (row) {
         paySlices.push(payFromPayrollRow(row));
         hasAnyPayBasis = true;
       } else if (profilePay.gross > 0) {
-        paySlices.push(payFromProfile(profile, m));
+        paySlices.push(payFromProfile(profile, b.month));
         hasAnyPayBasis = true;
       } else {
         paySlices.push({ gross: 0, tax: 0, health: 0 });
