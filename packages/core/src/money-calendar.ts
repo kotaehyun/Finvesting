@@ -34,11 +34,34 @@ function ymd(month: string, day: number): string {
   return `${month}-${String(d).padStart(2, "0")}`;
 }
 
+/** YYYY-MM-DD가 토·일이면 true. 공휴일 표는 없음. */
+export function isWeekendYmd(scheduledOn: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(scheduledOn)) return false;
+  const [y, m, d] = scheduledOn.split("-").map(Number) as [number, number, number];
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return dow === 0 || dow === 6;
+}
+
+const WEEKEND_DEADLINE_NOTE = "(주말 — 다음 영업일까지)";
+const APPLICABLE_ONLY_NOTE = "해당자만";
+
+function withDeadlineNotes(title: string, scheduledOn: string, opts?: { applicableOnly?: boolean }): string {
+  let t = title;
+  if (opts?.applicableOnly && !t.includes(APPLICABLE_ONLY_NOTE)) {
+    t = `${t} (${APPLICABLE_ONLY_NOTE})`;
+  }
+  if (title.includes("마감") && isWeekendYmd(scheduledOn) && !t.includes(WEEKEND_DEADLINE_NOTE)) {
+    t = `${t} ${WEEKEND_DEADLINE_NOTE}`;
+  }
+  return t;
+}
+
 /**
  * 조회 월에 해당하는 세금 신고 일정만.
  * - 5월: 종소세 확정·양도 확정 (다음해 5.1~5.31) → 1일·말일
  * - 8월: 양도 예정신고 상반기 마감 8.31
  * - 2월: 양도 예정신고 하반기 마감(말일)
+ * 마감이 토·일이면 제목에 주말 안내. 예정신고는 「해당자만」.
  */
 export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
   if (!/^\d{4}-\d{2}$/.test(month)) return [];
@@ -48,10 +71,12 @@ export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
   if (mon === 5) {
     const git = GIT_FILING_CALENDAR.find((e) => e.id === "final");
     if (git) {
+      const startOn = ymd(month, 1);
+      const endOn = ymd(month, 31);
       out.push({
         kind: "tax_filing",
-        title: `${git.period} 시작`,
-        scheduledOn: ymd(month, 1),
+        title: withDeadlineNotes(`${git.period} 시작`, startOn),
+        scheduledOn: startOn,
         amount: null,
         actualAmount: null,
         href: "/tax",
@@ -59,8 +84,8 @@ export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
       });
       out.push({
         kind: "tax_filing",
-        title: `${git.period} 마감`,
-        scheduledOn: ymd(month, 31),
+        title: withDeadlineNotes(`${git.period} 마감`, endOn),
+        scheduledOn: endOn,
         amount: null,
         actualAmount: null,
         href: "/tax",
@@ -69,10 +94,12 @@ export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
     }
     const cgtFinal = UNLISTED_FILING_CALENDAR.find((e) => e.id === "cgt_final");
     if (cgtFinal) {
+      const startOn = ymd(month, 1);
+      const endOn = ymd(month, 31);
       out.push({
         kind: "tax_filing",
-        title: `${cgtFinal.period} 시작`,
-        scheduledOn: ymd(month, 1),
+        title: withDeadlineNotes(`${cgtFinal.period} 시작`, startOn),
+        scheduledOn: startOn,
         amount: null,
         actualAmount: null,
         href: "/tax",
@@ -80,8 +107,8 @@ export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
       });
       out.push({
         kind: "tax_filing",
-        title: `${cgtFinal.period} 마감`,
-        scheduledOn: ymd(month, 31),
+        title: withDeadlineNotes(`${cgtFinal.period} 마감`, endOn),
+        scheduledOn: endOn,
         amount: null,
         actualAmount: null,
         href: "/tax",
@@ -93,10 +120,11 @@ export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
   if (mon === 8) {
     const h1 = UNLISTED_FILING_CALENDAR.find((e) => e.id === "cgt_h1");
     if (h1) {
+      const endOn = ymd(month, 31);
       out.push({
         kind: "tax_filing",
-        title: `${h1.period} 마감`,
-        scheduledOn: ymd(month, 31),
+        title: withDeadlineNotes(`${h1.period} 마감`, endOn, { applicableOnly: true }),
+        scheduledOn: endOn,
         amount: null,
         actualAmount: null,
         href: "/tax",
@@ -108,10 +136,11 @@ export function taxFilingEventsForMonth(month: string): MoneyCalendarItem[] {
   if (mon === 2) {
     const h2 = UNLISTED_FILING_CALENDAR.find((e) => e.id === "cgt_h2");
     if (h2) {
+      const endOn = ymd(month, lastDayOfMonth(month));
       out.push({
         kind: "tax_filing",
-        title: `${h2.period} 마감`,
-        scheduledOn: ymd(month, lastDayOfMonth(month)),
+        title: withDeadlineNotes(`${h2.period} 마감`, endOn, { applicableOnly: true }),
+        scheduledOn: endOn,
         amount: null,
         actualAmount: null,
         href: "/tax",

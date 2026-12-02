@@ -12,19 +12,32 @@ describe("taxFilingEventsForMonth", () => {
     expect(e.some((x) => x.title.includes("종합소득세") && x.scheduledOn === "2026-05-31")).toBe(true);
     expect(e.some((x) => x.title.includes("양도소득세 확정신고") && x.scheduledOn === "2026-05-31")).toBe(true);
     expect(e.every((x) => x.kind === "tax_filing" && x.article)).toBe(true);
+    // 2026-05-31 = 일요일 → 마감 제목에 주말 안내
+    expect(
+      e.filter((x) => x.scheduledOn === "2026-05-31").every((x) => x.title.includes("주말")),
+    ).toBe(true);
   });
 
-  it("8월에 상반기 예정신고 마감", () => {
+  it("8월에 상반기 예정신고 마감·해당자만", () => {
     const e = taxFilingEventsForMonth("2026-08");
     expect(e).toHaveLength(1);
     expect(e[0]?.scheduledOn).toBe("2026-08-31");
     expect(e[0]?.title).toContain("상반기");
+    expect(e[0]?.title).toContain("해당자만");
   });
 
-  it("2월에 하반기 예정신고 마감(말일)", () => {
+  it("2월에 하반기 예정신고 마감(말일)·해당자만", () => {
     const e = taxFilingEventsForMonth("2026-02");
     expect(e).toHaveLength(1);
     expect(e[0]?.scheduledOn).toBe("2026-02-28");
+    expect(e[0]?.title).toContain("해당자만");
+  });
+
+  it("2027-02-28 일요일 마감에 주말 안내", () => {
+    const e = taxFilingEventsForMonth("2027-02");
+    expect(e[0]?.scheduledOn).toBe("2027-02-28");
+    expect(e[0]?.title).toContain("주말");
+    expect(e[0]?.title).toContain("해당자만");
   });
 
   it("다른 달은 비움", () => {
