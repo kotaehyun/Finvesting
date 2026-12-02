@@ -2,6 +2,25 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-02 — 리뷰 R1·R3·R4·R5 (`fix/settle-flow-and-articles`, Cursor)
+**한 일**
+- R1: 연금계좌 한도 조문 조특법→소득세법 제59조의3, `verifiedBy=AI:Cursor`, `/tax` 귀속 연도 배너
+- R4: `/settle` 개발용 todo·「(원장 직접)」 문구 삭제, `status: "todo"` 타입 제거
+- R3: 흐름 `other_income`·`unrecorded_pay`, 원천 분류 고정비 제외, 연간=12달 합·payrollMonths 우선, 보존 테스트
+- R5: 세금 마감 주말 안내, 예정신고 「해당자만」
+- AGENTS·CLAUDE·ChatGPT·bootstrap에 ADR 번호=`git fetch` 후 origin/dev 다음 번호
+- 리뷰 원문 `docs/review/2026-12-02-claude.md`
+
+**다음 할 일**
+1. R2 윈도우: 집값 ADR을 origin/dev 마지막+1로(goals 0072 미push면 주의) 바꾼 뒤 push
+2. 사용자가 year-end-limits `verifiedBy`를 법제처 대조 후 `"사용자"`로
+3. R5 연말정산 달력 일정·R6 연간 원장 범위 조회·UI 기본기
+
+**막힌 것**
+- R2는 윈도우 전용. 화면 네 모드 확인은 이 세션 검증 기록 참고
+
+---
+
 ## 2026-11-30 — 다가오는 돈 달력 (N3, Cursor)
 **한 일**
 - `feat/money-calendar`: `/calendar` 월 그리드·목록, `calendar.month`

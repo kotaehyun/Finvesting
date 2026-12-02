@@ -37,9 +37,10 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
-| 다가오는 돈 달력 (N3) | ✅ core·브라우저 일반·비즈×라이트·다크(5월 그리드·31일 필터). 8/2월·좁은 화면·반복후보 ❌ | 2026-11-30 | Cursor |
-| 결산 `/settle` (N1+N2) | ✅ core 8·tsc·브라우저 일반·비즈×라이트·다크·연간 토글. 원장 있는 달·좁은 화면 ❌ | 2026-11-30 | Cursor |
-| 연말정산 바꿔 보면 (N4) | ✅ core·tsc·브라우저 일반·비즈×라이트·다크·입력·되돌리기. 좁은 화면 ❌ | 2026-11-30 | Cursor |
+| 리뷰 R1·R3·R4·R5 (`fix/settle-flow-and-articles`) | ✅ core 24·tsc·/settle·/tax 조문·/calendar 주말·해당자·비즈다크. 2025 귀속배너·R2 윈도우 ❌ | 2026-12-02 | Cursor |
+| 다가오는 돈 달력 (N3) | ✅ core·브라우저 일반·비즈×라이트·다크(5월 그리드·31일 필터). R5 주말·해당자 재확인 ✅. 연말정산일정·반복후보 ❌ | 2026-12-02 | Cursor |
+| 결산 `/settle` (N1+N2) | ✅ R3/R4 반영·보존 테스트·연간 합·개발문구 제거. 원장 있는 달·좁은 화면 ❌ | 2026-12-02 | Cursor |
+| 연말정산 바꿔 보면 (N4) | ✅ R1 조문 소득세법·한도 JSON. 사용자 verifiedBy·2025 배너 UI ❌ | 2026-12-02 | Cursor |
 | 비즈니스 화면 안 메뉴 (B1) | ✅ 비즈니스×라이트·다크: profile 13칸·erp·tax 탭·fund 83·statements 국내/해외·accounting 칩 클릭. 일반 profile은 카드형(erp-menu 0). 좁은 화면·엑셀 ❌ | 2026-11-29 | Cursor |
 | B5 계좌·보유 ERP·연도 목록 | ✅ 비즈 accounts/holdings ERP 껍데기×라이트·다크. 일반 카드형. tax/accounting `availableYears`(로컬은 2026만). 이른 해 다건 UI·좁은 화면 ❌ | 2026-11-29 | Cursor |
 | FRED setup 문서 (M7) | ✅ `setup.md`에 FRED·경로·SESSION·ECOS·DART·NAVER·SEC. stash@{0} 삭제. 키 발급은 문서만 | 2026-11-29 | Cursor |
