@@ -92,14 +92,6 @@ export default function SettlePage() {
 
       {data && (
         <>
-          {summary?.status === "todo" && (
-            <p className="settle-todo muted">
-              요약 계산은 <code>packages/core/src/settle-report.ts</code>의{" "}
-              <code>buildSettleSummary</code>
-              {period === "year" ? " / aggregateSettleYear" : ""}를 채우면 채워집니다.
-            </p>
-          )}
-
           <section className="settle-section" aria-labelledby="settle-line">
             <h2 id="settle-line">한 줄 요약</h2>
             <p className="settle-line">
@@ -113,13 +105,6 @@ export default function SettlePage() {
                 <li>소비 전월 대비 {deltaText(summary.vsPrev.spentDelta)}</li>
                 <li>남은 돈 전월 대비 {deltaText(summary.vsPrev.remainingDelta)}</li>
               </ul>
-            )}
-            {period === "month" && (
-              <p className="muted settle-raw">
-                (원장 직접) 수입 {won(data.cashflow.income)} · 고정 {won(data.cashflow.fixedCost)} · 변동{" "}
-                {won(data.cashflow.variableCost)} · 저축·투자 {won(data.cashflow.savingAndInvest)} · net{" "}
-                {won(data.cashflow.net)}
-              </p>
             )}
           </section>
 
@@ -141,20 +126,19 @@ export default function SettlePage() {
           <section className="settle-section" aria-labelledby="settle-flow">
             <h2 id="settle-flow">돈의 흐름 (세전)</h2>
             <p className="muted">
-              급여 명세 기준 세전 → 세금·4대보험 → 고정·변동·저축 → 남은 돈. 통장 실수령만 보는 가계부와
-              다릅니다.
+              {period === "year"
+                ? "선택한 해의 급여·원장 합으로 세전 → 세금·4대보험 → 고정·변동·저축 → 남은 돈을 그립니다."
+                : "급여 명세(있으면) 또는 프로필 급여 기준 세전 → 세금·4대보험 → 고정·변동·저축 → 남은 돈."}{" "}
+              통장 실수령만 보는 가계부와 다릅니다.
             </p>
             <GrossFlowSvg flow={data.flow} />
-            <p className="muted settle-raw">
-              그림은 세전 − 원천(세금·국민연금·건보·고용보험) = 실수령으로 맞춘 값입니다.
-              {data.pay.net !==
+            {data.flow.status === "ok" &&
+              data.pay.net !==
                 (data.flow.nodes.find((n) => n.id === "net")?.amount ?? data.pay.net) && (
-                <>
-                  {" "}
+                <p className="muted">
                   프로필에 적어 둔 실수령은 {won(data.pay.net)}이라 그림과 다를 수 있습니다.
-                </>
+                </p>
               )}
-            </p>
           </section>
 
           <section className="settle-section" aria-labelledby="settle-anomaly">
