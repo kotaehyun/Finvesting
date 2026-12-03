@@ -20,14 +20,24 @@ describe("parseUiMode", () => {
 describe("activeNav", () => {
   it("홈은 정확히 /일 때만", () => {
     expect(activeNav("personal", "/")?.group.id).toBe("home");
-    expect(activeNav("personal", "/holdings")?.group.id).toBe("invest");
+  });
+  it("내 보유·거래 흐름은 내 돈 묶음", () => {
+    expect(activeNav("personal", "/holdings")?.group.id).toBe("money");
+    expect(activeNav("personal", "/holdings")?.item.href).toBe("/holdings");
+    expect(activeNav("personal", "/timeline")?.item.label).toBe("거래 흐름");
+  });
+  it("더 보기 항목도 activeNav가 잡는다", () => {
+    expect(activeNav("personal", "/markets")?.group.id).toBe("more");
+    expect(activeNav("personal", "/realty")?.group.id).toBe("more");
+    expect(activeNav("personal", "/fundamentals")?.group.id).toBe("more");
+    expect(activeNav("personal", "/invest")?.group.id).toBe("more");
   });
   it("하위 주소와 쿼리도 같은 화면", () => {
     expect(activeNav("personal", "/statements?q=005930")?.item.href).toBe("/statements");
     expect(activeNav("business", "/tax/anything")?.group.id).toBe("tax");
   });
   it("모드마다 묶음이 다르다", () => {
-    expect(activeNav("personal", "/accounts")?.group.id).toBe("flow");
+    expect(activeNav("personal", "/accounts")?.group.id).toBe("money");
     expect(activeNav("business", "/accounts")?.group.id).toBe("ledger");
     expect(activeNav("personal", "/profile")?.group.id).toBe("tax");
     expect(activeNav("business", "/profile")?.group.id).toBe("hr");
@@ -45,8 +55,9 @@ describe("activeNav", () => {
 });
 
 describe("메뉴 정의", () => {
-  it("일반은 6묶음, 비즈니스는 7묶음", () => {
-    expect(PERSONAL_NAV).toHaveLength(6);
+  it("일반은 5묶음(홈·내 돈·세금·물어보기·더 보기), 비즈니스는 7묶음", () => {
+    expect(PERSONAL_NAV).toHaveLength(5);
+    expect(PERSONAL_NAV.map((g) => g.id)).toEqual(["home", "money", "tax", "ask", "more"]);
     expect(BUSINESS_NAV).toHaveLength(7);
   });
   it("지금 있는 화면은 두 모드 중 적어도 한 곳 메뉴에 있다", () => {

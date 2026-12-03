@@ -19,6 +19,7 @@ import {
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
+import { DetailsMore } from "@/components/details-more";
 import { ValuationTriangleChart } from "./valuation-triangle-chart";
 
 type AssetFilter = "all" | "stock" | "etf";
@@ -167,7 +168,13 @@ export default function FundamentalsPage() {
         <div className="card-page-head">
           <div>
             <h1>기업 숫자</h1>
-            <p className="lead">ROE·PER·PBR과 시세 숫자를 모아 봅니다. 매수·매도 추천이 아닙니다.</p>
+            <p className="lead">
+              {selected?.per != null
+                ? `이익 대비 주가 ${Number(selected.per).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}배입니다.`
+                : selected
+                  ? "이익 대비 주가(PER) 숫자가 없습니다."
+                  : "ROE·PER·PBR과 시세 숫자를 모아 봅니다. 매수·매도 추천이 아닙니다."}
+            </p>
             <p className="muted" style={{ margin: "4px 0 0" }}>{pathLabel}</p>
           </div>
         </div>
@@ -315,20 +322,39 @@ export default function FundamentalsPage() {
 
                 <div className="fund-split">
                   <div className="fund-main">
-                    <ValuationTriangleChart
-                      title={`${selected.symbol} · ${selected.name}`}
-                      triangle={
-                        selected.assetClass !== "stock"
-                          ? {
-                              status: "empty",
-                              axes: [],
-                              scaleNote: "이 그림은 주식만 그립니다. 숫자 표를 보세요.",
-                            }
-                          : triangle
-                      }
-                      currency={selected.currency}
-                      derived={Boolean(selected.extra.perDerived || selected.extra.pbrDerived)}
-                    />
+                    {personal ? (
+                      <DetailsMore storageKey="fund-triangle">
+                        <ValuationTriangleChart
+                          title={`${selected.symbol} · ${selected.name}`}
+                          triangle={
+                            selected.assetClass !== "stock"
+                              ? {
+                                  status: "empty",
+                                  axes: [],
+                                  scaleNote: "이 그림은 주식만 그립니다. 숫자 표를 보세요.",
+                                }
+                              : triangle
+                          }
+                          currency={selected.currency}
+                          derived={Boolean(selected.extra.perDerived || selected.extra.pbrDerived)}
+                        />
+                      </DetailsMore>
+                    ) : (
+                      <ValuationTriangleChart
+                        title={`${selected.symbol} · ${selected.name}`}
+                        triangle={
+                          selected.assetClass !== "stock"
+                            ? {
+                                status: "empty",
+                                axes: [],
+                                scaleNote: "이 그림은 주식만 그립니다. 숫자 표를 보세요.",
+                              }
+                            : triangle
+                        }
+                        currency={selected.currency}
+                        derived={Boolean(selected.extra.perDerived || selected.extra.pbrDerived)}
+                      />
+                    )}
                     <SelectedFundDetail row={selected} />
                   </div>
 

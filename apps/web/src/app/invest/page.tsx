@@ -13,6 +13,8 @@ import {
   type KofiaMarketFunds,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
+import { useUiMode } from "@/lib/ui-mode";
+import { DetailsMore } from "@/components/details-more";
 import { TvEmbed } from "./tv-embed";
 import { SymbolSearch } from "./symbol-search";
 import { McapBoard } from "./mcap-board";
@@ -174,7 +176,7 @@ function FundsChart({ funds }: { funds: KofiaMarketFunds }) {
   );
 }
 
-function IndexCell({ i }: { i: IndexRow }) {
+function IndexCell({ i, showSpark = true }: { i: IndexRow; showSpark?: boolean }) {
   const meta = worldIndexById(i.id);
   const href = i.href ?? meta?.href;
   const hrefLabel = i.hrefLabel ?? meta?.hrefLabel ?? "원문";
@@ -188,7 +190,7 @@ function IndexCell({ i }: { i: IndexRow }) {
       <div className={i.changePct == null ? "muted" : i.changePct >= 0 ? "up" : "down"}>
         {i.changePct != null ? pct(i.changePct) : (i.close != null ? "전일 대비 없음" : "아직 없음")}
       </div>
-      {spark.length >= 2 && (
+      {showSpark && spark.length >= 2 && (
         <IndexSpark values={spark} up={i.changePct == null ? null : i.changePct >= 0} />
       )}
       {i.date && <div className="muted">{i.date}</div>}
@@ -200,6 +202,8 @@ function IndexCell({ i }: { i: IndexRow }) {
 }
 
 export default function InvestDashboard() {
+  const mode = useUiMode();
+  const personal = mode === "personal";
   const theme = useTvTheme();
   const board = trpc.market.indexBoard.useQuery();
   const funds = trpc.market.kofiaFunds.useQuery();
@@ -245,39 +249,74 @@ export default function InvestDashboard() {
   const currencyRows = (holdings.data?.byCurrency ?? []).filter((c) => c.count > 0);
   const contrib = (holdings.data?.pnlContribution ?? []).slice(0, 6);
   const asOf = board.data?.asOf;
+  const indices = board.data?.indices ?? [];
+  const indexLine = indices
+    .filter((i) => i.changePct != null)
+    .slice(0, 4)
+    .map((i) => `${i.label} ${pct(i.changePct!)}`)
+    .join(" · ");
 
-  return (
-    <div className="invest-page">
-      <div className="page-head">
-        <div>
-          <h1 style={{ marginBottom: 4 }}>투자 대시보드</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            {board.isLoading
-              ? "지수를 불러오는 중…"
-              : asOf
-                ? `Yahoo 종가 · 거래일 ${asOf} · 실시간·호가가 아닙니다.`
-                : "Yahoo 종가를 아직 모으지 못했습니다. 실시간·호가가 아닙니다."}
-            {" "}
-            국내 지수는 아래 Yahoo 숫자·그래프와 네이버 링크에서 봅니다.
-          </p>
-        </div>
-        <div className="row">
-          <a className="starter" href="/holdings">보유·체결</a>
-          <a className="starter" href="/profile?menu=invest">투자내역</a>
-          <a className="starter" href="/profile?menu=style">투자성향</a>
-          <a className="starter" href="/markets">시장·수급·기술</a>
-          <a className="starter" href="/realty">부동산</a>
-        </div>
-      </div>
+  const holdingsBlock = (
+    <section className="card" style={{ marginBottom: 16 }}>
+      <h3>내 보유 포트폴리오 요약</h3>
+      {holdings.isLoading && <p className="muted">불러오는 중…</p>}
+      {holdings.error && <p>오류: {holdings.error.message}</p>}
+      {holdings.data && open.length === 0 && (
+        <p className="muted" style={{ margin: 0 }}>보유 종목이 없습니다. <a href="/holdings">체결 입력</a></p>
+      )}
+      {open.length > 0 && holdings.data && (
+        <>
+          {missingQuote === open.length
+            ? <p className="muted">시세가 없어 평가액을 표시하지 않습니다.</p>
+            : (
+              <p>
+                평가 {won(holdings.data.totals.marketValueKrw)}
+                {" · "}평가손익 <Pnl n={holdings.data.totals.pnlKrw} />
+                <span className="muted"> · {open.length}종목</span>
+              </p>
+            )}
+          {missingQuote > 0 && missingQuote < open.length && (
+            <p className="muted">시세 없는 {missingQuote}종목은 합계에 넣지 않았습니다.</p>
+          )}
+          <ul className="plain">
+            {open.slice(0, 8).map((p) => (
+              <li key={`${p.accountId}-${p.instrumentId}`}>
+                {p.symbol}
+                {p.pnlKrw != null ? <> <Pnl n={p.pnlKrw} /></> : " · 시세 없음"}
+                <span className="muted"> · {p.name}</span>
+              </li>
+            ))}
+          </ul>
+          {classRows.length > 0 && (
+            <p className="muted" style={{ marginTop: 8 }}>
+              자산군{" "}
+              {classRows.map((c) => `${c.label} ${c.weight > 0 ? `${(c.weight * 100).toFixed(0)}%` : "시세 없음"}`).join(" · ")}
+            </p>
+          )}
+          {currencyRows.length > 0 && (
+            <p className="muted">
+              통화{" "}
+              {currencyRows.map((c) => `${c.currency} ${c.weight != null ? `${(c.weight * 100).toFixed(0)}%` : "시세 없음"}`).join(" · ")}
+            </p>
+          )}
+          {contrib.length > 0 && (
+            <p className="muted">평가손익 기여(시세 있는 종목): {contrib.map((p, i) => (
+              <span key={p.instrumentId}>{i > 0 ? " · " : ""}{p.symbol} <Pnl n={p.pnlKrw} /></span>
+            ))}</p>
+          )}
+        </>
+      )}
+    </section>
+  );
 
-      <SymbolSearch />
-
+  const marketTop = (
+    <>
       <section className="card" style={{ margin: "0 0 16px" }}>
         <h3>주요 지수</h3>
         {board.isLoading && <p className="muted">불러오는 중…</p>}
         {board.error && <p>오류: {board.error.message}</p>}
         <div className="index-grid">
-          {(board.data?.indices ?? []).map((i) => (
+          {indices.map((i) => (
             <IndexCell key={i.id} i={i} />
           ))}
         </div>
@@ -326,58 +365,11 @@ export default function InvestDashboard() {
           ))}
         </div>
       </section>
+    </>
+  );
 
-        <section className="card" style={{ marginBottom: 16 }}>
-          <h3>내 보유 포트폴리오 요약</h3>
-          {holdings.isLoading && <p className="muted">불러오는 중…</p>}
-          {holdings.error && <p>오류: {holdings.error.message}</p>}
-          {holdings.data && open.length === 0 && (
-            <p className="muted" style={{ margin: 0 }}>보유 종목이 없습니다. <a href="/holdings">체결 입력</a></p>
-          )}
-          {open.length > 0 && holdings.data && (
-            <>
-              {missingQuote === open.length
-                ? <p className="muted">시세가 없어 평가액을 표시하지 않습니다.</p>
-                : (
-                  <p>
-                    평가 {won(holdings.data.totals.marketValueKrw)}
-                    {" · "}평가손익 <Pnl n={holdings.data.totals.pnlKrw} />
-                    <span className="muted"> · {open.length}종목</span>
-                  </p>
-                )}
-              {missingQuote > 0 && missingQuote < open.length && (
-                <p className="muted">시세 없는 {missingQuote}종목은 합계에 넣지 않았습니다.</p>
-              )}
-              <ul className="plain">
-                {open.slice(0, 8).map((p) => (
-                  <li key={`${p.accountId}-${p.instrumentId}`}>
-                    {p.symbol}
-                    {p.pnlKrw != null ? <> <Pnl n={p.pnlKrw} /></> : " · 시세 없음"}
-                    <span className="muted"> · {p.name}</span>
-                  </li>
-                ))}
-              </ul>
-              {classRows.length > 0 && (
-                <p className="muted" style={{ marginTop: 8 }}>
-                  자산군{" "}
-                  {classRows.map((c) => `${c.label} ${c.weight > 0 ? `${(c.weight * 100).toFixed(0)}%` : "시세 없음"}`).join(" · ")}
-                </p>
-              )}
-              {currencyRows.length > 0 && (
-                <p className="muted">
-                  통화{" "}
-                  {currencyRows.map((c) => `${c.currency} ${c.weight != null ? `${(c.weight * 100).toFixed(0)}%` : "시세 없음"}`).join(" · ")}
-                </p>
-              )}
-              {contrib.length > 0 && (
-                <p className="muted">평가손익 기여(시세 있는 종목): {contrib.map((p, i) => (
-                  <span key={p.instrumentId}>{i > 0 ? " · " : ""}{p.symbol} <Pnl n={p.pnlKrw} /></span>
-                ))}</p>
-              )}
-            </>
-          )}
-        </section>
-
+  const marketBottom = (
+    <>
       <McapBoard />
 
       <WatchlistTerminal />
@@ -435,6 +427,68 @@ export default function InvestDashboard() {
           </div>
         </section>
       )}
+    </>
+  );
+
+  if (personal) {
+    return (
+      <div className="invest-page">
+        <div className="page-head">
+          <div>
+            <h1 style={{ marginBottom: 4 }}>투자 대시보드</h1>
+            <p className="lead" style={{ margin: 0 }}>
+              {board.isLoading
+                ? "지수를 불러오는 중…"
+                : indexLine
+                  ? `종가 기준 지수: ${indexLine}${asOf ? ` · ${asOf}` : ""}`
+                  : asOf
+                    ? `Yahoo 종가 · 거래일 ${asOf}. 등락 숫자가 아직 없습니다.`
+                    : "지수 등락 숫자가 아직 없습니다."}
+            </p>
+            <p className="muted" style={{ margin: "4px 0 0" }}>실시간·호가가 아닙니다.</p>
+          </div>
+          <div className="row">
+            <a className="starter" href="/holdings">내 보유</a>
+          </div>
+        </div>
+        {holdingsBlock}
+        <DetailsMore storageKey="invest-market-extra">
+          <SymbolSearch />
+          {marketTop}
+          {marketBottom}
+        </DetailsMore>
+      </div>
+    );
+  }
+
+  return (
+    <div className="invest-page">
+      <div className="page-head">
+        <div>
+          <h1 style={{ marginBottom: 4 }}>투자 대시보드</h1>
+          <p className="muted" style={{ margin: 0 }}>
+            {board.isLoading
+              ? "지수를 불러오는 중…"
+              : asOf
+                ? `Yahoo 종가 · 거래일 ${asOf} · 실시간·호가가 아닙니다.`
+                : "Yahoo 종가를 아직 모으지 못했습니다. 실시간·호가가 아닙니다."}
+            {" "}
+            국내 지수는 아래 Yahoo 숫자·그래프와 네이버 링크에서 봅니다.
+          </p>
+        </div>
+        <div className="row">
+          <a className="starter" href="/holdings">보유·체결</a>
+          <a className="starter" href="/profile?menu=invest">투자내역</a>
+          <a className="starter" href="/profile?menu=style">투자성향</a>
+          <a className="starter" href="/markets">시장·수급·기술</a>
+          <a className="starter" href="/realty">부동산</a>
+        </div>
+      </div>
+
+      <SymbolSearch />
+      {marketTop}
+      {holdingsBlock}
+      {marketBottom}
     </div>
   );
 }

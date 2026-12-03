@@ -33,35 +33,24 @@ export type NavGroup = {
   items: NavLink[];
 };
 
-/** 일반: 위쪽 6개. 묶음 안 화면은 그 묶음에 있을 때 둘째 줄로 보인다. */
+/**
+ * 일반: 위쪽 4개 + 「더 보기」(ADR 0074).
+ * 시장·기업 숫자·부동산·투자 대시보드 등은 더 보기 아래.
+ */
 export const PERSONAL_NAV: NavGroup[] = [
   { id: "home", label: "홈", href: "/", items: [{ href: "/", label: "홈" }] },
   {
-    id: "flow",
-    label: "거래 흐름",
+    id: "money",
+    label: "내 돈",
     href: "/timeline",
     items: [
       { href: "/timeline", label: "거래 흐름" },
       { href: "/accounts", label: "계좌·거래" },
       { href: "/settle", label: "결산" },
       { href: "/calendar", label: "달력" },
-    ],
-  },
-  {
-    id: "invest",
-    label: "투자",
-    href: "/invest",
-    items: [
-      { href: "/invest", label: "투자 대시보드" },
       { href: "/holdings", label: "내 보유" },
-      { href: "/markets", label: "시장" },
-      { href: "/statements", label: "재무제표" },
-      { href: "/fundamentals", label: "기업 숫자" },
-      { href: "/news", label: "뉴스" },
-      { href: "/opinions", label: "오피니언" },
     ],
   },
-  { id: "home-realty", label: "집", href: "/realty", items: [{ href: "/realty", label: "부동산" }] },
   {
     id: "tax",
     label: "세금",
@@ -71,7 +60,21 @@ export const PERSONAL_NAV: NavGroup[] = [
       { href: "/profile", label: "급여·공제 입력" },
     ],
   },
-  { id: "ai", label: "AI 비서", href: "/chat", items: [{ href: "/chat", label: "AI 비서" }] },
+  { id: "ask", label: "물어보기", href: "/chat", items: [{ href: "/chat", label: "AI 비서" }] },
+  {
+    id: "more",
+    label: "더 보기",
+    href: "/invest",
+    items: [
+      { href: "/invest", label: "투자 대시보드" },
+      { href: "/markets", label: "시장" },
+      { href: "/statements", label: "재무제표" },
+      { href: "/fundamentals", label: "기업 숫자" },
+      { href: "/news", label: "뉴스" },
+      { href: "/opinions", label: "오피니언" },
+      { href: "/realty", label: "집" },
+    ],
+  },
 ];
 
 /** 비즈니스: 왼쪽 트리 7묶음. 새 업무 기능은 ADR 0050 재개 전까지 pending. */

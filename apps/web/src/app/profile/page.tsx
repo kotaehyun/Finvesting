@@ -4,6 +4,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
 import { categoriesFor, categoryLabel, type TxnCategoryId } from "@/lib/categories";
+import { EASY } from "@/lib/easy-terms";
+import { DetailsMore } from "@/components/details-more";
 import { ComboChart } from "./combo-chart";
 import { PayYearSection } from "./pay-year";
 import { SavingsPanel, type SavingsHandle } from "./savings-panel";
@@ -595,7 +597,61 @@ function ProfileWorkspace() {
           </div>
         </div>
       )}
-      <div className={personal ? "card-toolbar" : "erp-toolbar"}>
+      {personal ? (
+        <div className="profile-personal-tools">
+          <div className="card-toolbar profile-actions" role="toolbar" aria-label="편집">
+            <button type="button" className="ghost" onClick={onQuery} disabled={current.isFetching}>다시 불러오기</button>
+            <button type="button" className="primary" onClick={onSave} disabled={save.isPending}>저장</button>
+            <button type="button" className="ghost" onClick={onNew}>{EASY.add}</button>
+            <button
+              type="button"
+              className="ghost"
+              onClick={onDelete}
+              disabled={menu === "invest" || menu === "yearEnd" || menu === "taxBooks" || (menu === "savings" || menu === "insurance" || menu === "style" ? false : menu === "tax" ? !selTax : menu === "books" || menu === "master" ? !selEarn : !selRec)}
+            >
+              삭제
+            </button>
+            {dirty && <span className="erp-dirty">* 미저장</span>}
+            {msg && <span className="profile-toolbar-msg muted">{msg}</span>}
+          </div>
+          <DetailsMore storageKey="profile-files" label="양식 · 내보내기 · 가져오기">
+            <div className="profile-file-groups">
+              <div className="profile-file-group">
+                <p className="profile-file-label">고정비 양식</p>
+                <div className="card-toolbar">
+                  <button type="button" className="ghost" onClick={() => downloadTemplate("recurring", "csv")}>CSV</button>
+                  <button type="button" className="ghost" onClick={() => downloadTemplate("recurring", "xlsx")}>엑셀</button>
+                  <button type="button" className="ghost" onClick={() => downloadTemplate("recurring", "docx")}>문서</button>
+                </div>
+              </div>
+              <div className="profile-file-group">
+                <p className="profile-file-label">통장 양식</p>
+                <div className="card-toolbar">
+                  <button type="button" className="ghost" onClick={() => downloadTemplate("bank", "csv")}>CSV</button>
+                  <button type="button" className="ghost" onClick={() => downloadTemplate("bank", "xlsx")}>엑셀</button>
+                  <button type="button" className="ghost" onClick={() => downloadTemplate("bank", "docx")}>문서</button>
+                </div>
+              </div>
+              <div className="profile-file-group">
+                <p className="profile-file-label">내보내기</p>
+                <div className="card-toolbar">
+                  <button type="button" className="ghost" onClick={() => onExport("csv")} disabled={recExport.isFetching}>CSV</button>
+                  <button type="button" className="ghost" onClick={() => onExport("xlsx")} disabled={recExport.isFetching}>엑셀</button>
+                  <button type="button" className="ghost" onClick={() => onExport("docx")} disabled={recExport.isFetching}>문서</button>
+                </div>
+              </div>
+              <div className="profile-file-group">
+                <p className="profile-file-label">가져오기</p>
+                <label className="profile-file-pick">
+                  파일 선택
+                  <input type="file" accept=".csv,.xlsx,.xls,.docx,.doc,text/csv" onChange={(e) => { onCsv(e.target.files?.[0]); e.target.value = ""; }} disabled={previewFile.isPending} />
+                </label>
+              </div>
+            </div>
+          </DetailsMore>
+        </div>
+      ) : (
+      <div className="erp-toolbar">
         <button type="button" onClick={onQuery} disabled={current.isFetching}>조회</button>
         <button type="button" className="primary" onClick={onSave} disabled={save.isPending}>저장</button>
         <button type="button" onClick={onNew}>신규</button>
@@ -618,6 +674,7 @@ function ProfileWorkspace() {
         {dirty && <span className="erp-dirty">* 미저장</span>}
         {msg && <span>{msg}</span>}
       </div>
+      )}
       <div className={personal ? "profile-personal-body" : "erp-body"}>
         {personal ? (
           <div className="card-page-tabs" aria-label="급여·공제 메뉴">

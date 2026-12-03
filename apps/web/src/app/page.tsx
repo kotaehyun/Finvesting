@@ -1,9 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
-import { pnlTone, signedWon } from "@finvesting/core";
+import { formatEasyWon, formatExactWon, pnlTone, signedWon } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { categoryLabel } from "@/lib/categories";
 import { useUiMode } from "@/lib/ui-mode";
+import { EASY } from "@/lib/easy-terms";
+import { DetailsMore } from "@/components/details-more";
 import { Pnl } from "./pnl";
 import { NetWorthChart } from "./net-worth-chart";
 
@@ -24,6 +26,12 @@ function monthOptions(count = 12) {
 }
 
 const CHAT_Q = "내 현재 재무 상태를 컨텍스트 숫자만으로 짧게 정리해 줘. 순자산은 오늘 잔액 기준이고, 선택한 달의 수입·소비·저축은 거래 원장 기준이다. 없는 값은 없다고 해.";
+
+function addDaysYmd(ymd: string, days: number): string {
+  const [y, m, d] = ymd.split("-").map(Number) as [number, number, number];
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+}
 
 export default function Dashboard() {
   const mode = useUiMode();
@@ -47,16 +55,341 @@ export default function Dashboard() {
   const contrib = holdings.pnlContribution.slice(0, 5);
   const todos = alerts;
 
+  if (!business) {
+    const topFlag = [...spendAnomaly.flags].sort(
+      (a, b) => (b.monthTotal - b.baselineMax) - (a.monthTotal - a.baselineMax),
+    )[0];
+    const until = addDaysYmd(asOf, 7);
+    const soon = upcoming.filter((u) => u.scheduledOn >= asOf && u.scheduledOn <= until);
+    const soonSum = soon.reduce((s, u) => s + (u.amount ?? 0), 0);
+    const save = cashflow.savingAndInvest;
+    const remain = cashflow.net;
+    const barSpent = Math.max(0, spent);
+    const barSave = Math.max(0, save);
+    const barRemain = Math.max(0, remain);
+    const barTotal = Math.max(1, barSpent + barSave + barRemain);
+    const spentPct = (barSpent / barTotal) * 100;
+    const savePct = (barSave / barTotal) * 100;
+    const remainPct = (barRemain / barTotal) * 100;
+    const monthLead = isCurrentMonth ? "이번 달" : `${month}`;
+
+    return (
+      <div className="card-page personal-home">
+        <div className="page-head">
+          <div>
+            <h1 style={{ marginBottom: 4 }}>홈</h1>
+            <p className="muted" style={{ margin: 0 }}>
+              조회 {month} · 화면 기준 {asOf} (한국)
+              {quoteAsOf ? ` · 보유 시세 ${quoteAsOf}` : ""}
+            </p>
+          </div>
+          <div className="row">
+            <label className="muted" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              조회 월
+              <select aria-label="조회 월" value={month} onChange={(e) => setMonth(e.target.value)}>
+                {months.map((m) => (
+                  <option key={m} value={m}>{m}{m === kstMonth() ? " (이번 달)" : ""}</option>
+                ))}
+              </select>
+            </label>
+            <a className="starter" href="/accounts">내역 가져오기</a>
+          </div>
+        </div>
+
+        {freshStart ? (
+          <div className="card onboarding" style={{ marginBottom: 16 }}>
+            <h3>시작하기</h3>
+            <p className="muted" style={{ margin: "0 0 8px" }}>
+              계좌와 거래를 넣으면 {EASY.netWorth}·현금흐름이 채워집니다. 보유는 체결을 입력한 뒤 시세를 모으면 평가손익이 나옵니다.
+            </p>
+            <div className="row">
+              <a href="/accounts">계좌·거래</a>
+              <a href="/holdings">내 보유</a>
+              <a href="/profile">급여·공제 입력</a>
+            </div>
+          </div>
+        ) : (
+          <>
+            {!emptyLedger ? (
+              <p className="personal-home-lead">
+                {monthLead}{" "}
+                <span title={formatExactWon(cashflow.income)}>{formatEasyWon(cashflow.income)}</span>{" "}
+                들어오고{" "}
+                <span title={formatExactWon(spent)}>{formatEasyWon(spent)}</span> 쓰고{" "}
+                <span title={formatExactWon(save)}>{formatEasyWon(save)}</span> {EASY.savingInvest}
+                했어요.{" "}
+                <span title={formatExactWon(remain)}>{formatEasyWon(remain)}</span> 남았습니다.
+              </p>
+            ) : (
+              <p className="personal-home-lead muted">{monthLead} 원장 거래가 없어 수입·지출 문장을 만들지 않습니다.</p>
+            )}
+            {topFlag ? (
+              <p className="personal-home-sub">
+                이전보다 많이 늘어난 분류는 {categoryLabel(topFlag.category)}(
+                <span title={formatExactWon(topFlag.monthTotal)}>{formatEasyWon(topFlag.monthTotal)}</span>
+                , 이전 최댓값{" "}
+                <span title={formatExactWon(topFlag.baselineMax)}>{formatEasyWon(topFlag.baselineMax)}</span>
+                )입니다.
+              </p>
+            ) : null}
+
+            {!emptyLedger && (
+              <div
+                className="personal-spend-bar"
+                role="img"
+                aria-label={`${EASY.spent} ${formatEasyWon(spent)}, ${EASY.savingInvest} ${formatEasyWon(save)}, ${EASY.remaining} ${formatEasyWon(remain)}`}
+              >
+                <span className="spent" style={{ width: `${spentPct}%` }} title={EASY.spent} />
+                <span className="save" style={{ width: `${savePct}%` }} title={EASY.savingInvest} />
+                <span className="remain" style={{ width: `${remainPct}%` }} title={EASY.remaining} />
+              </div>
+            )}
+
+            <div className="personal-kpi-grid">
+              <div className="card-kpi">
+                <span className="k">{EASY.netWorth}</span>
+                <span className="v" title={formatExactWon(assets.net)}>{formatEasyWon(assets.net)}</span>
+                <span className="muted" style={{ fontSize: 12 }}>전월 대비 숫자는 월말 잔액 기록이 있을 때만 표시합니다.</span>
+              </div>
+              <div className="card-kpi">
+                <span className="k">{EASY.alerts}</span>
+                <span className="v">{todos.length}건</span>
+                <a href="#personal-todos" className="muted" style={{ fontSize: 12 }}>목록 보기</a>
+              </div>
+              <div className="card-kpi">
+                <span className="k">{EASY.upcoming}</span>
+                <span className="v" title={formatExactWon(soonSum)}>
+                  {soon.length ? `${formatEasyWon(soonSum)} · ${soon.length}건` : "없음"}
+                </span>
+                <span className="muted" style={{ fontSize: 12 }}>오늘부터 7일 이내 예정</span>
+              </div>
+            </div>
+          </>
+        )}
+
+        <DetailsMore storageKey="home" expandHash="personal-todos">
+          <div style={{ marginBottom: 16 }}>
+            <NetWorthChart selectedMonth={month} onSelectMonth={setMonth} />
+          </div>
+
+          <div className="grid">
+            <div className="card">
+              <h3>{EASY.netWorth}</h3>
+              <div className="big" title={formatExactWon(assets.net)}>{formatEasyWon(assets.net)}</div>
+              <div className="muted">
+                {EASY.liquid} {formatEasyWon(assets.liquid)} · {EASY.invested} {formatEasyWon(assets.invested)} · {EASY.debt}{" "}
+                {formatEasyWon(assets.debt)}
+              </div>
+              {!isCurrentMonth && (
+                <p className="muted" style={{ margin: "8px 0 0" }}>월말 잔액 기록이 없어 {month}의 순자산은 표시하지 않습니다. 위 숫자는 오늘 계좌 잔액입니다.</p>
+              )}
+            </div>
+            <div className="card">
+              <h3>{isCurrentMonth ? "이번 달 소비" : `${month} 소비`}</h3>
+              {emptyLedger
+                ? <p className="muted" style={{ margin: 0 }}>이 달 거래 없음</p>
+                : (
+                  <>
+                    <div className="big" title={formatExactWon(spent)}>{formatEasyWon(spent)}</div>
+                    <div className="muted">고정 {formatEasyWon(cashflow.fixedCost)} · 변동 {formatEasyWon(cashflow.variableCost)}</div>
+                  </>
+                )}
+            </div>
+            <div className="card">
+              <h3>{isCurrentMonth ? `이번 달 ${EASY.savingInvest}` : `${month} ${EASY.savingInvest}`}</h3>
+              {emptyLedger
+                ? <p className="muted" style={{ margin: 0 }}>이 달 거래 없음</p>
+                : (
+                  <>
+                    <div className="big" title={formatExactWon(cashflow.savingAndInvest)}>{formatEasyWon(cashflow.savingAndInvest)}</div>
+                    <div className="muted">거래에서 저축·투자로 분류한 출금</div>
+                  </>
+                )}
+            </div>
+            <div className="card">
+              <h3>보유 평가손익</h3>
+              {noHoldings
+                ? <p className="muted" style={{ margin: 0 }}>보유 종목 없음</p>
+                : holdings.totals.missingQuote === holdings.totals.openCount
+                  ? <p className="muted" style={{ margin: 0 }}>시세가 없어 평가손익을 계산하지 못했습니다. <a href="/holdings">내 보유</a></p>
+                  : (
+                    <>
+                      <div className={`big ${pnlTone(holdings.totals.pnlKrw)}`}>{signedWon(holdings.totals.pnlKrw)}</div>
+                      <div className="muted">평가 {formatEasyWon(holdings.totals.marketValueKrw)} · 원가 {formatEasyWon(holdings.totals.costKrw)} · {holdings.totals.openCount}종목</div>
+                    </>
+                  )}
+            </div>
+          </div>
+
+          <section className="card" style={{ marginTop: 16 }}>
+            <h3>{isCurrentMonth ? "이번 달 현금흐름" : `${month} 현금흐름`}</h3>
+            {emptyLedger
+              ? <p className="muted" style={{ margin: 0 }}>이 달 거래가 없습니다. 통장 잔액과 다른 숫자입니다.</p>
+              : (
+                <>
+                  <div className="flow">
+                    <div><span className="muted">{EASY.income}</span><strong title={formatExactWon(cashflow.income)}>{formatEasyWon(cashflow.income)}</strong></div>
+                    <div className="muted">→</div>
+                    <div><span className="muted">{EASY.spent}</span><strong title={formatExactWon(spent)}>{formatEasyWon(spent)}</strong></div>
+                    <div className="muted">→</div>
+                    <div><span className="muted">{EASY.savingInvest}</span><strong title={formatExactWon(cashflow.savingAndInvest)}>{formatEasyWon(cashflow.savingAndInvest)}</strong></div>
+                    <div className="muted">→</div>
+                    <div><span className="muted">{EASY.remaining}</span><strong title={formatExactWon(cashflow.net)}>{formatEasyWon(cashflow.net)}</strong></div>
+                  </div>
+                  <p className="muted" style={{ margin: "8px 0 0" }}>
+                    {EASY.remaining}은 이 달 거래로 계산한 월 현금흐름입니다. 통장 잔액({formatEasyWon(assets.liquid)})과 같지 않습니다.
+                    {cashflow.income > 0 ? ` 소비율 ${pct(cashflow.spendingRate)} · 저축·투자율 ${pct(cashflow.savingRate)}.` : " 수입 분류 거래가 없어 비율은 표시하지 않습니다."}
+                  </p>
+                </>
+              )}
+            {guide && !emptyLedger && (
+              <p style={{ margin: "10px 0 0" }}>
+                저축·투자 목표 {formatEasyWon(guide.saveAndInvest)} 대비 실행액 {formatEasyWon(cashflow.savingAndInvest)}
+                {profile && <> · <a href="/profile">급여·공제 입력</a></>}
+              </p>
+            )}
+          </section>
+
+          <section className="card" style={{ marginTop: 16 }}>
+            <h3>이상 지출</h3>
+            <p className="muted" style={{ margin: "0 0 8px" }}>
+              소비 분류만 봅니다. 이전 {spendAnomaly.lookbackMonths}개월 최댓값보다 큰 달만 표시합니다.
+            </p>
+            {spendAnomaly.status === "empty" && <p className="muted" style={{ margin: 0 }}>이 달 소비로 볼 거래가 없습니다.</p>}
+            {spendAnomaly.status === "insufficient" && (
+              <p className="muted" style={{ margin: 0 }}>소비가 있는 이전 달은 {spendAnomaly.comparedMonths}개월이라 비교하지 않습니다.</p>
+            )}
+            {spendAnomaly.status === "ok" && spendAnomaly.flags.length === 0 && (
+              <p className="muted" style={{ margin: 0 }}>분류별 소비는 이전 {spendAnomaly.lookbackMonths}개월 최댓값을 넘지 않습니다.</p>
+            )}
+            {spendAnomaly.flags.length > 0 && (
+              <ul className="plain">
+                {spendAnomaly.flags.map((f) => (
+                  <li key={f.category}>
+                    {categoryLabel(f.category)} {formatEasyWon(f.monthTotal)}
+                    <span className="muted"> · 이전 최댓값 {formatEasyWon(f.baselineMax)} ({f.baselineMonth})</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="card" style={{ marginTop: 16 }}>
+            <h3>리스크</h3>
+            <ul className="plain">{riskExplain.lines.map((line) => <li key={line}>{line}</li>)}</ul>
+          </section>
+
+          <section className="card" style={{ marginTop: 16 }}>
+            <h3>반복 패턴</h3>
+            {repeatMistake.status === "empty" && <p className="muted" style={{ margin: 0 }}>체결이 없습니다.</p>}
+            {repeatMistake.status === "insufficient" && (
+              <p className="muted" style={{ margin: 0 }}>{repeatMistake.minCount}회 이상인 종목이 없습니다.</p>
+            )}
+            {repeatMistake.status === "ok" && repeatMistake.patterns.length > 0 && (
+              <ul className="plain">
+                {repeatMistake.patterns.map((p) => (
+                  <li key={`${p.accountId}-${p.instrumentId}`}>
+                    {p.symbol}{p.name ? ` (${p.name})` : ""} {p.count}회
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {(classRows.length > 0 || currencyRows.length > 0 || contrib.length > 0) && (
+            <div className="grid" style={{ marginTop: 16 }}>
+              {classRows.length > 0 && (
+                <div className="card">
+                  <h3>자산군 비중</h3>
+                  <ul className="plain">
+                    {classRows.map((c) => (
+                      <li key={c.assetClass}>{c.label} {c.weight > 0 ? pct(c.weight) : "시세 없음"} · {c.count}종목</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {currencyRows.length > 0 && (
+                <div className="card">
+                  <h3>통화 비중</h3>
+                  <ul className="plain">
+                    {currencyRows.map((c) => (
+                      <li key={c.currency}>{c.currency} {c.weight != null ? pct(c.weight) : "시세 없음"} · {c.count}종목</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {contrib.length > 0 && (
+                <div className="card">
+                  <h3>종목별 평가손익</h3>
+                  <ul className="plain">
+                    {contrib.map((p) => (
+                      <li key={p.instrumentId}>{p.symbol} <Pnl n={p.pnlKrw} /><span className="muted"> · {p.name}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          {upcoming.length > 0 && (
+            <section className="card" style={{ marginTop: 16 }}>
+              <h3>{month} 예정</h3>
+              <ul className="plain">
+                {upcoming.map((u) => (
+                  <li key={`${u.kind}-${u.title}`}>
+                    <a href={u.href}>{u.title}</a>
+                    <span className="muted"> · {u.scheduledOn}</span>
+                    {u.amount != null && <span> · 예정 {formatEasyWon(u.amount)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <div className="grid" style={{ marginTop: 16 }} id="personal-todos">
+            <section className="card">
+              <h3>{EASY.alerts}</h3>
+              {todos.length === 0
+                ? <p className="muted" style={{ margin: 0 }}>지금 확인할 항목이 없습니다.</p>
+                : (
+                  <ul className="plain todo-list">
+                    {todos.map((t) => (
+                      <li key={t.id}><a href={t.href}>{t.label}</a></li>
+                    ))}
+                  </ul>
+                )}
+            </section>
+            <section className="card">
+              <h3>주요 뉴스 <a href="/news" className="muted">전체 보기</a></h3>
+              {news.isLoading && <p className="muted">불러오는 중…</p>}
+              {news.error && <p>오류: {news.error.message}</p>}
+              <ul className="plain news-list">
+                {news.data?.map((n) => (
+                  <li key={n.id} className="news-item">
+                    <a href={n.url} target="_blank" rel="noreferrer">{n.title}</a>
+                    {n.publisher && <div className="muted">{n.publisher}</div>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <p style={{ marginTop: 20 }}>
+            <a className="starter" href={`/chat?q=${encodeURIComponent(CHAT_Q)}`}>현재 재무 상태 묻기</a>
+          </p>
+        </DetailsMore>
+      </div>
+    );
+  }
+
+  // —— 비즈니스: 기존 배치 유지 ——
   return (
     <>
       <div className="page-head">
         <div>
-          <h1 style={{ marginBottom: 4 }}>{business ? "이번 달 현황" : "홈"}</h1>
+          <h1 style={{ marginBottom: 4 }}>이번 달 현황</h1>
           <p className="muted" style={{ margin: 0 }}>
-            {business ? "대시보드 · " : ""}
-            조회 {month}
-            {" · "}
-            화면 기준 {asOf} (한국)
+            대시보드 · 조회 {month} · 화면 기준 {asOf} (한국)
             {quoteAsOf ? ` · 보유 시세 ${quoteAsOf}` : ""}
           </p>
         </div>
@@ -85,7 +418,6 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* 순자산 시계열 추이 & 자산 배분 인터랙티브 위젯 */}
       <div style={{ marginBottom: 16 }}>
         <NetWorthChart selectedMonth={month} onSelectMonth={setMonth} />
       </div>
