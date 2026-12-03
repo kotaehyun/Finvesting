@@ -157,22 +157,37 @@ export default function SettlePage() {
       {data && !business && (
         <>
           <section className="settle-summary" aria-label="한 줄 요약">
-            <p className="personal-home-lead">
-              {EASY.income}{" "}
-              <span title={formatExactWon(line?.income ?? 0)}>{formatEasyWon(line?.income ?? 0)}</span>
-              {" − "}
-              {EASY.spent}{" "}
-              <span title={formatExactWon(line?.spent ?? 0)}>{formatEasyWon(line?.spent ?? 0)}</span>
-              {" − "}
-              {EASY.savingInvest}{" "}
-              <span title={formatExactWon(line?.savingAndInvest ?? 0)}>
-                {formatEasyWon(line?.savingAndInvest ?? 0)}
-              </span>
-              {" = "}
-              {EASY.remaining}{" "}
-              <strong title={formatExactWon(line?.remaining ?? 0)}>
-                {formatEasyWon(line?.remaining ?? 0)}
-              </strong>
+            <div className="settle-formula" role="group" aria-label="이번 달 돈 계산">
+              <div className="settle-formula-tile in">
+                <span className="k">{EASY.income}</span>
+                <span className="v" title={formatExactWon(line?.income ?? 0)}>
+                  {formatEasyWon(line?.income ?? 0)}
+                </span>
+              </div>
+              <span className="settle-formula-op" aria-hidden>−</span>
+              <div className="settle-formula-tile out">
+                <span className="k">{EASY.spent}</span>
+                <span className="v" title={formatExactWon(line?.spent ?? 0)}>
+                  {formatEasyWon(line?.spent ?? 0)}
+                </span>
+              </div>
+              <span className="settle-formula-op" aria-hidden>−</span>
+              <div className="settle-formula-tile save">
+                <span className="k">{EASY.savingInvest}</span>
+                <span className="v" title={formatExactWon(line?.savingAndInvest ?? 0)}>
+                  {formatEasyWon(line?.savingAndInvest ?? 0)}
+                </span>
+              </div>
+              <span className="settle-formula-op eq" aria-hidden>=</span>
+              <div className="settle-formula-tile remain">
+                <span className="k">{EASY.remaining}</span>
+                <span className="v" title={formatExactWon(line?.remaining ?? 0)}>
+                  {formatEasyWon(line?.remaining ?? 0)}
+                </span>
+              </div>
+            </div>
+            <p className="muted settle-formula-hint">
+              원장에 적힌 숫자만입니다. 통장 잔액과 다를 수 있습니다.
             </p>
             {line && (
               <SettleEasyChart line={line} vsPrev={summary?.vsPrev ?? null} />

@@ -77,3 +77,4 @@
 | 0073 | [비즈니스 고밀도 표·단축키](./0073-business-pro-density.md) | 채택 |
 | 0074 | [일반 모드 쉬운 표현](./0074-personal-simple.md) | 채택 |
 | 0075 | [내 보유에 수집 일봉·주봉 차트](./0075-holdings-candle-chart.md) | 채택 |
+| 0076 | [일반 모드 거래 흐름은 단식부기 장부](./0076-timeline-single-entry.md) | 채택 |
