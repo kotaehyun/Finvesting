@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — 일반 결산 요약 식 (`feat/timeline-single-entry`, Cursor)
+**한 일**
+- `/settle` 일반: 「들어온 돈 − 쓴 돈 − 저축·투자 = 남은 돈」을 타일·연산자로 표시
+- 원장 숫자 안내 문구. 비즈 결산 분기 유지
+
+**다음 할 일**
+1. (진행) 타임라인·결산과 함께 `dev` 머지
+2. `fix/statements-toast-corrupt` 머지
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-03 — 내 보유 봉차트 (`feat/holdings-candle-chart`, Cursor)
 **한 일**
 - `/holdings` 포지션 선택 → `market.quotes` 일봉·주봉 SVG. 평단 점선
