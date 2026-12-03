@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — `feat/erp-desk-menu-chips` → `dev` 머지 (Cursor)
+**한 일**
+- 로컬 `dev`에 `--no-ff` 머지 (`a57842f`). 로컬 작업 브랜치 삭제
+- `origin/dev` push는 GitHub `Connection reset by peer`로 실패 → `dev`가 origin보다 ahead 2
+
+**다음 할 일**
+1. `git push origin dev` (네트워크 복구 후)
+2. (선택) B5 잔여·R2 ADR 0072·고도화·Cmd+K·좁은 화면
+
+**막힌 것**
+- GitHub HTTPS push 불가(Recv failure)
+
+---
+
 ## 2026-12-03 — 업무 책상 메뉴 → 본문 칩 (`feat/erp-desk-menu-chips`, Cursor)
 **한 일**
 - `/erp` `ErpShell` 왼쪽 `.erp-menu`·「나가기」 제거. 인격 있을 때 `.erp-desk-chips`(이 업무홈 + `slotsForRole`)만
@@ -9,7 +23,7 @@
 - 비즈×라이트·다크·일반: `.erp-menu` 0·칩 클릭(부가세·용역수입). `docs/verification/2026-12-03-cursor-erp-desk-chips.md`
 
 **다음 할 일**
-1. 지시 시 push·`dev` 머지
+1. (진행) `dev` 머지·push
 2. (선택) B5 잔여·R2 ADR 0072·계좌↔차트 고도화·Cmd+K·좁은 화면
 
 **막힌 것**
