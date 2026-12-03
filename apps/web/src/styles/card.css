@@ -2148,6 +2148,8 @@ button.news-stat.on { border-color: var(--accent); }
 .hold-candle-avg-label { fill: var(--tone-warn); font-size: 10px; font-weight: 700; }
 .hold-candle-up line, .hold-candle-up rect { stroke: var(--tone-up); fill: var(--tone-up); }
 .hold-candle-down line, .hold-candle-down rect { stroke: var(--tone-down); fill: var(--tone-down); }
+.hold-candle-close-line { stroke: var(--fg); stroke-width: 1.5; }
+.hold-candle-close-dot circle { fill: var(--fg); stroke: none; }
 .hold-row-on td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 tr.hold-row-on { outline: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); }
 table tbody tr[role="button"] { cursor: pointer; }

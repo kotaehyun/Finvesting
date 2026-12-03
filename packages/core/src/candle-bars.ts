@@ -7,6 +7,8 @@ export type OhlcBar = {
   low: number;
   close: number;
   volume: number | null;
+  /** 시·고·저가 원문이 없어 종가만 있음. 봉 대신 종가 점으로 그린다. */
+  ohlcMissing?: boolean;
 };
 
 export type QuoteRowLike = {
@@ -24,20 +26,36 @@ function num(v: string | number | null | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/** DB 행 → 일봉. 시·고·저가 없으면 종가로 채운다. 날짜 오름차순. */
+/** DB 행 → 일봉. 시·고·저가 없으면 ohlcMissing(종가만). 날짜 오름차순. */
 export function toDailyBars(rows: QuoteRowLike[]): OhlcBar[] {
   const out: OhlcBar[] = [];
   for (const r of rows) {
     const close = num(r.close);
     if (close == null || !r.date) continue;
-    const open = num(r.open) ?? close;
-    const high = num(r.high) ?? Math.max(open, close);
-    const low = num(r.low) ?? Math.min(open, close);
+    const openN = num(r.open);
+    const highN = num(r.high);
+    const lowN = num(r.low);
+    const ohlcMissing = openN == null || highN == null || lowN == null;
+    if (ohlcMissing) {
+      out.push({
+        date: String(r.date).slice(0, 10),
+        open: close,
+        high: close,
+        low: close,
+        close,
+        volume: num(r.volume ?? null),
+        ohlcMissing: true,
+      });
+      continue;
+    }
+    const open = openN;
+    const high = Math.max(highN, open, close);
+    const low = Math.min(lowN, open, close);
     out.push({
       date: String(r.date).slice(0, 10),
       open,
-      high: Math.max(high, open, close),
-      low: Math.min(low, open, close),
+      high,
+      low,
       close,
       volume: num(r.volume ?? null),
     });
@@ -85,14 +103,16 @@ export function toWeeklyBars(daily: OhlcBar[]): OhlcBar[] {
         vol = (vol ?? 0) + b.volume;
       }
     }
-    out.push({
+    const week: OhlcBar = {
       date: last.date,
       open: first.open,
       high,
       low,
       close: last.close,
       volume: hasVol ? vol : null,
-    });
+    };
+    if (list.every((b) => b.ohlcMissing)) week.ohlcMissing = true;
+    out.push(week);
   }
   return out;
 }

@@ -2,6 +2,27 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — Claude-2 2단계 중간 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- B3: 전월 원장 있음·분류 없음 → prev=0. api는 txnCount=0이면 null
+- B4: CSV 숫자 원값·문자 수식 주입 `'` 접두
+- C2: 시·고·저 없으면 `ohlcMissing` 종가 점
+- C3: TV `UPBIT:{BASE}KRW` + 안내
+- C5·C6: 업비트≠홈 문구, 일반은 종가 선·TV 접기
+- C7: cost 0 → pnlRate null
+- D3: 적금·급여 행 「N월 예정」
+- E1: pg_statistic 복구 절차 문서
+
+**다음 할 일**
+1. B2 상태줄·C4 live-marks 상장 필터(가격만 반환)
+2. 3단계 낮음(A1~A4, D5, B6)
+3. push·`dev` 머지(지시 시)
+
+**막힌 것**
+- 브라우저 4모드·TV `UPBIT:BTCKRW` 실측 미실행
+
+---
+
 ## 2026-12-03 — Claude-2 높음 C1·D1·D2·B1 (`chore/p10-dedupe-forms`, Cursor)
 **한 일**
 - C1: `live-marks`에서 `RequestInit.cache` 제거, `Cache-Control` + `AbortSignal.timeout(3000)`. api tsc 통과
@@ -11,9 +32,8 @@
 - P10은 같은 브랜치에 선행 커밋
 
 **다음 할 일**
-1. Claude-2 2단계(B2~B4, C2~C6, D3, E1) · 3단계 낮음
+1. (진행) Claude-2 2단계
 2. push·`dev` 머지(지시 시)
-3. (선택) R2 윈도우 부동산 ADR 0072
 
 **막힌 것**
 - 브라우저 4모드 화면 확인은 미실행(tsc만)

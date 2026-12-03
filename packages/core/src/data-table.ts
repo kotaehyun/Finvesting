@@ -51,10 +51,24 @@ export function filterDataTableRows<R extends Record<string, unknown>>(
 }
 
 /** 셀 값을 CSV 필드로. 따옴표·콤마·개행 이스케이프. form-csv의 csvEscape와 이름 충돌 피함. */
-function escapeDataTableCsvCell(value: unknown): string {
-  const s = value == null ? "" : String(value);
-  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
+function escapeDataTableCsvCell(value: string): string {
+  if (/[",\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
+  return value;
+}
+
+/** 숫자 열은 원값(정수 반올림·비율은 소수). 문자 열은 엑셀 수식 주입 방지. */
+function formatDataTableCsvCell(value: unknown, numeric?: boolean): string {
+  if (numeric) {
+    if (value == null || value === "") return "";
+    const n = typeof value === "number" ? value : Number(value);
+    if (!Number.isFinite(n)) return escapeDataTableCsvCell(String(value));
+    // 금액(|n|≥1)은 반올림 정수, 비율(|n|<1)은 소수 유지.
+    if (Math.abs(n) >= 1) return String(Math.round(n));
+    return String(n);
+  }
+  let s = value == null ? "" : String(value);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return escapeDataTableCsvCell(s);
 }
 
 export function buildDataTableCsv(
@@ -63,7 +77,7 @@ export function buildDataTableCsv(
 ): string {
   const header = columns.map((c) => escapeDataTableCsvCell(c.title)).join(",");
   const body = rows
-    .map((row) => columns.map((c) => escapeDataTableCsvCell(row[c.key])).join(","))
+    .map((row) => columns.map((c) => formatDataTableCsvCell(row[c.key], c.numeric)).join(","))
     .join("\r\n");
   return `\uFEFF${header}\r\n${body}`;
 }
@@ -84,12 +98,18 @@ export type CategoryAmountCount = {
   count: number;
 };
 
-/** 분류별 당월·전월·전년동월·증감. 숫자는 입력값만 씀. */
+/**
+ * 분류별 당월·전월·전년동월·증감. 숫자는 입력값만 씀.
+ * prev/yearAgo가 null이면 원장 없음 → 비교 null.
+ * 배열이면(빈 배열 포함) 원장 있음 → 없는 분류는 0.
+ */
 export function buildSettleCategoryCompare(input: {
   current: CategoryAmountCount[];
   prev: CategoryAmountCount[] | null;
   yearAgo: CategoryAmountCount[] | null;
 }): SettleCategoryCompareRow[] {
+  const prevHasLedger = input.prev != null;
+  const yearHasLedger = input.yearAgo != null;
   const prevMap = new Map((input.prev ?? []).map((r) => [r.category, r]));
   const yearMap = new Map((input.yearAgo ?? []).map((r) => [r.category, r]));
   const keys = new Set<string>([
@@ -102,8 +122,16 @@ export function buildSettleCategoryCompare(input: {
     const cur = input.current.find((r) => r.category === category);
     const current = cur?.amount ?? 0;
     const count = cur?.count ?? 0;
-    const prevAmt = prevMap.has(category) ? prevMap.get(category)!.amount : null;
-    const yearAmt = yearMap.has(category) ? yearMap.get(category)!.amount : null;
+    const prevAmt = prevMap.has(category)
+      ? prevMap.get(category)!.amount
+      : prevHasLedger
+        ? 0
+        : null;
+    const yearAmt = yearMap.has(category)
+      ? yearMap.get(category)!.amount
+      : yearHasLedger
+        ? 0
+        : null;
     const delta = prevAmt == null ? null : current - prevAmt;
     const deltaRate =
       prevAmt == null || prevAmt === 0 ? null : (current - prevAmt) / Math.abs(prevAmt);

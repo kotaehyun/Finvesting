@@ -44,6 +44,25 @@ describe("buildDataTableCsv", () => {
     );
     expect(csv).toContain('"a,b"');
   });
+  it("숫자 열은 원값·비율은 소수", () => {
+    const csv = buildDataTableCsv(
+      [
+        { key: "amt", title: "금액", numeric: true },
+        { key: "rate", title: "비율", numeric: true },
+      ],
+      [{ amt: 1_632_870.4, rate: 0.282 }],
+    );
+    expect(csv).toContain("1632870,0.282");
+  });
+  it("문자 열 수식 주입 방지", () => {
+    const csv = buildDataTableCsv(
+      [{ key: "n", title: "종목" }],
+      [{ n: "=cmd|'/c calc'!A0" }, { n: "+1-555" }, { n: "@sum" }],
+    );
+    expect(csv).toContain("'=cmd|'/c calc'!A0");
+    expect(csv).toContain("'+1-555");
+    expect(csv).toContain("'@sum");
+  });
 });
 
 describe("filterDataTableRows", () => {
@@ -65,5 +84,24 @@ describe("buildSettleCategoryCompare", () => {
     expect(rows[0]!.deltaRate).toBeCloseTo(0.2);
     expect(rows[0]!.yearAgo).toBe(80);
     expect(rows[0]!.count).toBe(3);
+  });
+  it("전월 원장 있음·분류 없음 → prev=0·delta=current", () => {
+    const rows = buildSettleCategoryCompare({
+      current: [{ category: "food", amount: 120, count: 1 }],
+      prev: [],
+      yearAgo: null,
+    });
+    expect(rows[0]!.prev).toBe(0);
+    expect(rows[0]!.delta).toBe(120);
+    expect(rows[0]!.yearAgo).toBeNull();
+  });
+  it("전월 원장 없음(null) → prev·delta null", () => {
+    const rows = buildSettleCategoryCompare({
+      current: [{ category: "food", amount: 120, count: 1 }],
+      prev: null,
+      yearAgo: null,
+    });
+    expect(rows[0]!.prev).toBeNull();
+    expect(rows[0]!.delta).toBeNull();
   });
 });

@@ -121,6 +121,7 @@ function TimelineWorkspace() {
       outAmt: number | null;
       transferAmt: number | null;
       running: number | null;
+      planned?: boolean;
       ev: UnifiedFinancialEvent;
     }> = [];
     for (const g of personalGroups) {
@@ -130,17 +131,19 @@ function TimelineWorkspace() {
         const transferAmt = ev.direction === "neutral" ? ev.amount : null;
         if (inAmt != null) running += inAmt;
         if (outAmt != null) running -= outAmt;
+        const planned = ev.type === "savings_deposit" || ev.type === "payroll_statement";
         rows.push({
           key: ev.id,
           date: g.date,
           dayOfWeek: g.dayOfWeek,
-          content: `${eventKindLabel(ev.type)} · ${eventContent(ev)}`,
+          content: `${eventKindLabel(ev.type)} · ${eventContent(ev)}${planned ? " · 예정" : ""}`,
           account: ev.accountName || undefined,
           category: ev.category && ev.category !== "uncategorized" ? ev.category : undefined,
           inAmt,
           outAmt,
           transferAmt,
           running: ev.direction === "neutral" ? null : running,
+          planned,
           ev,
         });
       }
@@ -340,12 +343,18 @@ function TimelineWorkspace() {
                   {cashbookRows.map((row) => (
                     <tr key={row.key}>
                       <td className="cashbook-date">
-                        <span>
-                          {row.date.slice(5, 7)}/{row.date.slice(8, 10)}
-                        </span>
-                        {row.dayOfWeek ? (
-                          <span className="muted"> {row.dayOfWeek}</span>
-                        ) : null}
+                        {row.planned ? (
+                          <span className="muted">{row.date.slice(5, 7)}월 예정</span>
+                        ) : (
+                          <>
+                            <span>
+                              {row.date.slice(5, 7)}/{row.date.slice(8, 10)}
+                            </span>
+                            {row.dayOfWeek ? (
+                              <span className="muted"> {row.dayOfWeek}</span>
+                            ) : null}
+                          </>
+                        )}
                       </td>
                       <td>
                         <div className="cashbook-content">{row.content}</div>

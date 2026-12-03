@@ -7,6 +7,8 @@
 export type TvHoldingsMap = {
   tvSymbol: string | null;
   reason: "ok" | "krx_unsupported" | "unknown_market";
+  /** 업비트 원화 심볼이면 krw. 위젯이 안 되면 화면에서 달러 대체 안내. */
+  quoteNote?: "krw_upbit" | "usd_proxy";
   /** 위젯 없을 때 원문 링크 */
   fallbackUrl: string | null;
   fallbackLabel: string | null;
@@ -29,25 +31,18 @@ export function mapHoldingsToTvSymbol(market: string, symbol: string): TvHolding
   }
 
   if (m === "UPBIT" || m === "CRYPTO") {
-    // 무료 advanced-chart는 UPBIT:KRW-* 심볼이 「존재하지 않음」인 경우가 많다.
-    // /invest 와 같이 BITSTAMP·BINANCE 공개 심볼을 쓴다 (원화 호가와 다를 수 있음).
+    // TradingView 업비트 원화는 UPBIT:{BASE}KRW. KRW-* 형식은 위젯에서 거절되는 경우가 많다.
     const base = s.replace(/^KRW-/, "").replace(/-USD$/, "");
-    if (base === "BTC" || base === "BTC-USD") {
-      return {
-        tvSymbol: "BITSTAMP:BTCUSD",
-        reason: "ok",
-        fallbackUrl: "https://kr.investing.com/crypto/bitcoin",
-        fallbackLabel: "Investing.com 비트코인",
-      };
-    }
     if (/^[A-Z0-9]+$/.test(base)) {
+      const upbitUrl =
+        m === "UPBIT"
+          ? `https://upbit.com/exchange?code=CRIX.UPBIT.KRW-${base}`
+          : `https://www.tradingview.com/symbols/UPBIT-${base}KRW/`;
       return {
-        tvSymbol: `BINANCE:${base}USDT`,
+        tvSymbol: `UPBIT:${base}KRW`,
         reason: "ok",
-        fallbackUrl:
-          m === "UPBIT"
-            ? `https://upbit.com/exchange?code=CRIX.UPBIT.KRW-${base}`
-            : `https://www.tradingview.com/symbols/${base}USDT/`,
+        quoteNote: "krw_upbit",
+        fallbackUrl: upbitUrl,
         fallbackLabel: m === "UPBIT" ? "업비트" : "TradingView",
       };
     }

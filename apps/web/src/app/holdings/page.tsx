@@ -291,7 +291,7 @@ export default function HoldingsPage() {
                     </strong>
                     {" "}입니다. 시세가 있는 종목만 합치며, 수수료·세금은 빼지 않은 평가액입니다.
                     {h.liveCount > 0 && h.liveAsOf
-                      ? ` 업비트 호가 연동 ${new Date(h.liveAsOf).toLocaleTimeString("ko-KR")} 기준.`
+                      ? ` 업비트 실시간(${new Date(h.liveAsOf).toLocaleTimeString("ko-KR")}). 홈·결산은 수집 종가라 다를 수 있습니다.`
                       : hasUpbit && h.liveStatus === "unavailable"
                         ? " 업비트 호가를 잠시 못 불러 수집 종가로 봅니다."
                         : ""}
@@ -420,6 +420,7 @@ export default function HoldingsPage() {
             isLoading={chartQuotes.isLoading}
             avgCost={chartPos.avgCost}
             sourceHint={chartQuotes.data?.[0]?.source ?? null}
+            simple={personal}
           />
           {!personal && (
             <p className="muted" style={{ marginTop: 8 }}>
@@ -444,9 +445,13 @@ export default function HoldingsPage() {
             {personal ? formatEasyWon(h.totals.costKrw) : won(h.totals.costKrw)} · 평가손익 <Pnl n={h.totals.pnlKrw} />
             {h.totals.missingQuote ? ` · 시세 없는 종목 ${h.totals.missingQuote}` : ""}
             {h.liveCount > 0
-              ? ` · 업비트 실시간 ${h.liveCount}종목${h.liveAsOf ? ` (${new Date(h.liveAsOf).toLocaleTimeString("ko-KR")})` : ""}`
+              ? ` · 업비트 실시간 ${h.liveCount}종목${h.liveAsOf ? ` (${new Date(h.liveAsOf).toLocaleTimeString("ko-KR")})` : ""} · 홈은 수집 종가`
               : " · 미장·국내는 수집 종가(실시간 연동 없음)"}
-            {h.positions.length > 0 ? " · 행을 누르면 위 봉차트가 바뀝니다." : ""}
+            {h.positions.length > 0
+              ? personal
+                ? " · 행을 누르면 위 종가 선이 바뀝니다."
+                : " · 행을 누르면 위 봉차트가 바뀝니다."
+              : ""}
           </p>
         )}
         {!!h?.positions.length && personal && (

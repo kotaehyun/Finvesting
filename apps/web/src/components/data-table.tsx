@@ -115,12 +115,13 @@ export function DataTable<R extends Row>({
   };
 
   const exportCsv = () => {
-    const displayRows = sorted.map((row) => {
-      const out: Record<string, unknown> = { ...row };
-      for (const c of visibleCols) out[c.key] = cellText(c, row);
+    // 숫자 열은 원값(CSV에서 합계 가능). 표시 포맷 문자열은 넣지 않는다 (Claude B4).
+    const rawRows = sorted.map((row) => {
+      const out: Record<string, unknown> = {};
+      for (const c of visibleCols) out[c.key] = row[c.key];
       return out;
     });
-    const csv = buildDataTableCsv(visibleCols, displayRows);
+    const csv = buildDataTableCsv(visibleCols, rawRows);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

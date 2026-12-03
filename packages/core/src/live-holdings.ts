@@ -47,7 +47,7 @@ function revalue(row: LiveHoldRow, price: number, fx: number): LiveHoldRow {
     marketValue,
     cost,
     pnl,
-    pnlRate: cost > 0 ? pnl / cost : 0,
+    pnlRate: cost > 0 ? pnl / cost : null,
     marketValueKrw,
     costKrw,
     pnlKrw,
