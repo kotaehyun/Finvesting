@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — statements toast (`fix/statements-toast-corrupt`, Cursor)
+**한 일**
+- 원인: `pg_statistic` toast(`pg_toast_2619`) · `company_year_facts.raw` 통계 손상
+- `loadStatementBundle`에서 yearFacts·overview를 필요 열만 select(`raw` 제외)
+- 비즈 `/statements?q=005930` 당기·전기·증감률 DataTable 3개 확인
+- 로그 `docs/logs/2026-12-03-statements-pg-statistic-toast.md`
+
+**다음 할 일**
+1. push·`dev` 머지(지시 시)
+2. (선택) 로컬 DB `pg_statistic` 정리·P10
+
+**막힌 것**
+- 없음(앱 경로). 카탈로그 통계 행 삭제는 로컬 선택 작업
+
+---
+
 ## 2026-12-03 — 비즈니스 고밀도 (`feat/business-pro-density`, Cursor)
 **한 일**
 - 밀도 토큰·DataTable(core+web)·settle 분류 표·timeline `category`
@@ -10,12 +26,11 @@
 - `pnpm` core/api/web tsc, data-table 단위 테스트
 
 **다음 할 일**
-1. (진행) 4모드 검증 기록 `docs/verification/2026-12-03-cursor-4mode.md` — statements 전기표만 DB toast로 미완
+1. (완료) 4모드 검증·statements toast 후속
 2. P10 체결 폼·삼각 차트 복제(선택)
-3. (선택) statements toast 손상 수리 후 전기·증감률 표 재확인
 
 **막힌 것**
-- (해소) `dev` 머지·push. statements.get toast 오류로 비즈 재무제표 DataTable 행은 못 봄
+- (해소) `dev` 머지·push. statements toast는 후속 브랜치에서 앱 경로 수정
 
 ---
 
