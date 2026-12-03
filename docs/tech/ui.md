@@ -31,7 +31,7 @@
 `/timeline` 일반은 단식부기 장부(들어온 돈·나간 돈·차이, ADR 0076). 「쓴 돈」·「남은 돈」은 홈·결산만(`easy-terms` moneyIn/Out/diff). 복식 전표는 `/accounting`.
 DataTable 필터 `input`에서는 j/k·Enter 단축키를 쓰지 않는다. 행은 roving `tabIndex`, `role="grid"`.
 
-비즈니스 고밀도(ADR 0073): `.bshell` 밀도 토큰·`DataTable`(정렬·필터·CSV·열 숨김)·하단 상태줄·Cmd/Ctrl+K. 금액은 원 단위. `/settle`·`/holdings`·`/statements`·`/tax` 비즈 분기만.
+비즈니스 고밀도(ADR 0073): `.bshell` 밀도 토큰·`DataTable`(정렬·필터·CSV·열 숨김)·하단 상태줄(`system.collectStatus` 소스별 시각)·Cmd/Ctrl+K. 금액은 원 단위. `/settle`·`/holdings`·`/statements`·`/tax` 비즈 분기만.
 
 | 비즈니스 (왼쪽 트리) | 하위 화면 |
 |---|---|

@@ -2,7 +2,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc";
-import { assetClassLabel, formatEasyWon, formatExactWon, pnlTone, signedWon } from "@finvesting/core";
+import {
+  applyLiveMarks,
+  assetClassLabel,
+  formatEasyWon,
+  formatExactWon,
+  pnlTone,
+  signedWon,
+  upbitMarketCode,
+} from "@finvesting/core";
 import { useUiMode } from "@/lib/ui-mode";
 import { EASY } from "@/lib/easy-terms";
 import { DetailsMore } from "@/components/details-more";
@@ -102,15 +110,27 @@ export default function HoldingsPage() {
   const accounts = trpc.accounts.list.useQuery();
   const instruments = trpc.market.instruments.useQuery();
   const holdings = trpc.trades.holdings.useQuery();
-  const hasUpbit = useMemo(
-    () => (holdings.data?.positions ?? []).some((p) => p.market.toUpperCase() === "UPBIT"),
-    [holdings.data?.positions],
+  const upbitMarkets = useMemo(() => {
+    const seen = new Set<string>();
+    const out: Array<{ market: string; instrumentId: string }> = [];
+    for (const p of holdings.data?.positions ?? []) {
+      if (p.market.toUpperCase() !== "UPBIT" || !(p.quantity > 0)) continue;
+      const market = upbitMarketCode(p.symbol);
+      if (seen.has(market)) continue;
+      seen.add(market);
+      out.push({ market, instrumentId: p.instrumentId });
+    }
+    return out;
+  }, [holdings.data?.positions]);
+  const hasUpbit = upbitMarkets.length > 0;
+  const liveMarks = trpc.trades.liveMarks.useQuery(
+    { markets: upbitMarkets },
+    {
+      enabled: hasUpbit,
+      refetchInterval: hasUpbit ? 5_000 : false,
+      refetchOnWindowFocus: true,
+    },
   );
-  const liveMarks = trpc.trades.liveMarks.useQuery(undefined, {
-    enabled: hasUpbit,
-    refetchInterval: hasUpbit ? 5_000 : false,
-    refetchOnWindowFocus: true,
-  });
   const trades = trpc.trades.list.useQuery({ limit: 50 });
   const ensure = trpc.trades.ensureInstrument.useMutation();
   const create = trpc.trades.create.useMutation();
@@ -214,20 +234,21 @@ export default function HoldingsPage() {
   const h = useMemo(() => {
     const base = holdings.data;
     if (!base) return null;
-    if (liveMarks.data?.status === "ok" && (liveMarks.data.totals.liveCount ?? 0) > 0) {
+    if (liveMarks.data?.status === "ok" && liveMarks.data.marks.length > 0) {
+      const applied = applyLiveMarks(base.positions, liveMarks.data.marks, base.usdkrw);
       return {
         ...base,
-        positions: liveMarks.data.positions,
+        positions: applied.rows,
         totals: {
           ...base.totals,
-          marketValueKrw: liveMarks.data.totals.marketValueKrw,
-          costKrw: liveMarks.data.totals.costKrw,
-          pnlKrw: liveMarks.data.totals.pnlKrw,
-          missingQuote: liveMarks.data.totals.missingQuote,
+          marketValueKrw: applied.totals.marketValueKrw,
+          costKrw: applied.totals.costKrw,
+          pnlKrw: applied.totals.pnlKrw,
+          missingQuote: applied.totals.missingQuote,
         },
-        liveAsOf: liveMarks.data.asOf,
-        liveCount: liveMarks.data.totals.liveCount,
-        liveStatus: liveMarks.data.status as "ok" | "empty" | "unavailable",
+        liveAsOf: applied.asOf ?? liveMarks.data.asOf,
+        liveCount: applied.totals.liveCount,
+        liveStatus: "ok" as const,
       };
     }
     return {

@@ -24,7 +24,7 @@ AI 도구가 리뷰하면 반드시 여기에 남기고, 반영 여부를 표시
 ## 목록
 | 날짜 | 대상 | 리뷰어 | 반영 |
 |---|---|---|---|
-| 2026-12-03 | [오후 dev 머지분: ADR 0073~0076·statements toast](./2026-12-03-claude-2.md) | Claude | 높음+2단계 대부분 반영(`chore/p10-dedupe-forms`). B2·C4·3단계 남음 |
+| 2026-12-03 | [오후 dev 머지분: ADR 0073~0076·statements toast](./2026-12-03-claude-2.md) | Claude | 높음+2단계 반영(`chore/p10-dedupe-forms`). 3단계 낮음·브라우저 실측 남음 |
 | 2026-12-03 | [일반 모드 단순화 ADR 0074: P1~P11](./2026-12-03-claude.md) | Claude | P1~P10 반영. 잔여 A1~A4는 claude-2 |
 | 2026-12-02 | [연말정산 what-if·결산·달력: R1~R6](./2026-12-02-claude.md) | Claude | R1·R3~R6 반영. R2는 ADR 번호 규칙(AGENTS.md 10) |
 | 2026-11-30 | [유사 서비스 비교 N1~N12](./2026-11-30-benchmark-claude.md) | Claude | N3(달력) 반영. N5(목표)는 브랜치만 |

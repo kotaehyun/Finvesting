@@ -14,6 +14,7 @@ import { taxRouter } from "./routers/tax";
 import { accountingRouter } from "./routers/accounting";
 import { settleRouter } from "./routers/settle";
 import { calendarRouter } from "./routers/calendar";
+import { systemRouter } from "./routers/system";
 
 export const appRouter = router({
   accounts: accountsRouter,
@@ -31,6 +32,7 @@ export const appRouter = router({
   accounting: accountingRouter,
   settle: settleRouter,
   calendar: calendarRouter,
+  system: systemRouter,
 });
 export type AppRouter = typeof appRouter;
 export { createContext } from "./trpc";

@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — Claude-2 B2·C4 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- B2: `system.collectStatus`(시세·뉴스·거시·재무제표 max fetchedAt). 상태줄에서 statements/fundamentals 제거
+- C4: 업비트 상장 마켓 하루 캐시·미상장 제외. `liveMarks`는 가격만, 평가는 web `applyLiveMarks`
+
+**다음 할 일**
+1. 3단계 낮음(A1~A4, D5, B6)
+2. push·`dev` 머지(지시 시)
+3. 브라우저 4모드·TV 실측
+
+**막힌 것**
+- 없음(코드). 화면 실측은 미실행
+
+---
+
 ## 2026-12-03 — Claude-2 2단계 중간 (`chore/p10-dedupe-forms`, Cursor)
 **한 일**
 - B3: 전월 원장 있음·분류 없음 → prev=0. api는 txnCount=0이면 null
@@ -14,8 +29,8 @@
 - E1: pg_statistic 복구 절차 문서
 
 **다음 할 일**
-1. B2 상태줄·C4 live-marks 상장 필터(가격만 반환)
-2. 3단계 낮음(A1~A4, D5, B6)
+1. (완료) B2·C4
+2. 3단계 낮음
 3. push·`dev` 머지(지시 시)
 
 **막힌 것**
