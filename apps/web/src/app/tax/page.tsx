@@ -19,11 +19,47 @@ import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
 import { EASY } from "@/lib/easy-terms";
 import { DetailsMore } from "@/components/details-more";
+import { DataTable, type DataTableCol } from "@/components/data-table";
 
 const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
 /** 차감 행: 0이면 부호 없음, 아니면 -금액. */
 const deductWon = (n: number) => signedWon(-(n || 0));
+
+type TaxLimitRow = {
+  id: string;
+  label: string;
+  used: number;
+  limit: number;
+  remaining: number;
+  article: string;
+};
+
+const TAX_LIMIT_COLS: DataTableCol<TaxLimitRow>[] = [
+  { key: "label", title: "항목", sortable: true },
+  {
+    key: "used",
+    title: "금액",
+    sortable: true,
+    numeric: true,
+    format: (v) => won(Number(v)),
+  },
+  {
+    key: "limit",
+    title: "한도",
+    sortable: true,
+    numeric: true,
+    format: (v) => won(Number(v)),
+  },
+  {
+    key: "remaining",
+    title: "잔여",
+    sortable: true,
+    numeric: true,
+    format: (v) => won(Number(v)),
+  },
+  { key: "article", title: "근거 조문", sortable: true },
+];
 
 type TaxTab = "capital_gains" | "financial_income" | "year_end";
 
@@ -675,24 +711,22 @@ export default function TaxPage() {
                           </p>
                         )}
                       <p className="erp-hint" style={{ margin: "0 10px 8px" }}>{YEAR_END_LIMITS_SOURCE}</p>
-                      {!yeLimits.length && <p className="erp-hint" style={{ margin: "0 10px 8px" }}>데이터 없음</p>}
-                      <ul className="ye-limit-list plain">
-                        {yeLimits.map((row) => {
-                          const pctUsed = row.limit > 0 ? Math.min(100, (row.used / row.limit) * 100) : 0;
-                          return (
-                            <li key={row.id} className="ye-limit-row">
-                              <div className="ye-limit-head">
-                                <strong>{row.label}</strong>
-                                <span className="muted">남은 {won(row.remaining)} / 한도 {won(row.limit)}</span>
-                              </div>
-                              <div className="ye-limit-bar" aria-hidden>
-                                <span style={{ width: `${pctUsed}%` }} />
-                              </div>
-                              <p className="muted ye-limit-article">{row.article}</p>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                      {!yeLimits.length ? (
+                        <p className="erp-hint" style={{ margin: "0 10px 8px" }}>데이터 없음</p>
+                      ) : (
+                        <DataTable
+                          storageKey="tax-ye-limits"
+                          columns={TAX_LIMIT_COLS}
+                          rows={yeLimits.map((row) => ({
+                            id: row.id,
+                            label: row.label,
+                            used: row.used,
+                            limit: row.limit,
+                            remaining: row.remaining,
+                            article: row.article,
+                          }))}
+                        />
+                      )}
                     </section>
                     )}
 
