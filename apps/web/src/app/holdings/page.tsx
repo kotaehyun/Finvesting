@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { trpc } from "@/lib/trpc";
-import { assetClassLabel, formatEasyWon, formatExactWon } from "@finvesting/core";
+import { assetClassLabel, formatEasyWon, formatExactWon, pnlTone, signedWon } from "@finvesting/core";
 import { useUiMode } from "@/lib/ui-mode";
 import { EASY } from "@/lib/easy-terms";
 import { DetailsMore } from "@/components/details-more";
+import { DataTable, type DataTableCol } from "@/components/data-table";
 import { InvestTrail } from "../invest-trail";
 import { Pnl } from "../pnl";
 
@@ -33,9 +35,78 @@ function localNow() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+type HoldRow = {
+  id: string;
+  account: string;
+  assetClass: string;
+  symbol: string;
+  name: string;
+  quantity: number;
+  avgCost: number;
+  lastPrice: number | null;
+  marketValue: number | null;
+  pnl: number | null;
+  pnlRate: number | null;
+  weight: number | null;
+  currency: string;
+};
+
+const HOLD_COLS: DataTableCol<HoldRow>[] = [
+  { key: "account", title: "계좌", sortable: true },
+  { key: "assetClass", title: "자산군", sortable: true },
+  { key: "symbol", title: "종목", sortable: true },
+  { key: "quantity", title: "수량", sortable: true, numeric: true, format: (v) => qty(Number(v)) },
+  {
+    key: "avgCost",
+    title: "평단",
+    sortable: true,
+    numeric: true,
+    format: (v, row) => money(Number(v), row.currency),
+  },
+  {
+    key: "lastPrice",
+    title: "현재가",
+    sortable: true,
+    numeric: true,
+    format: (v, row) => (v == null ? "—" : money(Number(v), row.currency)),
+  },
+  {
+    key: "marketValue",
+    title: "평가",
+    sortable: true,
+    numeric: true,
+    format: (v) => (v == null ? "—" : won(Number(v))),
+  },
+  {
+    key: "pnl",
+    title: "손익",
+    sortable: true,
+    numeric: true,
+    format: (v) => (v == null ? "—" : signedWon(Number(v))),
+    cellClass: (v) => (v == null ? undefined : pnlTone(Number(v))),
+  },
+  {
+    key: "pnlRate",
+    title: "수익률",
+    sortable: true,
+    numeric: true,
+    format: (v) =>
+      v == null ? "—" : `${Number(v) >= 0 ? "+" : ""}${(Number(v) * 100).toFixed(1)}%`,
+    cellClass: (v) => (v == null ? undefined : pnlTone(Number(v))),
+  },
+  {
+    key: "weight",
+    title: "비중",
+    sortable: true,
+    numeric: true,
+    format: (v) => (v == null ? "—" : `${(Number(v) * 100).toFixed(1)}%`),
+  },
+];
+
 export default function HoldingsPage() {
   const mode = useUiMode();
   const personal = mode === "personal";
+  const router = useRouter();
   const accounts = trpc.accounts.list.useQuery();
   const instruments = trpc.market.instruments.useQuery();
   const holdings = trpc.trades.holdings.useQuery();
@@ -137,6 +208,26 @@ export default function HoldingsPage() {
 
   const h = holdings.data;
   const busy = create.isPending || ensure.isPending;
+
+  const holdRows: HoldRow[] = useMemo(() => {
+    const positions = h?.positions ?? [];
+    const totalMv = positions.reduce((s, p) => s + (p.marketValueKrw ?? 0), 0);
+    return positions.map((p) => ({
+      id: `${p.accountId}:${p.instrumentId}`,
+      account: `${p.institution ? `${p.institution} · ` : ""}${p.accountName}`,
+      assetClass: assetClassLabel(p.assetClass),
+      symbol: p.symbol,
+      name: `${p.market} ${p.name}`,
+      quantity: p.quantity,
+      avgCost: p.avgCost,
+      lastPrice: p.lastPrice,
+      marketValue: p.marketValueKrw,
+      pnl: p.pnlKrw,
+      pnlRate: p.pnlRate,
+      weight: p.marketValueKrw != null && totalMv > 0 ? p.marketValueKrw / totalMv : null,
+      currency: p.currency,
+    }));
+  }, [h?.positions]);
 
   return (
     <div className={personal ? "card-page" : "erp wehago holdings-page"}>
@@ -311,7 +402,7 @@ export default function HoldingsPage() {
             {h.totals.missingQuote ? ` · 시세 없는 종목 ${h.totals.missingQuote}` : ""}
           </p>
         )}
-        {!!h?.positions.length && (
+        {!!h?.positions.length && personal && (
           <div className="table-wrap">
             <table>
               <thead><tr><th>계좌</th><th>자산군</th><th>종목</th><th>수량</th><th>평단</th><th>현재가</th><th>평가</th><th>손익</th></tr></thead>
@@ -331,6 +422,22 @@ export default function HoldingsPage() {
               </tbody>
             </table>
           </div>
+        )}
+        {!!holdRows.length && !personal && (
+          <DataTable
+            storageKey="holdings-pos"
+            columns={HOLD_COLS}
+            rows={holdRows}
+            footer={{
+              account: "합계",
+              marketValue: h?.totals.marketValueKrw ?? null,
+              pnl: h?.totals.pnlKrw ?? null,
+              weight: holdRows.some((r) => r.weight != null) ? 1 : null,
+            }}
+            onRowOpen={(row) => {
+              router.push(`/statements?q=${encodeURIComponent(row.symbol)}`);
+            }}
+          />
         )}
       </div>
 
