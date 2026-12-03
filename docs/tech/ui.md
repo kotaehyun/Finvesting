@@ -28,6 +28,7 @@
 | 더 보기 | 투자 대시보드, 시장, 재무제표, 기업 숫자, 뉴스, 오피니언, 집 |
 
 일반 모드 표현: `formatEasyWon`·`DetailsMore`·`easy-terms.ts`. 비즈니스 분기는 그대로. 첫 화면 차트 최대 1개.
+`/timeline` 일반은 단식부기 장부(들어온 돈·나간 돈·목록 누적, ADR 0075). 복식 전표는 `/accounting`.
 
 비즈니스 고밀도(ADR 0073): `.bshell` 밀도 토큰·`DataTable`(정렬·필터·CSV·열 숨김)·하단 상태줄·Cmd/Ctrl+K. 금액은 원 단위. `/settle`·`/holdings`·`/statements`·`/tax` 비즈 분기만.
 

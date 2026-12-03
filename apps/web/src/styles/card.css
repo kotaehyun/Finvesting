@@ -998,6 +998,54 @@ button.news-stat.on { border-color: var(--accent); }
   padding-bottom: 60px;
 }
 
+/* 일반 모드 단식부기 장부 (ADR 0075). 입금=accent, 출금=본문색. */
+.timeline-personal .timeline-easy-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 8px;
+}
+.timeline-personal .timeline-personal-controls {
+  margin-bottom: 12px;
+}
+.cashbook-wrap { padding: 12px 14px 14px; }
+.cashbook-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cashbook-table th,
+.cashbook-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  text-align: left;
+}
+.cashbook-table th.num,
+.cashbook-table td.num { text-align: right; }
+.cashbook-table thead th {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cashbook-table tfoot td {
+  font-weight: 700;
+  background: var(--card);
+  border-bottom: 0;
+  position: sticky;
+  bottom: 0;
+}
+.cashbook-date { white-space: nowrap; }
+.cashbook-content { font-weight: 600; line-height: 1.35; }
+.cashbook-meta { font-size: 12px; margin-top: 2px; line-height: 1.35; }
+@media (max-width: 720px) {
+  .timeline-personal .timeline-easy-kpis { grid-template-columns: 1fr; }
+  .cashbook-table th:nth-child(5),
+  .cashbook-table td:nth-child(5) { display: none; }
+}
+
 .timeline-header {
   display: flex;
   justify-content: space-between;

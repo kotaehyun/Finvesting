@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — 거래 흐름 단식부기 (`feat/timeline-single-entry`, Cursor)
+**한 일**
+- 일반 `/timeline`: 들어온 돈·쓴 돈·목록 누적 표(단식). 복식 아님 문구
+- 비즈 피드는 유지. ADR 0075·ui.md
+- 브라우저 일반 모드 표 행·헤더 확인
+
+**다음 할 일**
+1. push·`dev` 머지(지시 시)
+2. 비즈×라이트·다크 대조·좁은 화면(선택)
+3. 대기 중인 `fix/statements-toast-corrupt` 머지
+
+**막힌 것**
+- push·merge 사용자 지시 대기
+
+---
+
 ## 2026-12-03 — 비즈니스 고밀도 (`feat/business-pro-density`, Cursor)
 **한 일**
 - 밀도 토큰·DataTable(core+web)·settle 분류 표·timeline `category`
