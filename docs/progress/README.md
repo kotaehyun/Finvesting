@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — `chore/p10-dedupe-forms` → `dev` 머지 (Cursor)
+**한 일**
+- `dev` 머지·push (`78e7444`). 원격 작업 브랜치 삭제
+- 포함: P10 + Claude-2 높음·2·3단계(B5 visibleKeys useMemo·브라우저 4모드 실측 제외)
+
+**다음 할 일**
+1. 브라우저 일반·비즈 × 라이트·다크 실측(규칙 13)
+2. (선택) B5 잔여·R2 ADR 0072
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-03 — Claude-2 3단계 낮음 (`chore/p10-dedupe-forms`, Cursor)
 **한 일**
 - A1: `homeCashflowSentenceBits` · 저축 0 생략·적자 문장
