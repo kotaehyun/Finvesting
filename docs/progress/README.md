@@ -2,16 +2,32 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — 대기 브랜치 `dev` 정리 (Cursor)
+**한 일**
+- `feat/holdings-candle-chart` → `dev` (`8c68f93`, ADR 0075)
+- `feat/timeline-single-entry` → `dev` (`91522e1`, ADR 0076·결산 타일)
+- `fix/statements-toast-corrupt` → `dev` (`93d3515`)
+
+**다음 할 일**
+1. (선택) P10 체결 폼·삼각 차트
+2. (선택) R2 윈도우 부동산 ADR 0072
+3. (선택) 계좌↔차트 실시간 고도화
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-03 — statements toast (`fix/statements-toast-corrupt`, Cursor)
 **한 일**
 - 원인: `pg_statistic` toast(`pg_toast_2619`) · `company_year_facts.raw` 통계 손상
 - `loadStatementBundle`에서 yearFacts·overview를 필요 열만 select(`raw` 제외)
 - 비즈 `/statements?q=005930` 당기·전기·증감률 DataTable 3개 확인
 - 로그 `docs/logs/2026-12-03-statements-pg-statistic-toast.md`
+- `dev` 머지·push (`93d3515`)
 
 **다음 할 일**
-1. (진행) `dev` 머지
-2. (선택) 로컬 DB `pg_statistic` 정리·P10
+1. (선택) 로컬 DB `pg_statistic` 정리·P10
 
 **막힌 것**
 - 없음(앱 경로). 카탈로그 통계 행 삭제는 로컬 선택 작업
