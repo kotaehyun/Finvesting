@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — P10 체결 폼·삼각 복제 정리 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- `/holdings` 일반·비즈 체결 필드를 `trade-create-form.tsx`로 추출
+- `/fundamentals` `triangleForChart`로 빈 삼각 props 중복 제거
+- Claude 리뷰 P10 ✅ · web tsc 통과
+
+**다음 할 일**
+1. push·`dev` 머지(지시 시)
+2. (선택) R2 윈도우 부동산 ADR 0072
+3. (선택) 계좌↔차트 실시간 고도화
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-03 — 대기 브랜치 `dev` 정리 (Cursor)
 **한 일**
 - `feat/holdings-candle-chart` → `dev` (`8c68f93`, ADR 0075)
@@ -9,7 +25,7 @@
 - `fix/statements-toast-corrupt` → `dev` (`93d3515`)
 
 **다음 할 일**
-1. (선택) P10 체결 폼·삼각 차트
+1. (진행) P10
 2. (선택) R2 윈도우 부동산 ADR 0072
 3. (선택) 계좌↔차트 실시간 고도화
 

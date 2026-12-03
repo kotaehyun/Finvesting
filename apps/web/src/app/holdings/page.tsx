@@ -10,6 +10,7 @@ import { DataTable, type DataTableCol } from "@/components/data-table";
 import { InvestTrail } from "../invest-trail";
 import { Pnl } from "../pnl";
 import { HoldingsCandleChart } from "./candle-chart";
+import { TradeCreateForm, type TradeAssetClassId } from "./trade-create-form";
 
 const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 const qty = (n: number) => {
@@ -18,17 +19,6 @@ const qty = (n: number) => {
 };
 const money = (n: number, currency: string) =>
   currency === "KRW" ? won(n) : `${n.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${currency}`;
-
-const CLASSES = [
-  { id: "stock", label: "주식" },
-  { id: "etf", label: "ETF" },
-  { id: "crypto", label: "코인" },
-  { id: "bond", label: "채권" },
-  { id: "fund", label: "펀드" },
-  { id: "other", label: "기타" },
-] as const;
-
-type ClassId = (typeof CLASSES)[number]["id"];
 
 function localNow() {
   const d = new Date();
@@ -143,7 +133,7 @@ export default function HoldingsPage() {
   const [newSymbol, setNewSymbol] = useState("");
   const [newMarket, setNewMarket] = useState("UPBIT");
   const [newName, setNewName] = useState("");
-  const [newClass, setNewClass] = useState<ClassId>("crypto");
+  const [newClass, setNewClass] = useState<TradeAssetClassId>("crypto");
   const [newCurrency, setNewCurrency] = useState("KRW");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [quantity, setQuantity] = useState("");
@@ -333,126 +323,90 @@ export default function HoldingsPage() {
         <DetailsMore storageKey="holdings-add" label={EASY.add}>
           <div className="card" style={{ marginBottom: 16 }}>
             <h3>사고팔기 기록 추가</h3>
-            {!accounts.data?.length && <p className="muted">먼저 <a href="/accounts">계좌</a>를 등록하세요.</p>}
-            <form onSubmit={onCreate}>
-              <div className="field-grid" style={{ marginBottom: 8 }}>
-                <label>
-                  계좌
-                  <select value={accountId} onChange={(e) => setAccountId(e.target.value)} required>
-                    <option value="">계좌 선택</option>
-                    {accountChoices.map((a) => (
-                      <option key={a.id} value={a.id}>{a.name}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  종목
-                  <select value={instrumentId} onChange={(e) => setInstrumentId(e.target.value)}>
-                    <option value="">종목 선택 또는 아래 신규</option>
-                    {instruments.data?.map((i) => (
-                      <option key={i.id} value={i.id}>{i.symbol} · {i.market} · {i.name}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  매수/매도
-                  <select value={side} onChange={(e) => setSide(e.target.value as "buy" | "sell")}>
-                    <option value="buy">매수</option>
-                    <option value="sell">매도</option>
-                  </select>
-                </label>
-              </div>
-              {!instrumentId && (
-                <div className="field-grid" style={{ marginBottom: 8 }}>
-                  <label>심볼<input value={newSymbol} onChange={(e) => setNewSymbol(e.target.value)} placeholder="예: BTC, 005930" /></label>
-                  <label>시장<input value={newMarket} onChange={(e) => setNewMarket(e.target.value)} placeholder="UPBIT, KRX, US" /></label>
-                  <label>이름<input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="종목 이름" /></label>
-                  <label>
-                    자산군
-                    <select value={newClass} onChange={(e) => setNewClass(e.target.value as ClassId)}>
-                      {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-                    </select>
-                  </label>
-                  <label>통화<input value={newCurrency} onChange={(e) => setNewCurrency(e.target.value)} placeholder="KRW" /></label>
-                </div>
-              )}
-              <div className="field-grid">
-                <label>수량<input value={quantity} onChange={(e) => setQuantity(e.target.value)} type="number" step="any" min="0" required /></label>
-                <label>단가<input value={price} onChange={(e) => setPrice(e.target.value)} type="number" step="any" min="0" required /></label>
-                <label>수수료<input value={fee} onChange={(e) => setFee(e.target.value)} type="number" step="any" min="0" placeholder="없으면 0" /></label>
-                <label>세금<input value={tax} onChange={(e) => setTax(e.target.value)} type="number" step="any" min="0" placeholder="없으면 0" /></label>
-                {needFx && <label>환율<input value={fxRate} onChange={(e) => setFxRate(e.target.value)} type="number" step="any" min="0" placeholder="비우면 USDKRW" /></label>}
-                <label>체결 시각<input value={tradedAt} onChange={(e) => setTradedAt(e.target.value)} type="datetime-local" required /></label>
-                <label>메모<input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="선택" /></label>
-              </div>
-              <div className="row" style={{ marginTop: 10 }}>
-                <button type="submit" disabled={busy || !accountChoices.length}>저장</button>
-              </div>
-            </form>
-            {msg && <p className="muted" style={{ marginTop: 8 }}>{msg}</p>}
+            <TradeCreateForm
+              onSubmit={onCreate}
+              accountChoices={accountChoices}
+              hasAccounts={!!accounts.data?.length}
+              instruments={instruments.data}
+              accountId={accountId}
+              setAccountId={setAccountId}
+              instrumentId={instrumentId}
+              setInstrumentId={setInstrumentId}
+              side={side}
+              setSide={setSide}
+              newSymbol={newSymbol}
+              setNewSymbol={setNewSymbol}
+              newMarket={newMarket}
+              setNewMarket={setNewMarket}
+              newName={newName}
+              setNewName={setNewName}
+              newClass={newClass}
+              setNewClass={setNewClass}
+              newCurrency={newCurrency}
+              setNewCurrency={setNewCurrency}
+              quantity={quantity}
+              setQuantity={setQuantity}
+              price={price}
+              setPrice={setPrice}
+              fee={fee}
+              setFee={setFee}
+              tax={tax}
+              setTax={setTax}
+              needFx={needFx}
+              fxRate={fxRate}
+              setFxRate={setFxRate}
+              tradedAt={tradedAt}
+              setTradedAt={setTradedAt}
+              memo={memo}
+              setMemo={setMemo}
+              busy={busy}
+              msg={msg}
+            />
           </div>
         </DetailsMore>
       ) : (
-      <div className="erp-panel" style={{ marginBottom: 16 }}>
-        <h3>체결 추가</h3>
-        {!accounts.data?.length && <p className="muted">먼저 <a href="/accounts">계좌</a>를 등록하세요.</p>}
-        <form onSubmit={onCreate}>
-          <div className="field-grid" style={{ marginBottom: 8 }}>
-            <label>
-              계좌
-              <select value={accountId} onChange={(e) => setAccountId(e.target.value)} required>
-                <option value="">계좌 선택</option>
-                {accountChoices.map((a) => (
-                  <option key={a.id} value={a.id}>{a.name}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              종목
-              <select value={instrumentId} onChange={(e) => setInstrumentId(e.target.value)}>
-                <option value="">종목 선택 또는 아래 신규</option>
-                {instruments.data?.map((i) => (
-                  <option key={i.id} value={i.id}>{i.symbol} · {i.market} · {i.name}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              매수/매도
-              <select value={side} onChange={(e) => setSide(e.target.value as "buy" | "sell")}>
-                <option value="buy">매수</option>
-                <option value="sell">매도</option>
-              </select>
-            </label>
-          </div>
-          {!instrumentId && (
-            <div className="field-grid" style={{ marginBottom: 8 }}>
-              <label>심볼<input value={newSymbol} onChange={(e) => setNewSymbol(e.target.value)} placeholder="예: BTC, 005930" /></label>
-              <label>시장<input value={newMarket} onChange={(e) => setNewMarket(e.target.value)} placeholder="UPBIT, KRX, US" /></label>
-              <label>이름<input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="종목 이름" /></label>
-              <label>
-                자산군
-                <select value={newClass} onChange={(e) => setNewClass(e.target.value as ClassId)}>
-                  {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-                </select>
-              </label>
-              <label>통화<input value={newCurrency} onChange={(e) => setNewCurrency(e.target.value)} placeholder="KRW" /></label>
-            </div>
-          )}
-          <div className="field-grid">
-            <label>수량<input value={quantity} onChange={(e) => setQuantity(e.target.value)} type="number" step="any" min="0" required /></label>
-            <label>단가<input value={price} onChange={(e) => setPrice(e.target.value)} type="number" step="any" min="0" required /></label>
-            <label>수수료<input value={fee} onChange={(e) => setFee(e.target.value)} type="number" step="any" min="0" placeholder="없으면 0" /></label>
-            <label>세금<input value={tax} onChange={(e) => setTax(e.target.value)} type="number" step="any" min="0" placeholder="없으면 0" /></label>
-            {needFx && <label>환율<input value={fxRate} onChange={(e) => setFxRate(e.target.value)} type="number" step="any" min="0" placeholder="비우면 USDKRW" /></label>}
-            <label>체결 시각<input value={tradedAt} onChange={(e) => setTradedAt(e.target.value)} type="datetime-local" required /></label>
-            <label>메모<input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="선택" /></label>
-          </div>
-          <div className="row" style={{ marginTop: 10 }}>
-            <button type="submit" disabled={busy || !accountChoices.length}>저장</button>
-          </div>
-        </form>
-        {msg && <p className="muted" style={{ marginTop: 8 }}>{msg}</p>}
-      </div>
+        <div className="erp-panel" style={{ marginBottom: 16 }}>
+          <h3>체결 추가</h3>
+          <TradeCreateForm
+            onSubmit={onCreate}
+            accountChoices={accountChoices}
+            hasAccounts={!!accounts.data?.length}
+            instruments={instruments.data}
+            accountId={accountId}
+            setAccountId={setAccountId}
+            instrumentId={instrumentId}
+            setInstrumentId={setInstrumentId}
+            side={side}
+            setSide={setSide}
+            newSymbol={newSymbol}
+            setNewSymbol={setNewSymbol}
+            newMarket={newMarket}
+            setNewMarket={setNewMarket}
+            newName={newName}
+            setNewName={setNewName}
+            newClass={newClass}
+            setNewClass={setNewClass}
+            newCurrency={newCurrency}
+            setNewCurrency={setNewCurrency}
+            quantity={quantity}
+            setQuantity={setQuantity}
+            price={price}
+            setPrice={setPrice}
+            fee={fee}
+            setFee={setFee}
+            tax={tax}
+            setTax={setTax}
+            needFx={needFx}
+            fxRate={fxRate}
+            setFxRate={setFxRate}
+            tradedAt={tradedAt}
+            setTradedAt={setTradedAt}
+            memo={memo}
+            setMemo={setMemo}
+            busy={busy}
+            msg={msg}
+          />
+        </div>
       )}
 
       {chartPos && (

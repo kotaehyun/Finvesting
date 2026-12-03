@@ -142,6 +142,15 @@ export default function FundamentalsPage() {
     );
   }, [selected, sortedRows]);
 
+  const triangleForChart = useMemo(() => {
+    if (!selected || selected.assetClass === "stock") return triangle;
+    return {
+      status: "empty" as const,
+      axes: [] as typeof triangle.axes,
+      scaleNote: "이 그림은 주식만 그립니다. 숫자 표를 보세요.",
+    };
+  }, [selected, triangle]);
+
   function toggleSort(key: string) {
     if (marketFilter === "all" && isMoneyFundamentalSortKey(key)) return;
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -326,15 +335,7 @@ export default function FundamentalsPage() {
                       <DetailsMore storageKey="fund-triangle">
                         <ValuationTriangleChart
                           title={`${selected.symbol} · ${selected.name}`}
-                          triangle={
-                            selected.assetClass !== "stock"
-                              ? {
-                                  status: "empty",
-                                  axes: [],
-                                  scaleNote: "이 그림은 주식만 그립니다. 숫자 표를 보세요.",
-                                }
-                              : triangle
-                          }
+                          triangle={triangleForChart}
                           currency={selected.currency}
                           derived={Boolean(selected.extra.perDerived || selected.extra.pbrDerived)}
                         />
@@ -342,15 +343,7 @@ export default function FundamentalsPage() {
                     ) : (
                       <ValuationTriangleChart
                         title={`${selected.symbol} · ${selected.name}`}
-                        triangle={
-                          selected.assetClass !== "stock"
-                            ? {
-                                status: "empty",
-                                axes: [],
-                                scaleNote: "이 그림은 주식만 그립니다. 숫자 표를 보세요.",
-                              }
-                            : triangle
-                        }
+                        triangle={triangleForChart}
                         currency={selected.currency}
                         derived={Boolean(selected.extra.perDerived || selected.extra.pbrDerived)}
                       />
