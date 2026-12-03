@@ -3,9 +3,11 @@
 import { Suspense, useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { formatEasyWon, formatExactWon, type TimelineTypeGroup, type TimelineDateGroup, type UnifiedFinancialEvent } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
-import type { TimelineTypeGroup, TimelineDateGroup, UnifiedFinancialEvent } from "@finvesting/core";
 import { useUiMode } from "@/lib/ui-mode";
+import { EASY } from "@/lib/easy-terms";
+import { categoryLabel } from "@/lib/categories";
 
 export default function TimelinePage() {
   return (
@@ -15,9 +17,51 @@ export default function TimelinePage() {
   );
 }
 
+function eventKindLabel(type: UnifiedFinancialEvent["type"]): string {
+  switch (type) {
+    case "income":
+      return "수입";
+    case "expense":
+      return "지출";
+    case "transfer":
+      return "이체";
+    case "trade_buy":
+      return "매수";
+    case "trade_sell":
+      return "매도";
+    case "dividend":
+      return "배당";
+    case "interest":
+      return "이자";
+    case "savings_deposit":
+      return "저축";
+    case "payroll_statement":
+      return "급여";
+    default:
+      return "거래";
+  }
+}
+
+function eventContent(ev: UnifiedFinancialEvent): string {
+  const parts = [ev.title];
+  if (ev.subtitle) parts.push(ev.subtitle);
+  return parts.join(" · ");
+}
+
+/** 단식부기 장부용: 오래된 날→최근 날, 같은 날은 시간순. */
+function cashbookGroups(groups: TimelineDateGroup[]): TimelineDateGroup[] {
+  return [...groups]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((g) => ({
+      ...g,
+      events: [...g.events].sort((a, b) => a.timestamp - b.timestamp),
+    }));
+}
+
 function TimelineWorkspace() {
   const mode = useUiMode();
   const business = mode === "business";
+  const personal = mode === "personal";
   const searchParams = useSearchParams();
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
     const m = searchParams.get("month");
@@ -53,6 +97,53 @@ function TimelineWorkspace() {
   const groups = data?.groups || [];
   const isFallback = data?.isFallback ?? false;
 
+  const personalGroups = useMemo(
+    () => (personal ? cashbookGroups(groups) : groups),
+    [personal, groups],
+  );
+
+  /** 이 목록에 보이는 행만으로 누적(통장 잔액이 아님). */
+  const cashbookRows = useMemo(() => {
+    if (!personal) return [];
+    let running = 0;
+    const rows: Array<{
+      key: string;
+      date: string;
+      dayOfWeek: string;
+      content: string;
+      account?: string;
+      category?: string;
+      inAmt: number | null;
+      outAmt: number | null;
+      transferAmt: number | null;
+      running: number | null;
+      ev: UnifiedFinancialEvent;
+    }> = [];
+    for (const g of personalGroups) {
+      for (const ev of g.events) {
+        const inAmt = ev.direction === "in" ? ev.amount : null;
+        const outAmt = ev.direction === "out" ? ev.amount : null;
+        const transferAmt = ev.direction === "neutral" ? ev.amount : null;
+        if (inAmt != null) running += inAmt;
+        if (outAmt != null) running -= outAmt;
+        rows.push({
+          key: ev.id,
+          date: g.date,
+          dayOfWeek: g.dayOfWeek,
+          content: `${eventKindLabel(ev.type)} · ${eventContent(ev)}`,
+          account: ev.accountName || undefined,
+          category: ev.category && ev.category !== "uncategorized" ? ev.category : undefined,
+          inAmt,
+          outAmt,
+          transferAmt,
+          running: ev.direction === "neutral" ? null : running,
+          ev,
+        });
+      }
+    }
+    return rows;
+  }, [personal, personalGroups]);
+
   const handlePrevMonth = () => {
     if (selectedMonth === "all") return;
     const idx = months.indexOf(selectedMonth);
@@ -71,9 +162,261 @@ function TimelineWorkspace() {
     }
   };
 
+  const monthLabel =
+    selectedMonth === "all"
+      ? "전체 기간"
+      : `${selectedMonth.slice(0, 4)}년 ${selectedMonth.slice(5, 7)}월`;
+
+  if (personal) {
+    return (
+      <div className="card-page timeline-page timeline-personal">
+        <div className="card-page-head">
+          <div>
+            <h1>거래 흐름</h1>
+            <p className="lead">
+              {EASY.income}·{EASY.spent}만 날짜순으로 적습니다. 차변·대변 분개(복식)가 아닙니다.
+            </p>
+          </div>
+        </div>
+
+        {isFallback && (
+          <p className="muted" style={{ marginTop: 0 }}>
+            시연용 데모 데이터입니다. 실데이터를 넣으면 바뀝니다.
+          </p>
+        )}
+
+        <div className="ledger-kpis timeline-easy-kpis">
+          <div className="k">
+            <span className="l">{EASY.income}</span>
+            <span className="v in" title={formatExactWon(summary?.totalIn ?? 0)}>
+              {formatEasyWon(summary?.totalIn ?? 0)}
+            </span>
+          </div>
+          <div className="k">
+            <span className="l">{EASY.spent}</span>
+            <span className="v" title={formatExactWon(summary?.totalOut ?? 0)}>
+              {formatEasyWon(summary?.totalOut ?? 0)}
+            </span>
+          </div>
+          <div className="k">
+            <span className="l">{EASY.remaining}</span>
+            <span
+              className={`v ${(summary?.netFlow ?? 0) > 0 ? "in" : ""}`}
+              title={formatExactWon(summary?.netFlow ?? 0)}
+            >
+              {formatEasyWon(summary?.netFlow ?? 0)}
+            </span>
+          </div>
+        </div>
+        <p className="muted" style={{ marginTop: -4 }}>
+          {monthLabel} · 화면에 모은 거래 합입니다. 통장 잔액과 다를 수 있습니다.
+        </p>
+
+        <div className="timeline-controls-card timeline-personal-controls">
+          <div className="timeline-month-bar">
+            <div className="month-selector">
+              <button
+                type="button"
+                className="month-nav-btn"
+                onClick={handlePrevMonth}
+                disabled={selectedMonth === "all" || selectedMonth === months[months.length - 1]}
+                title="이전 달"
+              >
+                ◀
+              </button>
+              <select
+                className="month-select"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+                aria-label="조회 월"
+              >
+                {months.map((m: string) => (
+                  <option key={m} value={m}>
+                    {m.slice(0, 4)}년 {m.slice(5, 7)}월
+                  </option>
+                ))}
+                <option value="all">전체 기간</option>
+              </select>
+              <button
+                type="button"
+                className="month-nav-btn"
+                onClick={handleNextMonth}
+                disabled={selectedMonth === "all" || selectedMonth === months[0]}
+                title="다음 달"
+              >
+                ▶
+              </button>
+            </div>
+            <div className="timeline-search-box">
+              <input
+                type="search"
+                placeholder="내용·계좌 검색"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="timeline-search-input"
+                aria-label="거래 검색"
+              />
+            </div>
+          </div>
+          {categoryFilter && (
+            <p className="muted" style={{ margin: "8px 0 0" }}>
+              분류: {categoryLabel(categoryFilter)}{" "}
+              <button type="button" className="link" onClick={() => setCategoryFilter(undefined)}>
+                해제
+              </button>
+            </p>
+          )}
+          <div className="timeline-filter-tabs" role="tablist" aria-label="거래 종류">
+            {(
+              [
+                ["all", "전체"],
+                ["cashflow", "통장·카드"],
+                ["trade", "투자 체결"],
+                ["income", "배당·이자"],
+                ["savings", "저축"],
+                ["payroll", "급여"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={selectedType === id}
+                className={`timeline-filter-tab${selectedType === id ? " active" : ""}`}
+                onClick={() => setSelectedType(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isLoading ? (
+          <p className="muted">불러오는 중…</p>
+        ) : !cashbookRows.length ? (
+          <div className="card">
+            <p className="muted" style={{ margin: 0 }}>
+              이 기간에 모을 거래가 없습니다.
+            </p>
+            <button
+              type="button"
+              className="link"
+              style={{ marginTop: 8 }}
+              onClick={() => {
+                setSelectedMonth(months[0] || "2026-09");
+                setSelectedType("all");
+                setSearchQuery("");
+                setCategoryFilter(undefined);
+              }}
+            >
+              필터 지우기
+            </button>
+          </div>
+        ) : (
+          <div className="card cashbook-wrap">
+            <div className="table-wrap">
+              <table className="cashbook-table">
+                <thead>
+                  <tr>
+                    <th scope="col">날짜</th>
+                    <th scope="col">내용</th>
+                    <th scope="col" className="num">
+                      {EASY.income}
+                    </th>
+                    <th scope="col" className="num">
+                      {EASY.spent}
+                    </th>
+                    <th scope="col" className="num">
+                      목록 누적
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cashbookRows.map((row) => (
+                    <tr key={row.key}>
+                      <td className="cashbook-date">
+                        <span>
+                          {row.date.slice(5, 7)}/{row.date.slice(8, 10)}
+                        </span>
+                        {row.dayOfWeek ? (
+                          <span className="muted"> {row.dayOfWeek}</span>
+                        ) : null}
+                      </td>
+                      <td>
+                        <div className="cashbook-content">{row.content}</div>
+                        <div className="cashbook-meta muted">
+                          {row.account ? <span>{row.account}</span> : null}
+                          {row.category ? (
+                            <span>{row.account ? " · " : ""}{categoryLabel(row.category)}</span>
+                          ) : null}
+                          {row.transferAmt != null ? (
+                            <span>
+                              {(row.account || row.category) ? " · " : ""}
+                              이체 {row.transferAmt.toLocaleString("ko-KR")}원
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td className="num">
+                        {row.inAmt != null ? (
+                          <span className="ledger-amt in" title={formatExactWon(row.inAmt)}>
+                            {row.inAmt.toLocaleString("ko-KR")}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="num">
+                        {row.outAmt != null ? (
+                          <span className="ledger-amt out" title={formatExactWon(row.outAmt)}>
+                            {row.outAmt.toLocaleString("ko-KR")}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="num muted">
+                        {row.running == null
+                          ? "—"
+                          : row.running.toLocaleString("ko-KR")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={2}>합계 (이 목록)</td>
+                    <td className="num">
+                      <span className="ledger-amt in" title={formatExactWon(summary?.totalIn ?? 0)}>
+                        {(summary?.totalIn ?? 0).toLocaleString("ko-KR")}
+                      </span>
+                    </td>
+                    <td className="num">
+                      <span className="ledger-amt out" title={formatExactWon(summary?.totalOut ?? 0)}>
+                        {(summary?.totalOut ?? 0).toLocaleString("ko-KR")}
+                      </span>
+                    </td>
+                    <td className="num" title={formatExactWon(summary?.netFlow ?? 0)}>
+                      {(summary?.netFlow ?? 0).toLocaleString("ko-KR")}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <p className="muted" style={{ margin: "10px 0 0" }}>
+              「목록 누적」은 위 표에 보이는 들어온 돈−나간 돈만 더합니다. 이체는 누적에 넣지 않습니다.{" "}
+              <Link href="/accounts">통장 내역</Link>
+              {" · "}
+              <Link href="/settle">결산</Link>
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="timeline-page">
-      {/* 1. 상단 타이틀 및 설명 헤더 */}
       <div className="timeline-header">
         <div>
           <h1 className="timeline-title">거래 흐름</h1>
@@ -91,7 +434,6 @@ function TimelineWorkspace() {
         )}
       </div>
 
-      {/* 2. 상단 4대 KPI 요약 바롬터 */}
       <div className="timeline-kpi-grid">
         <div className="timeline-kpi-card">
           <div className="timeline-kpi-label">
@@ -149,9 +491,7 @@ function TimelineWorkspace() {
         </div>
       </div>
 
-      {/* 3. 인터랙티브 컨트롤 바: 월 선택기, 유형 필터, 검색창 */}
       <div className="timeline-controls-card">
-        {/* 월 선택 네비게이터 */}
         <div className="timeline-month-bar">
           <div className="month-selector">
             <button
@@ -184,7 +524,6 @@ function TimelineWorkspace() {
             </button>
           </div>
 
-          {/* 검색창 */}
           <div className="timeline-search-box">
             <span className="search-icon">🔍</span>
             <input
@@ -210,7 +549,6 @@ function TimelineWorkspace() {
           )}
         </div>
 
-        {/* 유형 필터 탭 */}
         <div className="timeline-filter-tabs">
           <button
             className={`timeline-filter-tab ${selectedType === "all" ? "active" : ""}`}
@@ -251,7 +589,6 @@ function TimelineWorkspace() {
         </div>
       </div>
 
-      {/* 4. 타임라인 피드 뷰 */}
       {isLoading ? (
         <div className="timeline-loading-state">
           <div className="spinner"></div>
@@ -280,7 +617,6 @@ function TimelineWorkspace() {
         <div className="timeline-feed">
           {groups.map((group: TimelineDateGroup) => (
             <div key={group.date} className="timeline-date-group">
-              {/* 일별 헤더 카드 */}
               <div className="timeline-date-header">
                 <div className="timeline-date-title">
                   <span className="date-badge">
@@ -298,7 +634,6 @@ function TimelineWorkspace() {
                 </div>
               </div>
 
-              {/* 일별 이벤트 목록 */}
               <div className="timeline-event-list">
                 {group.events.map((ev: UnifiedFinancialEvent) => {
                   const isPositive = ev.direction === "in";
@@ -306,7 +641,6 @@ function TimelineWorkspace() {
 
                   return (
                     <div key={ev.id} className={`timeline-event-card ${ev.type}`}>
-                      {/* 이벤트 좌측 배지 & 시간 */}
                       <div className="event-badge-col">
                         <div className={`event-icon-badge ${ev.type}`}>
                           {ev.type === "income" && "💰"}
@@ -322,25 +656,15 @@ function TimelineWorkspace() {
                         <span className="event-time">{ev.time ? ev.time.slice(0, 5) : "—"}</span>
                       </div>
 
-                      {/* 이벤트 본문 */}
                       <div className="event-body-col">
                         <div className="event-header-row">
                           <div className="event-title-wrap">
                             <span className="event-title">{ev.title}</span>
                             <span className={`event-type-tag ${ev.type}`}>
-                              {ev.type === "income" && "수입"}
-                              {ev.type === "expense" && "지출"}
-                              {ev.type === "transfer" && "이체"}
-                              {ev.type === "trade_buy" && "매수"}
-                              {ev.type === "trade_sell" && "매도"}
-                              {ev.type === "dividend" && "배당"}
-                              {ev.type === "interest" && "이자"}
-                              {ev.type === "savings_deposit" && "적금"}
-                              {ev.type === "payroll_statement" && "급여명세"}
+                              {eventKindLabel(ev.type)}
                             </span>
                           </div>
 
-                          {/* 우측 금액 표시 */}
                           <div className="event-amount-wrap">
                             <span
                               className={`event-amount ${
@@ -359,7 +683,6 @@ function TimelineWorkspace() {
                           </div>
                         </div>
 
-                        {/* 보조 정보: 부제, 계좌, 메모, 관련 링크 */}
                         <div className="event-meta-row">
                           <div className="event-tags">
                             {ev.accountName && (
@@ -380,7 +703,6 @@ function TimelineWorkspace() {
                             )}
                           </div>
 
-                          {/* 원본 화면 이동 링크 */}
                           <div className="event-link-wrap">
                             {ev.sourceType === "transaction" && (
                               <Link href="/accounts" className="event-origin-link">

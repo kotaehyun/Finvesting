@@ -9,6 +9,7 @@ import { DetailsMore } from "@/components/details-more";
 import { DataTable, type DataTableCol } from "@/components/data-table";
 import { InvestTrail } from "../invest-trail";
 import { Pnl } from "../pnl";
+import { HoldingsCandleChart } from "./candle-chart";
 
 const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 const qty = (n: number) => {
@@ -37,6 +38,7 @@ function localNow() {
 
 type HoldRow = {
   id: string;
+  instrumentId: string;
   account: string;
   assetClass: string;
   symbol: string;
@@ -110,6 +112,15 @@ export default function HoldingsPage() {
   const accounts = trpc.accounts.list.useQuery();
   const instruments = trpc.market.instruments.useQuery();
   const holdings = trpc.trades.holdings.useQuery();
+  const hasUpbit = useMemo(
+    () => (holdings.data?.positions ?? []).some((p) => p.market.toUpperCase() === "UPBIT"),
+    [holdings.data?.positions],
+  );
+  const liveMarks = trpc.trades.liveMarks.useQuery(undefined, {
+    enabled: hasUpbit,
+    refetchInterval: hasUpbit ? 5_000 : false,
+    refetchOnWindowFocus: true,
+  });
   const trades = trpc.trades.list.useQuery({ limit: 50 });
   const ensure = trpc.trades.ensureInstrument.useMutation();
   const create = trpc.trades.create.useMutation();
@@ -143,6 +154,7 @@ export default function HoldingsPage() {
   const [tradedAt, setTradedAt] = useState(localNow);
   const [memo, setMemo] = useState("");
   const [msg, setMsg] = useState("");
+  const [chartInstrumentId, setChartInstrumentId] = useState("");
 
   const selected = instruments.data?.find((i) => i.id === instrumentId);
   const needFx = selected != null && selected.currency !== "KRW";
@@ -150,6 +162,7 @@ export default function HoldingsPage() {
   async function refresh() {
     await Promise.all([
       holdings.refetch(),
+      liveMarks.refetch(),
       trades.refetch(),
       instruments.refetch(),
       utils.dashboard.overview.invalidate(),
@@ -206,14 +219,59 @@ export default function HoldingsPage() {
     }
   }
 
-  const h = holdings.data;
   const busy = create.isPending || ensure.isPending;
+
+  const h = useMemo(() => {
+    const base = holdings.data;
+    if (!base) return null;
+    if (liveMarks.data?.status === "ok" && (liveMarks.data.totals.liveCount ?? 0) > 0) {
+      return {
+        ...base,
+        positions: liveMarks.data.positions,
+        totals: {
+          ...base.totals,
+          marketValueKrw: liveMarks.data.totals.marketValueKrw,
+          costKrw: liveMarks.data.totals.costKrw,
+          pnlKrw: liveMarks.data.totals.pnlKrw,
+          missingQuote: liveMarks.data.totals.missingQuote,
+        },
+        liveAsOf: liveMarks.data.asOf,
+        liveCount: liveMarks.data.totals.liveCount,
+        liveStatus: liveMarks.data.status as "ok" | "empty" | "unavailable",
+      };
+    }
+    return {
+      ...base,
+      liveAsOf: null as string | null,
+      liveCount: 0,
+      liveStatus: (liveMarks.data?.status ?? (hasUpbit ? "unavailable" : "empty")) as
+        | "ok"
+        | "empty"
+        | "unavailable",
+    };
+  }, [holdings.data, liveMarks.data, hasUpbit]);
+
+  useEffect(() => {
+    if (chartInstrumentId) return;
+    const first = h?.positions?.[0]?.instrumentId;
+    if (first) setChartInstrumentId(first);
+  }, [chartInstrumentId, h?.positions]);
+
+  const chartPos = useMemo(
+    () => h?.positions?.find((p) => p.instrumentId === chartInstrumentId) ?? null,
+    [h?.positions, chartInstrumentId],
+  );
+  const chartQuotes = trpc.market.quotes.useQuery(
+    { instrumentId: chartInstrumentId, limit: 180 },
+    { enabled: !!chartInstrumentId },
+  );
 
   const holdRows: HoldRow[] = useMemo(() => {
     const positions = h?.positions ?? [];
     const totalMv = positions.reduce((s, p) => s + (p.marketValueKrw ?? 0), 0);
     return positions.map((p) => ({
       id: `${p.accountId}:${p.instrumentId}`,
+      instrumentId: p.instrumentId,
       account: `${p.institution ? `${p.institution} · ` : ""}${p.accountName}`,
       assetClass: assetClassLabel(p.assetClass),
       symbol: p.symbol,
@@ -242,6 +300,11 @@ export default function HoldingsPage() {
                       {formatEasyWon(h.totals.pnlKrw)}
                     </strong>
                     {" "}입니다. 시세가 있는 종목만 합치며, 수수료·세금은 빼지 않은 평가액입니다.
+                    {h.liveCount > 0 && h.liveAsOf
+                      ? ` 업비트 호가 연동 ${new Date(h.liveAsOf).toLocaleTimeString("ko-KR")} 기준.`
+                      : hasUpbit && h.liveStatus === "unavailable"
+                        ? " 업비트 호가를 잠시 못 불러 수집 종가로 봅니다."
+                        : ""}
                   </>
                 : "산 주식·코인을 적으면 평단과 이익·손실을 보여 줍니다. 시세가 있으면 평가손익도 나옵니다."}
             </p>
@@ -392,6 +455,32 @@ export default function HoldingsPage() {
       </div>
       )}
 
+      {chartPos && (
+        <div className={personal ? "card" : "erp-panel"} style={{ marginBottom: 16 }}>
+          <HoldingsCandleChart
+            symbol={chartPos.symbol}
+            name={`${chartPos.market} ${chartPos.name}`}
+            market={chartPos.market}
+            currency={chartPos.currency}
+            quotes={chartQuotes.data}
+            isLoading={chartQuotes.isLoading}
+            avgCost={chartPos.avgCost}
+            sourceHint={chartQuotes.data?.[0]?.source ?? null}
+          />
+          {!personal && (
+            <p className="muted" style={{ marginTop: 8 }}>
+              <button
+                type="button"
+                className="link"
+                onClick={() => router.push(`/statements?q=${encodeURIComponent(chartPos.symbol)}`)}
+              >
+                재무제표에서 {chartPos.symbol} 찾기
+              </button>
+            </p>
+          )}
+        </div>
+      )}
+
       <div className={personal ? "card" : "erp-panel"} style={{ marginBottom: 16 }}>
         <h3>보유</h3>
         {!h?.positions.length && <p className="muted">아직 열린 포지션이 없습니다.</p>}
@@ -400,6 +489,10 @@ export default function HoldingsPage() {
             평가 {personal ? formatEasyWon(h.totals.marketValueKrw) : won(h.totals.marketValueKrw)} · 원가{" "}
             {personal ? formatEasyWon(h.totals.costKrw) : won(h.totals.costKrw)} · 평가손익 <Pnl n={h.totals.pnlKrw} />
             {h.totals.missingQuote ? ` · 시세 없는 종목 ${h.totals.missingQuote}` : ""}
+            {h.liveCount > 0
+              ? ` · 업비트 실시간 ${h.liveCount}종목${h.liveAsOf ? ` (${new Date(h.liveAsOf).toLocaleTimeString("ko-KR")})` : ""}`
+              : " · 미장·국내는 수집 종가(실시간 연동 없음)"}
+            {h.positions.length > 0 ? " · 행을 누르면 위 봉차트가 바뀝니다." : ""}
           </p>
         )}
         {!!h?.positions.length && personal && (
@@ -408,7 +501,20 @@ export default function HoldingsPage() {
               <thead><tr><th>계좌</th><th>자산군</th><th>종목</th><th>수량</th><th>평단</th><th>현재가</th><th>평가</th><th>손익</th></tr></thead>
               <tbody>
                 {h.positions.map((p) => (
-                  <tr key={`${p.accountId}:${p.instrumentId}`}>
+                  <tr
+                    key={`${p.accountId}:${p.instrumentId}`}
+                    className={p.instrumentId === chartInstrumentId ? "hold-row-on" : undefined}
+                    tabIndex={0}
+                    role="button"
+                    aria-pressed={p.instrumentId === chartInstrumentId}
+                    onClick={() => setChartInstrumentId(p.instrumentId)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setChartInstrumentId(p.instrumentId);
+                      }
+                    }}
+                  >
                     <td>{p.institution ? `${p.institution} · ` : ""}{p.accountName}</td>
                     <td>{assetClassLabel(p.assetClass)}</td>
                     <td>{p.symbol} <span className="muted">{p.market} {p.name}</span></td>
@@ -435,7 +541,7 @@ export default function HoldingsPage() {
               weight: holdRows.some((r) => r.weight != null) ? 1 : null,
             }}
             onRowOpen={(row) => {
-              router.push(`/statements?q=${encodeURIComponent(row.symbol)}`);
+              setChartInstrumentId(row.instrumentId);
             }}
           />
         )}
