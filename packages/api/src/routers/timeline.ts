@@ -24,6 +24,7 @@ const timelineFilterSchema = z.object({
   month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
   typeGroup: z.enum(["all", "cashflow", "trade", "income", "savings", "payroll"]).default("all"),
   keyword: z.string().optional(),
+  category: z.string().min(1).max(64).optional(),
   limit: z.number().min(1).max(500).default(200),
 }).optional();
 
@@ -341,6 +342,7 @@ export const timelineRouter = router({
         month: input?.month,
         typeGroup: input?.typeGroup,
         keyword: input?.keyword,
+        category: input?.category,
       };
       const filteredEvents = filterTimelineEvents(allEvents, filter);
 

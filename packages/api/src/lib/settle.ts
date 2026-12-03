@@ -4,13 +4,14 @@ import {
   addMonths,
   aggregateSettleYear,
   buildGrossFlowLinks,
+  buildSettleCategoryCompare,
   buildSettleSummary,
   isSpendingCategory,
   listMonths,
   resolvePay,
   summarizeCashflow,
   withheldLedgerAmount,
-  type CategoryTotal,
+  type CategoryAmountCount,
   type CashflowSummary,
   type SettlePaySlice,
 } from "@finvesting/core";
@@ -18,14 +19,21 @@ import { currentKstMonth, loadOverview, monthRange } from "./overview";
 
 function spendingCategoryTotals(
   rows: Array<{ amount: string | number; direction: string; category: string }>,
-): CategoryTotal[] {
-  const map = new Map<string, number>();
+): CategoryAmountCount[] {
+  const map = new Map<string, { amount: number; count: number }>();
   for (const t of rows) {
     if (t.direction !== "out") continue;
     if (!isSpendingCategory(t.category)) continue;
-    map.set(t.category, (map.get(t.category) ?? 0) + Number(t.amount));
+    const cur = map.get(t.category) ?? { amount: 0, count: 0 };
+    cur.amount += Number(t.amount);
+    cur.count += 1;
+    map.set(t.category, cur);
   }
-  return [...map.entries()].map(([category, amount]) => ({ category, amount }));
+  return [...map.entries()].map(([category, v]) => ({
+    category,
+    amount: v.amount,
+    count: v.count,
+  }));
 }
 
 type TxnRow = { amount: string | number; direction: string; category: string; date: string };
@@ -191,7 +199,9 @@ export async function loadSettle(
 
   const overview = await loadOverview(db, userId, month);
   const prevMonth = addMonths(month, -1);
+  const yearAgoMonth = addMonths(month, -12);
   const prevBundle = await monthCashflowBundle(db, userId, prevMonth);
+  const yearAgoBundle = await monthCashflowBundle(db, userId, yearAgoMonth);
   const currentBundle = await monthCashflowBundle(db, userId, month);
 
   const [profile] = await db
@@ -217,7 +227,16 @@ export async function loadSettle(
   let summary = buildSettleSummary({
     current: currentBundle.cashflow,
     previous: prevBundle.cashflow,
-    categoryTotals: currentBundle.categoryTotals,
+    categoryTotals: currentBundle.categoryTotals.map(({ category, amount }) => ({
+      category,
+      amount,
+    })),
+  });
+
+  const categoryCompare = buildSettleCategoryCompare({
+    current: currentBundle.categoryTotals,
+    prev: prevBundle.categoryTotals,
+    yearAgo: yearAgoBundle.categoryTotals,
   });
 
   let flowCashflow = currentBundle.cashflow;
@@ -252,7 +271,11 @@ export async function loadSettle(
         catMap.set(c.category, (catMap.get(c.category) ?? 0) + c.amount);
       }
     }
-    flowCategories = [...catMap.entries()].map(([category, amount]) => ({ category, amount }));
+    flowCategories = [...catMap.entries()].map(([category, amount]) => ({
+      category,
+      amount,
+      count: 0,
+    }));
     flowPay = sumPaySlices(paySlices);
 
     if (!hasAnyPayBasis) {
@@ -279,6 +302,7 @@ export async function loadSettle(
     year,
     period,
     summary,
+    categoryCompare: period === "month" ? categoryCompare : [],
     flow,
     /** 화면 보조: 이상지출·다가오는 것·순자산은 overview 재사용 */
     spendAnomaly: overview.spendAnomaly,
@@ -287,6 +311,7 @@ export async function loadSettle(
     cashflow: currentBundle.cashflow,
     prevCashflow: prevBundle.cashflow,
     txnCount: currentBundle.txnCount,
+    ledgerAsOf: overview.asOf,
     pay: {
       gross: displayPay.gross,
       net: Math.max(

@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatEasyWon, formatExactWon } from "@finvesting/core";
+import { useRouter } from "next/navigation";
+import { formatEasyWon, formatExactWon, pnlTone, signedWon } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
 import { categoryLabel } from "@/lib/categories";
 import { EASY } from "@/lib/easy-terms";
 import { DetailsMore } from "@/components/details-more";
+import { DataTable } from "@/components/data-table";
 import { GrossFlowSvg } from "./gross-flow-svg";
 import { SettleEasyChart } from "./settle-easy-chart";
 
@@ -24,9 +26,40 @@ function deltaText(n: number) {
   return `${sign}${n.toLocaleString("ko-KR")}원`;
 }
 
+const wonOrDash = (v: unknown) => (v == null ? "—" : won(Number(v)));
+const rateOrDash = (v: unknown) => {
+  if (v == null || typeof v !== "number") return "—";
+  return `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}%`;
+};
+
+const SETTLE_CAT_COLS = [
+  { key: "label", title: "분류", sortable: true },
+  { key: "current", title: "당월", sortable: true, numeric: true, format: wonOrDash },
+  { key: "prev", title: "전월", sortable: true, numeric: true, format: wonOrDash },
+  { key: "yearAgo", title: "전년동월", sortable: true, numeric: true, format: wonOrDash },
+  {
+    key: "delta",
+    title: "증감",
+    sortable: true,
+    numeric: true,
+    format: (v: unknown) => (v == null ? "—" : signedWon(Number(v))),
+    cellClass: (v: unknown) => (v == null ? undefined : pnlTone(Number(v))),
+  },
+  {
+    key: "deltaRate",
+    title: "증감률",
+    sortable: true,
+    numeric: true,
+    format: rateOrDash,
+    cellClass: (v: unknown) => (v == null ? undefined : pnlTone(Number(v))),
+  },
+  { key: "count", title: "건수", sortable: true, numeric: true },
+];
+
 export default function SettlePage() {
   const mode = useUiMode();
   const business = mode === "business";
+  const router = useRouter();
   const [month, setMonth] = useState(currentMonth);
   const [period, setPeriod] = useState<"month" | "year">("month");
 
@@ -41,6 +74,29 @@ export default function SettlePage() {
   const line = summary?.line;
   const topRanks = (summary?.categoryRanks ?? []).slice(0, 5);
   const spentForShare = Math.max(line?.spent ?? 0, topRanks.reduce((s, r) => s + r.amount, 0), 1);
+
+  const bizCatRows = useMemo(() => {
+    const list = data?.categoryCompare ?? [];
+    return list.map((r) => ({
+      id: r.category,
+      label: categoryLabel(r.category),
+      current: r.current,
+      prev: r.prev,
+      yearAgo: r.yearAgo,
+      delta: r.delta,
+      deltaRate: r.deltaRate,
+      count: r.count,
+    }));
+  }, [data?.categoryCompare]);
+
+  const bizCatFooter = useMemo(() => {
+    if (!bizCatRows.length) return null;
+    return {
+      label: "합계(당월)",
+      current: bizCatRows.reduce((s, r) => s + r.current, 0),
+      count: bizCatRows.reduce((s, r) => s + r.count, 0),
+    };
+  }, [bizCatRows]);
 
   return (
     <div className={business ? "erp wehago settle-page" : "card-page settle-page settle-personal"}>
@@ -221,20 +277,21 @@ export default function SettlePage() {
             )}
           </section>
 
-          <section className="settle-section" aria-labelledby="settle-ranks">
-            <h2 id="settle-ranks">분류별 (큰 순)</h2>
-            {summary?.categoryRanks?.length ? (
-              <ol className="settle-ranks">
-                {summary.categoryRanks.map((r) => (
-                  <li key={r.category}>
-                    {categoryLabel(r.category)} · {won(r.amount)}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="muted">이 기간 소비 분류 합계가 없습니다.</p>
-            )}
-          </section>
+          {period === "month" && (
+            <section className="settle-section" aria-labelledby="settle-ranks">
+              <h2 id="settle-ranks">분류별 당월·전월·전년동월</h2>
+              <p className="muted">건수 Enter·더블클릭 → 거래 흐름(해당 월·분류).</p>
+              <DataTable
+                storageKey="settle-cat"
+                columns={SETTLE_CAT_COLS}
+                rows={bizCatRows}
+                footer={bizCatFooter}
+                onRowOpen={(row) => {
+                  router.push(`/timeline?month=${encodeURIComponent(month)}&category=${encodeURIComponent(row.id)}`);
+                }}
+              />
+            </section>
+          )}
 
           <section className="settle-section" aria-labelledby="settle-flow">
             <h2 id="settle-flow">돈의 흐름 (세전)</h2>
@@ -245,6 +302,9 @@ export default function SettlePage() {
               통장 실수령만 보는 가계부와 다릅니다.
             </p>
             <GrossFlowSvg flow={data.flow} />
+            <p className="muted" style={{ marginTop: 8 }}>
+              출처: 원장·급여 명세 · 기준 {data.ledgerAsOf ?? month}
+            </p>
             {data.flow.status === "ok" &&
               data.pay.net !==
                 (data.flow.nodes.find((n) => n.id === "net")?.amount ?? data.pay.net) && (

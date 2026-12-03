@@ -17,10 +17,76 @@
 .pshell-sub a.on { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
 
 /* 비즈니스: 남색 윗줄 + 왼쪽 트리 */
-.bshell { --biz-navy: #0a3d62; --biz-side: #f4f7fa; --biz-line: #d5dee8; --biz-sel: #dbeafe; --biz-fg: #1a1d21; --biz-muted: #5c6470; }
+.bshell {
+  --biz-navy: #0a3d62; --biz-side: #f4f7fa; --biz-line: #d5dee8; --biz-sel: #dbeafe; --biz-fg: #1a1d21; --biz-muted: #5c6470;
+  /* 고밀도 표 (ADR 0073) */
+  --row-h: 28px;
+  --font-table: 12.5px;
+  --pad-cell: 4px 10px;
+}
 @media (prefers-color-scheme: dark) {
   .bshell { --biz-navy: #1b3354; --biz-side: #151b24; --biz-line: #2a3442; --biz-sel: #1e3a5f; --biz-fg: #e6e8eb; --biz-muted: #9aa3ad; }
 }
+.bshell .data-table { width: 100%; border-collapse: collapse; font-size: var(--font-table); }
+.bshell .data-table th,
+.bshell .data-table td {
+  height: var(--row-h);
+  padding: var(--pad-cell);
+  border-bottom: 1px solid var(--biz-line);
+  vertical-align: middle;
+}
+.bshell .data-table th { font-weight: 700; color: var(--biz-muted); background: var(--biz-side); white-space: nowrap; }
+.bshell .data-table th.num,
+.bshell .data-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.bshell .data-table tbody tr[aria-selected="true"] { background: var(--biz-sel); }
+.bshell .data-table tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.bshell .data-table tfoot td {
+  font-weight: 700;
+  background: var(--biz-side);
+  position: sticky;
+  bottom: 0;
+}
+.bshell .data-table-tools {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin-bottom: 8px; font-size: var(--font-table);
+}
+.bshell .data-table-tools input[type="search"] {
+  padding: 4px 8px; font-size: var(--font-table); min-width: 12em;
+}
+.bshell .data-table-tools button {
+  padding: 4px 10px; font-size: var(--font-table); background: var(--biz-side);
+  color: var(--biz-fg); border: 1px solid var(--biz-line); border-radius: 4px;
+}
+.bshell .bshell-status {
+  display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+  padding: 4px 12px; font-size: 11px; color: var(--biz-muted);
+  border-top: 1px solid var(--biz-line); background: var(--biz-side);
+}
+.bshell .bshell-body { min-height: calc(100vh - 44px - 28px); }
+.bshell .cmd-palette-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 80;
+  display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh;
+}
+.bshell .cmd-palette {
+  width: min(480px, 92vw); background: var(--card); border: 1px solid var(--biz-line);
+  border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden;
+}
+.bshell .cmd-palette input {
+  width: 100%; border: 0; border-bottom: 1px solid var(--biz-line);
+  padding: 12px 14px; font-size: 14px; border-radius: 0;
+}
+.bshell .cmd-palette ul { list-style: none; margin: 0; padding: 6px 0; max-height: 320px; overflow: auto; }
+.bshell .cmd-palette li button {
+  width: 100%; text-align: left; background: transparent; color: var(--fg);
+  border: 0; border-radius: 0; padding: 8px 14px; font-size: 13px;
+}
+.bshell .cmd-palette li button:hover,
+.bshell .cmd-palette li button[aria-selected="true"] { background: var(--biz-sel); }
+.bshell .cmd-palette li button:disabled { opacity: .55; cursor: not-allowed; }
+.bshell .cmd-palette .cmd-pending { color: var(--biz-muted); font-size: 11px; margin-left: 8px; }
 .bshell-top { display: flex; align-items: center; gap: 16px; padding: 8px 16px; background: var(--biz-navy); color: #fff; }
 .bshell-top .shell-brand { color: #fff; }
 .bshell-badge { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,.18); margin-left: 6px; }

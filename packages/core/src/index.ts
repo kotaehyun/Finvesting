@@ -93,3 +93,4 @@ export * from "./accounting-journal";
 export * from "./session";
 export * from "./ui-mode";
 export * from "./format-easy";
+export * from "./data-table";
