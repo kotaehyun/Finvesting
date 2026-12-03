@@ -43,6 +43,7 @@
 | Claude-2 높음 C1·D1·D2·B1 | ✅ api·web tsc. live-marks timeout·timeline kstMonth·moneyIn/Out/diff·DataTable 입력 스킵. 브라우저 4모드 ❌ | 2026-12-03 | Cursor |
 | Claude-2 2단계(B3·B4·C2~C7·D3·E1) | ✅ core vitest 20·tsc. B2·C4·브라우저·TV 실측 ❌ | 2026-12-03 | Cursor |
 | Claude-2 B2·C4 | ✅ api·web tsc. collectStatus·liveMarks 가격만. 브라우저 ❌ | 2026-12-03 | Cursor |
+| Claude-2 머지분 4모드 실측 | ✅ 일반·비즈×라이트·다크 `/`·timeline·settle·holdings. TV UPBIT:BTCKRW·상태줄 시각·필터 jnj. 좁은 화면·Cmd+K 키합성 ❌ | 2026-12-03 | Cursor |
 | 일반 결산 요약 식 (`.settle-formula`) | ✅ 일반×라이트·다크 타일·연산자. 비즈·좁은 화면 ❌ | 2026-12-03 | Cursor |
 | 비즈니스 고밀도 (`feat/business-pro-density`, ADR 0073) | ✅ tsc·data-table·4모드 settle/holdings/tax·Cmd+K·상태줄. statements 전기표는 `raw` 미조회로 ✅(삼성) | 2026-12-03 | Cursor |
 | 리뷰 R1·R3·R4·R5 (`fix/settle-flow-and-articles`) | ✅ core·tsc·/settle·/tax 조문·/calendar 주말·해당자·간소화 1월·R6 연간조회. 2025 귀속배너·R2·UI기본기 ❌ | 2026-12-02 | Cursor |
@@ -134,6 +135,7 @@
 ## 목록
 | 날짜 | 모델/도구 | 파일 |
 |---|---|---|
+| 2026-12-03 | Cursor (Claude-2 머지분 4모드) | [2026-12-03-cursor-claude2-4mode.md](./2026-12-03-cursor-claude2-4mode.md) |
 | 2026-12-03 | Cursor (Claude-2 2단계 중간) | [2026-12-03-cursor-claude2-mid.md](./2026-12-03-cursor-claude2-mid.md) |
 | 2026-12-03 | Cursor (Claude-2 높음 C1·D1·D2·B1) | [2026-12-03-cursor-claude2-high.md](./2026-12-03-cursor-claude2-high.md) |
 | 2026-11-23 | Cursor (ADR 0067 3단계 보강) | [2026-11-23-cursor-account-mode-3b.md](./2026-11-23-cursor-account-mode-3b.md) |
