@@ -29,6 +29,8 @@
 
 일반 모드 표현: `formatEasyWon`·`DetailsMore`·`easy-terms.ts`. 비즈니스 분기는 그대로. 첫 화면 차트 최대 1개.
 
+비즈니스 고밀도(ADR 0073): `.bshell` 밀도 토큰·`DataTable`(정렬·필터·CSV·열 숨김)·하단 상태줄·Cmd/Ctrl+K. 금액은 원 단위. `/settle`·`/holdings`·`/statements`·`/tax` 비즈 분기만.
+
 | 비즈니스 (왼쪽 트리) | 하위 화면 |
 |---|---|
 | 대시보드 | 이번 달 현황 |
