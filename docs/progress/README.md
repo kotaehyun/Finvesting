@@ -2,7 +2,6 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
-<<<<<<< HEAD
 ## 2026-12-03 — statements toast (`fix/statements-toast-corrupt`, Cursor)
 **한 일**
 - 원인: `pg_statistic` toast(`pg_toast_2619`) · `company_year_facts.raw` 통계 손상
@@ -11,20 +10,22 @@
 - 로그 `docs/logs/2026-12-03-statements-pg-statistic-toast.md`
 
 **다음 할 일**
-1. push·`dev` 머지(지시 시)
+1. (진행) `dev` 머지
 2. (선택) 로컬 DB `pg_statistic` 정리·P10
 
 **막힌 것**
 - 없음(앱 경로). 카탈로그 통계 행 삭제는 로컬 선택 작업
-=======
+
+---
+
 ## 2026-12-03 — 일반 결산 요약 식 (`feat/timeline-single-entry`, Cursor)
 **한 일**
 - `/settle` 일반: 「들어온 돈 − 쓴 돈 − 저축·투자 = 남은 돈」을 타일·연산자로 표시
 - 원장 숫자 안내 문구. 비즈 결산 분기 유지
 
 **다음 할 일**
-1. (진행) 타임라인·결산과 함께 `dev` 머지
-2. `fix/statements-toast-corrupt` 머지
+1. (완료) 타임라인·결산 `dev` 머지
+2. (진행) statements toast 머지
 
 **막힌 것**
 - 없음
@@ -40,7 +41,7 @@
 - `dev` 머지·push (`8c68f93`)
 
 **다음 할 일**
-1. (진행) 타임라인 단식부기·결산 타일·statements toast 머지
+1. (완료) 타임라인·결산 머지. statements toast 진행
 
 **막힌 것**
 - 한투·미장 틱 연동 없음(ADR 0053). TV 차트와 평가액은 별개
@@ -54,13 +55,12 @@
 - 브라우저 일반 모드 표 행·헤더 확인
 
 **다음 할 일**
-1. ADR 0076 번호 정리 후 `dev` 머지
-2. 결산 타일 stash 복구
-3. 대기 중인 `fix/statements-toast-corrupt` 머지
+1. (완료) ADR 0076·`dev` 머지
+2. (완료) 결산 타일
+3. (진행) statements toast
 
 **막힌 것**
-- 없음 (진행 중)
->>>>>>> origin/dev
+- 없음
 
 ---
 
