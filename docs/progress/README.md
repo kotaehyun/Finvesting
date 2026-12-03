@@ -2,18 +2,35 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — Claude-2 3단계 낮음 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- A1: `homeCashflowSentenceBits` · 저축 0 생략·적자 문장
+- A2: 홈 전월 대비 안내 문구 삭제
+- A3: DetailsMore 해시 펼침 후 scrollIntoView·재클릭
+- A4: formatEasyWon 음수 `-약 N만 원`
+- D5: 결산 남은 돈 타일 아래 정확한 원
+- B6: Cmd+K Tab 트랩·코인→/holdings
+
+**다음 할 일**
+1. push·`dev` 머지(지시 시)
+2. 브라우저 4모드·TV 실측(규칙 13)
+
+**막힌 것**
+- 화면 실측 미실행
+
+---
+
 ## 2026-12-03 — Claude-2 B2·C4 (`chore/p10-dedupe-forms`, Cursor)
 **한 일**
 - B2: `system.collectStatus`(시세·뉴스·거시·재무제표 max fetchedAt). 상태줄에서 statements/fundamentals 제거
 - C4: 업비트 상장 마켓 하루 캐시·미상장 제외. `liveMarks`는 가격만, 평가는 web `applyLiveMarks`
 
 **다음 할 일**
-1. 3단계 낮음(A1~A4, D5, B6)
+1. (완료) 3단계 낮음
 2. push·`dev` 머지(지시 시)
-3. 브라우저 4모드·TV 실측
 
 **막힌 것**
-- 없음(코드). 화면 실측은 미실행
+- 화면 실측은 미실행
 
 ---
 

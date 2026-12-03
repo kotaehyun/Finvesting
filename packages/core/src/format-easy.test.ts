@@ -22,7 +22,7 @@ describe("formatEasyWon", () => {
     expect(formatEasyWon(123_000_000)).toBe("1억 2,300만 원");
     expect(formatEasyWon(100_000_000)).toBe("1억 원");
     expect(formatEasyWon(-2_500_000)).toBe("-250만 원");
-    expect(formatEasyWon(-2_481_300)).toBe("약 -248만 원");
+    expect(formatEasyWon(-2_481_300)).toBe("-약 248만 원");
   });
 });
 

@@ -1,6 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
-import { formatEasyWon, formatExactWon, pnlTone, signedWon } from "@finvesting/core";
+import {
+  formatEasyWon,
+  formatExactWon,
+  homeCashflowSentenceBits,
+  pnlTone,
+  signedWon,
+} from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { categoryLabel } from "@/lib/categories";
 import { useUiMode } from "@/lib/ui-mode";
@@ -72,6 +78,7 @@ export default function Dashboard() {
     const savePct = (barSave / barTotal) * 100;
     const remainPct = (barRemain / barTotal) * 100;
     const monthLead = isCurrentMonth ? "이번 달" : `${month}`;
+    const homeBits = homeCashflowSentenceBits(save, remain);
 
     return (
       <div className="card-page personal-home">
@@ -115,10 +122,25 @@ export default function Dashboard() {
                 {monthLead}{" "}
                 <span title={formatExactWon(cashflow.income)}>{formatEasyWon(cashflow.income)}</span>{" "}
                 들어오고{" "}
-                <span title={formatExactWon(spent)}>{formatEasyWon(spent)}</span> 쓰고{" "}
-                <span title={formatExactWon(save)}>{formatEasyWon(save)}</span> {EASY.savingInvest}
-                했어요.{" "}
-                <span title={formatExactWon(remain)}>{formatEasyWon(remain)}</span> 남았습니다.
+                <span title={formatExactWon(spent)}>{formatEasyWon(spent)}</span> 쓰고
+                {homeBits.includeSave ? (
+                  <>
+                    {" "}
+                    <span title={formatExactWon(save)}>{formatEasyWon(save)}</span> {EASY.savingInvest}
+                    했어요.{" "}
+                  </>
+                ) : (
+                  " "
+                )}
+                {homeBits.remainMode === "deficit" ? (
+                  <>
+                    <span title={formatExactWon(remain)}>{formatEasyWon(remain)}</span> 적자입니다.
+                  </>
+                ) : (
+                  <>
+                    <span title={formatExactWon(remain)}>{formatEasyWon(remain)}</span> 남았습니다.
+                  </>
+                )}
               </p>
             ) : (
               <p className="personal-home-lead muted">{monthLead} 원장 거래가 없어 수입·지출 문장을 만들지 않습니다.</p>
@@ -149,12 +171,23 @@ export default function Dashboard() {
               <div className="card-kpi">
                 <span className="k">{EASY.netWorth}</span>
                 <span className="v" title={formatExactWon(assets.net)}>{formatEasyWon(assets.net)}</span>
-                <span className="muted" style={{ fontSize: 12 }}>전월 대비 숫자는 월말 잔액 기록이 있을 때만 표시합니다.</span>
               </div>
               <div className="card-kpi">
                 <span className="k">{EASY.alerts}</span>
                 <span className="v">{todos.length}건</span>
-                <a href="#personal-todos" className="muted" style={{ fontSize: 12 }}>목록 보기</a>
+                <a
+                  href="#personal-todos"
+                  className="muted"
+                  style={{ fontSize: 12 }}
+                  onClick={() => {
+                    /* DetailsMore expandHash + 같은 해시 재클릭 대응 */
+                    if (window.location.hash === "#personal-todos") {
+                      window.dispatchEvent(new HashChangeEvent("hashchange"));
+                    }
+                  }}
+                >
+                  목록 보기
+                </a>
               </div>
               <div className="card-kpi">
                 <span className="k">{EASY.upcoming}</span>

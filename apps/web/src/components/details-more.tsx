@@ -53,12 +53,16 @@ export function DetailsMore({ storageKey, children, label = EASY.details, expand
   useEffect(() => {
     if (mode === "business" || !expandHash) return;
     const onHash = () => {
-      if (hashMatches(expandHash)) {
-        setOpen(true);
-        writeStored(lsKey, true);
-      }
+      if (!hashMatches(expandHash)) return;
+      setOpen(true);
+      writeStored(lsKey, true);
+      // 펼친 뒤 대상이 생긴 다음 프레임에 스크롤 (Claude A3).
+      requestAnimationFrame(() => {
+        document.getElementById(expandHash)?.scrollIntoView({ block: "start" });
+      });
     };
     window.addEventListener("hashchange", onHash);
+    if (hashMatches(expandHash)) onHash();
     return () => window.removeEventListener("hashchange", onHash);
   }, [expandHash, lsKey, mode]);
 

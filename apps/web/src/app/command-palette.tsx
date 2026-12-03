@@ -41,12 +41,18 @@ export function CommandPalette() {
         });
       }
     }
-    const holds: CmdItem[] = (holdings.data?.positions ?? []).map((p) => ({
-      id: `hold:${p.accountId}:${p.instrumentId}`,
-      label: `${p.symbol} · ${p.name}`,
-      href: `/statements?q=${encodeURIComponent(p.symbol)}`,
-      group: "보유",
-    }));
+    const holds: CmdItem[] = (holdings.data?.positions ?? []).map((p) => {
+      const m = p.market.toUpperCase();
+      const isCrypto = m === "UPBIT" || m === "CRYPTO" || p.assetClass === "crypto";
+      return {
+        id: `hold:${p.accountId}:${p.instrumentId}`,
+        label: `${p.symbol} · ${p.name}`,
+        href: isCrypto
+          ? "/holdings"
+          : `/statements?q=${encodeURIComponent(p.symbol)}`,
+        group: "보유",
+      };
+    });
     return [...nav, ...holds];
   }, [holdings.data?.positions]);
 
@@ -111,6 +117,36 @@ export function CommandPalette() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, filtered, sel, close, go]);
+
+  // Tab 포커스 트랩 (Claude B6).
+  useEffect(() => {
+    if (!open) return;
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const root = document.querySelector(".cmd-palette");
+      if (!root) return;
+      const focusable = [
+        ...root.querySelectorAll<HTMLElement>(
+          'input, button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+        ),
+      ].filter((el) => !el.hasAttribute("disabled"));
+      if (!focusable.length) return;
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey) {
+        if (active === first || !root.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onTab, true);
+    return () => window.removeEventListener("keydown", onTab, true);
+  }, [open]);
 
   if (!open) return null;
 

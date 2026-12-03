@@ -43,6 +43,6 @@ export function formatEasyWon(n: number | null | undefined): string {
   } else {
     body = `${man.toLocaleString("ko-KR")}만 원`;
   }
-  if (approx) return neg ? `약 -${body}` : `약 ${body}`;
+  if (approx) return neg ? `-약 ${body}` : `약 ${body}`;
   return neg ? `-${body}` : body;
 }

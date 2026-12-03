@@ -181,13 +181,15 @@ export default function SettlePage() {
               <span className="settle-formula-op eq" aria-hidden>=</span>
               <div className="settle-formula-tile remain">
                 <span className="k">{EASY.remaining}</span>
-                <span className="v" title={formatExactWon(line?.remaining ?? 0)}>
-                  {formatEasyWon(line?.remaining ?? 0)}
+                <span className="v">{formatEasyWon(line?.remaining ?? 0)}</span>
+                <span className="muted settle-formula-exact">
+                  {formatExactWon(line?.remaining ?? 0)}
                 </span>
               </div>
             </div>
             <p className="muted settle-formula-hint">
-              원장에 적힌 숫자만입니다. 통장 잔액과 다를 수 있습니다.
+              위 숫자는 「약」 반올림입니다. {EASY.remaining}만 정확한 원을 아래에 적습니다. 통장
+              잔액과 다를 수 있습니다.
             </p>
             {line && (
               <SettleEasyChart line={line} vsPrev={summary?.vsPrev ?? null} />
