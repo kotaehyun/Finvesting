@@ -99,26 +99,23 @@ function ErpShell({
             : "업무를 특화한 사람만 한 화면에 다 두지 않습니다. 인격을 고르면 그 메뉴만 나옵니다. 더존 제품이 아닙니다."}
         </span>
       </div>
-      <div className="erp-body">
-        {role ? (
-          <nav className="erp-menu" aria-label={`${WORK_ROLE_LABEL[role]} 메뉴`}>
-            <h2>{WORK_ROLE_LABEL[role]}</h2>
-            <a href={workPath(role)} className={!slot ? "on" : ""}>이 업무홈</a>
-            {navSlots.map((s) => {
-              const v = slotView(s);
-              return (
-                <a key={s.id} href={workPath(role, v)} className={on === v ? "on" : ""}>
-                  {s.label}
-                </a>
-              );
-            })}
-            <h2>나가기</h2>
-            <a href="/erp">인격 다시 고르기</a>
-            <a href="/profile">근로자 대장</a>
-            <a href="/">자산 홈</a>
-          </nav>
-        ) : null}
+      <div className="erp-body erp-desk-body">
         <div className="erp-work">
+          {role ? (
+            <nav className="journal-sources erp-desk-chips" aria-label={`${WORK_ROLE_LABEL[role]} 메뉴`}>
+              <a href={workPath(role)} className={!slot ? "on" : ""}>
+                이 업무홈
+              </a>
+              {navSlots.map((s) => {
+                const v = slotView(s);
+                return (
+                  <a key={s.id} href={workPath(role, v)} className={on === v ? "on" : ""}>
+                    {s.label}
+                  </a>
+                );
+              })}
+            </nav>
+          ) : null}
           <div className="erp-panel">{children}</div>
         </div>
       </div>

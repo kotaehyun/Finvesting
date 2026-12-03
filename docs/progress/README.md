@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — 업무 책상 메뉴 → 본문 칩 (`feat/erp-desk-menu-chips`, Cursor)
+**한 일**
+- `/erp` `ErpShell` 왼쪽 `.erp-menu`·「나가기」 제거. 인격 있을 때 `.erp-desk-chips`(이 업무홈 + `slotsForRole`)만
+- `erp.css` 1열 본문·칩 스타일(다크 포함). `docs/tech/ui.md` `/erp` 규칙 갱신
+- 비즈×라이트·다크·일반: `.erp-menu` 0·칩 클릭(부가세·용역수입). `docs/verification/2026-12-03-cursor-erp-desk-chips.md`
+
+**다음 할 일**
+1. 지시 시 push·`dev` 머지
+2. (선택) B5 잔여·R2 ADR 0072·계좌↔차트 고도화·Cmd+K·좁은 화면
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-03 — Claude-2 머지분 4모드 실측 (Cursor)
 **한 일**
 - `127.0.0.1:3210`에서 일반·비즈 × 라이트·다크: `/`·`/timeline`·`/settle`·`/holdings`

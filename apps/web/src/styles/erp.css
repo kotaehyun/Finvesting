@@ -1888,6 +1888,24 @@
 .journal-page .journal-sources button.on {
   background: var(--erp-navy); color: #fff; border-color: var(--erp-navy);
 }
+/* 업무 책상: 왼쪽 .erp-menu 대신 본문 칩 (셸과 이중 세로 메뉴 방지) */
+.erp-desk-body { grid-template-columns: 1fr !important; }
+.erp-desk-chips {
+  padding: 10px 12px 0;
+}
+.erp-desk-chips a {
+  display: inline-flex; align-items: center;
+  height: auto; text-decoration: none;
+  background: var(--erp-toolbar); color: inherit; border: 1px solid var(--erp-line);
+  border-radius: 2px; padding: 6px 12px; font-size: 13px; line-height: 1.3;
+}
+.erp-desk-chips a.on {
+  background: var(--erp-navy); color: #fff; border-color: var(--erp-navy);
+}
+@media (prefers-color-scheme: dark) {
+  .erp-desk-chips a { background: #1a2330; border-color: #2a3544; color: #e6e8eb; }
+  .erp-desk-chips a.on { background: var(--erp-navy); color: #fff; border-color: var(--erp-navy); }
+}
 .journal-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
