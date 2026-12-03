@@ -13,6 +13,7 @@ export type TvWidgetId =
   | "market-overview"
   | "stock-heatmap"
   | "symbol-overview"
+  | "advanced-chart"
   | "screener"
   | "events"
   | "technical-analysis"

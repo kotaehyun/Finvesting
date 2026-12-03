@@ -2,14 +2,47 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { accounts, instruments, trades } from "@finvesting/db";
-import { buildPositions, compareTradesForReplay, type TradeReplayItem } from "@finvesting/core";
+import { applyLiveMarks, buildPositions, compareTradesForReplay, type TradeReplayItem } from "@finvesting/core";
 import { router, publicProcedure } from "../trpc";
 import { latestUsdKrw, loadHoldings, toTradeLike } from "../lib/holdings";
+import { fetchUpbitLiveMarks } from "../lib/live-marks";
 
 const assetClass = z.enum(["stock", "etf", "bond", "crypto", "fund", "other"]);
 
 export const tradesRouter = router({
   holdings: publicProcedure.query(({ ctx }) => loadHoldings(ctx.db, ctx.userId)),
+
+  /** 업비트 공개 호가로 평가만 다시 계산. 일봉 DB는 쓰지 않음. 미장·국내는 마크 없음. */
+  liveMarks: publicProcedure.query(async ({ ctx }) => {
+    const h = await loadHoldings(ctx.db, ctx.userId);
+    const fetched = await fetchUpbitLiveMarks(h.positions);
+    if (fetched.status !== "ok") {
+      return {
+        status: fetched.status,
+        asOf: null as string | null,
+        marks: [] as typeof fetched.marks,
+        positions: h.positions,
+        totals: { ...h.totals, liveCount: 0 },
+        usdkrw: h.usdkrw,
+      };
+    }
+    const applied = applyLiveMarks(h.positions, fetched.marks, h.usdkrw);
+    return {
+      status: "ok" as const,
+      asOf: applied.asOf,
+      marks: fetched.marks,
+      positions: applied.rows,
+      totals: {
+        ...h.totals,
+        marketValueKrw: applied.totals.marketValueKrw,
+        costKrw: applied.totals.costKrw,
+        pnlKrw: applied.totals.pnlKrw,
+        missingQuote: applied.totals.missingQuote,
+        liveCount: applied.totals.liveCount,
+      },
+      usdkrw: h.usdkrw,
+    };
+  }),
 
   list: publicProcedure
     .input(z.object({ limit: z.number().min(1).max(200).default(50) }).optional())

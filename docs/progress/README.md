@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — 내 보유 봉차트 (`feat/holdings-candle-chart`, Cursor)
+**한 일**
+- `/holdings` 포지션 선택 → `market.quotes` 일봉·주봉 SVG. 평단 점선
+- 「외부 실시간」TradingView advanced-chart (BTC→BITSTAMP:BTCUSD). KRX는 네이버 링크
+- 업비트 보유 평가·손익 `trades.liveMarks` 5초 폴링(공개 ticker). 미장·국내는 수집 종가
+- core `candle-bars`·`tv-holdings-symbol`·`live-holdings`. ADR 0075·ui.md
+
+**다음 할 일**
+1. push·머지(지시 시)
+2. `feat/timeline-single-entry` ADR 번호가 0075면 0076으로 조정
+
+**막힌 것**
+- 한투·미장 틱 연동 없음(ADR 0053). TV 차트와 평가액은 별개
+
+---
+
 ## 2026-12-03 — 비즈니스 고밀도 (`feat/business-pro-density`, Cursor)
 **한 일**
 - 밀도 토큰·DataTable(core+web)·settle 분류 표·timeline `category`

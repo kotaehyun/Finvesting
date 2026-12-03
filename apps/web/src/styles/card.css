@@ -2072,3 +2072,35 @@ button.news-stat.on { border-color: var(--accent); }
 .cal-title { color: var(--fg); font-weight: 650; text-decoration: none; }
 .cal-title:hover { color: var(--accent); }
 .cal-list-meta { font-size: 12px; margin-top: 4px; }
+
+/* holdings candle (일봉·주봉) */
+.hold-candle { display: flex; flex-direction: column; gap: 10px; }
+.hold-candle-head {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start;
+}
+.hold-candle h3 { margin: 0 0 4px; font-size: 16px; color: var(--fg); }
+.hold-candle-caption { margin: 0; max-width: 42em; line-height: 1.45; }
+.hold-candle-controls {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end;
+}
+.hold-candle-frames {
+  display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+}
+.hold-candle-frames button {
+  background: transparent; border: 0; border-radius: 0; padding: 7px 12px;
+  color: var(--muted); font-weight: 600; cursor: pointer;
+}
+.hold-candle-frames button.on { background: var(--accent); color: #fff; }
+.hold-candle-svg { width: 100%; height: auto; display: block; }
+.hold-candle-grid { stroke: var(--border); stroke-width: 1; }
+.hold-candle-axis { fill: var(--muted); font-size: 10px; }
+.hold-candle-avg {
+  stroke: var(--tone-warn); stroke-width: 1.25; stroke-dasharray: 4 3;
+}
+.hold-candle-avg-label { fill: var(--tone-warn); font-size: 10px; font-weight: 700; }
+.hold-candle-up line, .hold-candle-up rect { stroke: var(--tone-up); fill: var(--tone-up); }
+.hold-candle-down line, .hold-candle-down rect { stroke: var(--tone-down); fill: var(--tone-down); }
+.hold-row-on td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+tr.hold-row-on { outline: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); }
+table tbody tr[role="button"] { cursor: pointer; }
+table tbody tr[role="button"]:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
