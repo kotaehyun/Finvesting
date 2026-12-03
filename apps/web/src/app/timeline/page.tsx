@@ -58,6 +58,10 @@ function cashbookGroups(groups: TimelineDateGroup[]): TimelineDateGroup[] {
     }));
 }
 
+function kstMonth() {
+  return new Date().toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 7);
+}
+
 function TimelineWorkspace() {
   const mode = useUiMode();
   const business = mode === "business";
@@ -65,7 +69,7 @@ function TimelineWorkspace() {
   const searchParams = useSearchParams();
   const [selectedMonth, setSelectedMonth] = useState<string>(() => {
     const m = searchParams.get("month");
-    return m && /^\d{4}-\d{2}$/.test(m) ? m : "2026-09";
+    return m && /^\d{4}-\d{2}$/.test(m) ? m : kstMonth();
   });
   const [selectedType, setSelectedType] = useState<TimelineTypeGroup>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -92,7 +96,7 @@ function TimelineWorkspace() {
 
   const { data, isLoading } = trpc.timeline.list.useQuery(queryInput);
 
-  const months = data?.availableMonths || ["2026-09", "2026-08"];
+  const months = data?.availableMonths?.length ? data.availableMonths : [kstMonth()];
   const summary = data?.summary;
   const groups = data?.groups || [];
   const isFallback = data?.isFallback ?? false;
@@ -174,7 +178,7 @@ function TimelineWorkspace() {
           <div>
             <h1>거래 흐름</h1>
             <p className="lead">
-              {EASY.income}·{EASY.spent}만 날짜순으로 적습니다. 차변·대변 분개(복식)가 아닙니다.
+              들어오고 나간 돈을 날짜순으로 적습니다. 통장 잔액과 다를 수 있습니다.
             </p>
           </div>
         </div>
@@ -187,19 +191,19 @@ function TimelineWorkspace() {
 
         <div className="ledger-kpis timeline-easy-kpis">
           <div className="k">
-            <span className="l">{EASY.income}</span>
+            <span className="l">{EASY.moneyIn}</span>
             <span className="v in" title={formatExactWon(summary?.totalIn ?? 0)}>
               {formatEasyWon(summary?.totalIn ?? 0)}
             </span>
           </div>
           <div className="k">
-            <span className="l">{EASY.spent}</span>
+            <span className="l">{EASY.moneyOut}</span>
             <span className="v" title={formatExactWon(summary?.totalOut ?? 0)}>
               {formatEasyWon(summary?.totalOut ?? 0)}
             </span>
           </div>
           <div className="k">
-            <span className="l">{EASY.remaining}</span>
+            <span className="l">{EASY.diff}</span>
             <span
               className={`v ${(summary?.netFlow ?? 0) > 0 ? "in" : ""}`}
               title={formatExactWon(summary?.netFlow ?? 0)}
@@ -209,7 +213,8 @@ function TimelineWorkspace() {
           </div>
         </div>
         <p className="muted" style={{ marginTop: -4 }}>
-          {monthLabel} · 화면에 모은 거래 합입니다. 통장 잔액과 다를 수 있습니다.
+          {monthLabel} · 화면에 모은 거래 합입니다. {EASY.spent}·{EASY.remaining}은{" "}
+          <Link href="/settle">결산</Link>을 보세요.
         </p>
 
         <div className="timeline-controls-card timeline-personal-controls">
@@ -303,7 +308,7 @@ function TimelineWorkspace() {
               className="link"
               style={{ marginTop: 8 }}
               onClick={() => {
-                setSelectedMonth(months[0] || "2026-09");
+                setSelectedMonth(months[0] || kstMonth());
                 setSelectedType("all");
                 setSearchQuery("");
                 setCategoryFilter(undefined);
@@ -321,13 +326,13 @@ function TimelineWorkspace() {
                     <th scope="col">날짜</th>
                     <th scope="col">내용</th>
                     <th scope="col" className="num">
-                      {EASY.income}
+                      {EASY.moneyIn}
                     </th>
                     <th scope="col" className="num">
-                      {EASY.spent}
+                      {EASY.moneyOut}
                     </th>
                     <th scope="col" className="num">
-                      목록 누적
+                      {EASY.diff}
                     </th>
                   </tr>
                 </thead>
@@ -404,7 +409,8 @@ function TimelineWorkspace() {
               </table>
             </div>
             <p className="muted" style={{ margin: "10px 0 0" }}>
-              「목록 누적」은 위 표에 보이는 들어온 돈−나간 돈만 더합니다. 이체는 누적에 넣지 않습니다.{" "}
+              「{EASY.diff}」 열은 위 표에 보이는 {EASY.moneyIn}−{EASY.moneyOut}만 더합니다. 이체는
+              넣지 않습니다. 통장 잔액이 아닙니다.{" "}
               <Link href="/accounts">통장 내역</Link>
               {" · "}
               <Link href="/settle">결산</Link>
@@ -605,7 +611,7 @@ function TimelineWorkspace() {
           <button
             className="empty-reset-btn"
             onClick={() => {
-              setSelectedMonth(months[0] || "2026-09");
+              setSelectedMonth(months[0] || kstMonth());
               setSelectedType("all");
               setSearchQuery("");
             }}

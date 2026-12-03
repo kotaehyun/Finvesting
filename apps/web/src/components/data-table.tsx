@@ -131,6 +131,11 @@ export function DataTable<R extends Row>({
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    // 필터·열 체크박스 등 입력 중이면 j/k·Enter 단축키를 먹지 않는다 (Claude B1).
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) {
+      return;
+    }
     if (!sorted.length) return;
     if (e.key === "j" || e.key === "ArrowDown") {
       e.preventDefault();
@@ -175,7 +180,7 @@ export function DataTable<R extends Row>({
         </details>
       </div>
       <div className="table-wrap">
-        <table className="data-table" id={tableId}>
+        <table className="data-table" id={tableId} role="grid">
           <thead>
             <tr>
               {visibleCols.map((c) => {
@@ -215,7 +220,7 @@ export function DataTable<R extends Row>({
             {sorted.map((row, i) => (
               <tr
                 key={row.id}
-                tabIndex={0}
+                tabIndex={i === sel ? 0 : -1}
                 aria-selected={i === sel}
                 onClick={() => setSel(i)}
                 onDoubleClick={() => onRowOpen?.(row)}

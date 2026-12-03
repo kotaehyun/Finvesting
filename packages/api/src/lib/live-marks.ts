@@ -18,9 +18,10 @@ export async function fetchUpbitLiveMarks(positions: HoldLike[]): Promise<{
   }
   const markets = [...byMarket.keys()];
   try {
+    // Node/api tsconfig에 RequestInit.cache가 없어 Cache-Control만 쓴다 (Claude C1).
     const res = await fetch(`https://api.upbit.com/v1/ticker?markets=${markets.join(",")}`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
+      headers: { Accept: "application/json", "Cache-Control": "no-store" },
+      signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) return { status: "unavailable", marks: [] };
     const rows = (await res.json()) as Array<{
