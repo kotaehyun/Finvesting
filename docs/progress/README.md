@@ -10,11 +10,12 @@
 - `pnpm` core/api/web tsc, data-table 단위 테스트
 
 **다음 할 일**
-1. 일반·비즈 × 라이트·다크 화면 열어 검증 보강
+1. (진행) 4모드 검증 기록 `docs/verification/2026-12-03-cursor-4mode.md` — statements 전기표만 DB toast로 미완
 2. P10 체결 폼·삼각 차트 복제(선택)
+3. (선택) statements toast 손상 수리 후 전기·증감률 표 재확인
 
 **막힌 것**
-- (해소) `dev` 머지·push `386fe0f`. 브라우저 4모드 시각 확인은 아직 못 함
+- (해소) `dev` 머지·push. statements.get toast 오류로 비즈 재무제표 DataTable 행은 못 봄
 
 ---
 
