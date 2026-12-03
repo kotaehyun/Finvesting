@@ -21,8 +21,11 @@
 스크린샷(로컬만): `verify-biz-light-settle/holdings/tax.png`, `verify-biz-dark-settle/tax.png`, `verify-personal-light/dark-settle.png`.
 
 ## 검증 못 함
-- 비즈 `/statements` 당기·전기·증감률 DataTable: 국내 종목 `statements.get`이 DB toast 오류(`missing chunk number 0 for toast value …`). 미국 수집분 없음. 목록·셸·일반 분기는 확인.
 - 좁은 화면(390px)·실제 OS 다크(에뮬만)·Windows
+- 미국 EDGAR 수집분 없음(해외 종목 표 숫자)
+
+## 후속 (같은 날)
+- 비즈 `/statements` toast: `company_year_facts.raw` 통계(`pg_statistic`/`pg_toast_2619`) 손상. API에서 `raw` 미조회로 해결 후 삼성전자 당기·전기·증감률 DataTable 3개 확인 → `docs/logs/2026-12-03-statements-pg-statistic-toast.md`
 
 ## 교차 검증
 - 없음

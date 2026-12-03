@@ -100,7 +100,24 @@ export async function loadStatementBundle(db: Db, instrumentId: string, year?: n
     ? year
     : (defaultStatementYear(fsAll) ?? years[0]);
   if (fiscalYear == null) {
-    const [overviewRow] = await db.select().from(companyOverviews)
+    const [overviewRow] = await db
+      .select({
+        corpName: companyOverviews.corpName,
+        corpNameEn: companyOverviews.corpNameEn,
+        stockName: companyOverviews.stockName,
+        ceo: companyOverviews.ceo,
+        corpClass: companyOverviews.corpClass,
+        address: companyOverviews.address,
+        homepage: companyOverviews.homepage,
+        irUrl: companyOverviews.irUrl,
+        phone: companyOverviews.phone,
+        industryCode: companyOverviews.industryCode,
+        industryName: companyOverviews.industryName,
+        establishedOn: companyOverviews.establishedOn,
+        fiscalMonth: companyOverviews.fiscalMonth,
+        source: companyOverviews.source,
+      })
+      .from(companyOverviews)
       .where(eq(companyOverviews.instrumentId, instrumentId))
       .orderBy(desc(companyOverviews.fetchedAt))
       .limit(1);
@@ -141,7 +158,24 @@ export async function loadStatementBundle(db: Db, instrumentId: string, year?: n
   const currency = aligned.income?.currency ?? aligned.balance?.currency ?? aligned.cashflow?.currency ?? "KRW";
   const au = auAll.find((r) => r.fiscalYear === fiscalYear) ?? null;
   const audit = au ? toAudit(au) : null;
-  const [overviewRow] = await db.select().from(companyOverviews)
+  const [overviewRow] = await db
+    .select({
+      corpName: companyOverviews.corpName,
+      corpNameEn: companyOverviews.corpNameEn,
+      stockName: companyOverviews.stockName,
+      ceo: companyOverviews.ceo,
+      corpClass: companyOverviews.corpClass,
+      address: companyOverviews.address,
+      homepage: companyOverviews.homepage,
+      irUrl: companyOverviews.irUrl,
+      phone: companyOverviews.phone,
+      industryCode: companyOverviews.industryCode,
+      industryName: companyOverviews.industryName,
+      establishedOn: companyOverviews.establishedOn,
+      fiscalMonth: companyOverviews.fiscalMonth,
+      source: companyOverviews.source,
+    })
+    .from(companyOverviews)
     .where(eq(companyOverviews.instrumentId, instrumentId))
     .orderBy(desc(companyOverviews.fetchedAt))
     .limit(1);
@@ -164,10 +198,20 @@ export async function loadStatementBundle(db: Db, instrumentId: string, year?: n
     } satisfies CompanyOverview)
     : null;
 
-  const yearFacts = await db.select().from(companyYearFacts).where(and(
-    eq(companyYearFacts.instrumentId, instrumentId),
-    eq(companyYearFacts.fiscalYear, fiscalYear),
-  ));
+  // raw(jsonb)는 화면·컨텍스트에 안 씀. select * 하면 플래너가 pg_statistic toast를
+  // 읽다 손상 시 「missing chunk … pg_toast_2619」로 묶음 전체가 실패한다.
+  const yearFacts = await db
+    .select({
+      kind: companyYearFacts.kind,
+      items: companyYearFacts.items,
+    })
+    .from(companyYearFacts)
+    .where(
+      and(
+        eq(companyYearFacts.instrumentId, instrumentId),
+        eq(companyYearFacts.fiscalYear, fiscalYear),
+      ),
+    );
   const holdersRaw = (yearFacts.find((f) => f.kind === "holders")?.items ?? null) as CompanyHolder[] | null;
   const dividendsRaw = (yearFacts.find((f) => f.kind === "dividend")?.items ?? null) as CompanyDividendRow[] | null;
   const segmentsRaw = (yearFacts.find((f) => f.kind === "segment")?.items ?? null) as CompanySegmentRow[] | null;
