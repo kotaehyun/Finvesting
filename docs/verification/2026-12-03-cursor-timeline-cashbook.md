@@ -1,6 +1,6 @@
 # 2026-12-03 — Cursor (거래 흐름 단식부기)
 - 환경: 맥, `feat/timeline-single-entry`, Next `127.0.0.1:3210`, 일반 모드
-- 범위: ADR 0075 `/timeline` personal 장부
+- 범위: ADR 0076 `/timeline` personal 장부
 
 ## 검증됨 (실제 실행)
 | 항목 | 방법 | 결과 |
