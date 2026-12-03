@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { mapHoldingsToTvSymbol } from "./tv-holdings-symbol";
 
 describe("mapHoldingsToTvSymbol", () => {
-  it("업비트 BTC → BITSTAMP:BTCUSD (무료 위젯)", () => {
-    expect(mapHoldingsToTvSymbol("UPBIT", "BTC").tvSymbol).toBe("BITSTAMP:BTCUSD");
+  it("업비트 BTC → UPBIT:BTCKRW", () => {
+    const r = mapHoldingsToTvSymbol("UPBIT", "BTC");
+    expect(r.tvSymbol).toBe("UPBIT:BTCKRW");
+    expect(r.quoteNote).toBe("krw_upbit");
   });
 
   it("나스닥 → NASDAQ:AAPL", () => {

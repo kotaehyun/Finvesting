@@ -235,8 +235,9 @@ export async function loadSettle(
 
   const categoryCompare = buildSettleCategoryCompare({
     current: currentBundle.categoryTotals,
-    prev: prevBundle.categoryTotals,
-    yearAgo: yearAgoBundle.categoryTotals,
+    // 원장 행이 없으면 null(비교 불가). 행은 있는데 해당 분류만 없으면 0.
+    prev: prevBundle.txnCount > 0 ? prevBundle.categoryTotals : null,
+    yearAgo: yearAgoBundle.txnCount > 0 ? yearAgoBundle.categoryTotals : null,
   });
 
   let flowCashflow = currentBundle.cashflow;

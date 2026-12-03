@@ -512,6 +512,12 @@
 }
 .settle-formula-op.eq { color: var(--fg); }
 .settle-formula-hint { margin: 0 0 16px; font-size: 13px; line-height: 1.45; }
+.settle-formula-exact {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
 @media (max-width: 640px) {
   .settle-formula-op { display: none; }
   .settle-formula-tile { max-width: none; flex: 1 1 calc(50% - 8px); }

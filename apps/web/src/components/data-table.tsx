@@ -115,12 +115,13 @@ export function DataTable<R extends Row>({
   };
 
   const exportCsv = () => {
-    const displayRows = sorted.map((row) => {
-      const out: Record<string, unknown> = { ...row };
-      for (const c of visibleCols) out[c.key] = cellText(c, row);
+    // 숫자 열은 원값(CSV에서 합계 가능). 표시 포맷 문자열은 넣지 않는다 (Claude B4).
+    const rawRows = sorted.map((row) => {
+      const out: Record<string, unknown> = {};
+      for (const c of visibleCols) out[c.key] = row[c.key];
       return out;
     });
-    const csv = buildDataTableCsv(visibleCols, displayRows);
+    const csv = buildDataTableCsv(visibleCols, rawRows);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -131,6 +132,11 @@ export function DataTable<R extends Row>({
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    // 필터·열 체크박스 등 입력 중이면 j/k·Enter 단축키를 먹지 않는다 (Claude B1).
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) {
+      return;
+    }
     if (!sorted.length) return;
     if (e.key === "j" || e.key === "ArrowDown") {
       e.preventDefault();
@@ -175,7 +181,7 @@ export function DataTable<R extends Row>({
         </details>
       </div>
       <div className="table-wrap">
-        <table className="data-table" id={tableId}>
+        <table className="data-table" id={tableId} role="grid">
           <thead>
             <tr>
               {visibleCols.map((c) => {
@@ -215,7 +221,7 @@ export function DataTable<R extends Row>({
             {sorted.map((row, i) => (
               <tr
                 key={row.id}
-                tabIndex={0}
+                tabIndex={i === sel ? 0 : -1}
                 aria-selected={i === sel}
                 onClick={() => setSel(i)}
                 onDoubleClick={() => onRowOpen?.(row)}

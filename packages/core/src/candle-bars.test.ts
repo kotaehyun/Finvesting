@@ -2,11 +2,19 @@ import { describe, expect, it } from "vitest";
 import { barsForFrame, isoWeekKey, toDailyBars, toWeeklyBars } from "./candle-bars";
 
 describe("toDailyBars", () => {
-  it("종가만 있으면 시·고·저를 종가로 채운다", () => {
+  it("종가만 있으면 ohlcMissing=true(종가 점용)", () => {
     expect(
       toDailyBars([{ date: "2026-09-11", open: null, high: null, low: null, close: "100" }]),
     ).toEqual([
-      { date: "2026-09-11", open: 100, high: 100, low: 100, close: 100, volume: null },
+      {
+        date: "2026-09-11",
+        open: 100,
+        high: 100,
+        low: 100,
+        close: 100,
+        volume: null,
+        ohlcMissing: true,
+      },
     ]);
   });
 

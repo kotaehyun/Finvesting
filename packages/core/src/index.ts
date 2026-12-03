@@ -93,6 +93,7 @@ export * from "./accounting-journal";
 export * from "./session";
 export * from "./ui-mode";
 export * from "./format-easy";
+export * from "./easy-sentences";
 export * from "./data-table";
 export * from "./candle-bars";
 export * from "./tv-holdings-symbol";

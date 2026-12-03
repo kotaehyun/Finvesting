@@ -2,6 +2,92 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — Claude-2 3단계 낮음 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- A1: `homeCashflowSentenceBits` · 저축 0 생략·적자 문장
+- A2: 홈 전월 대비 안내 문구 삭제
+- A3: DetailsMore 해시 펼침 후 scrollIntoView·재클릭
+- A4: formatEasyWon 음수 `-약 N만 원`
+- D5: 결산 남은 돈 타일 아래 정확한 원
+- B6: Cmd+K Tab 트랩·코인→/holdings
+
+**다음 할 일**
+1. push·`dev` 머지(지시 시)
+2. 브라우저 4모드·TV 실측(규칙 13)
+
+**막힌 것**
+- 화면 실측 미실행
+
+---
+
+## 2026-12-03 — Claude-2 B2·C4 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- B2: `system.collectStatus`(시세·뉴스·거시·재무제표 max fetchedAt). 상태줄에서 statements/fundamentals 제거
+- C4: 업비트 상장 마켓 하루 캐시·미상장 제외. `liveMarks`는 가격만, 평가는 web `applyLiveMarks`
+
+**다음 할 일**
+1. (완료) 3단계 낮음
+2. push·`dev` 머지(지시 시)
+
+**막힌 것**
+- 화면 실측은 미실행
+
+---
+
+## 2026-12-03 — Claude-2 2단계 중간 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- B3: 전월 원장 있음·분류 없음 → prev=0. api는 txnCount=0이면 null
+- B4: CSV 숫자 원값·문자 수식 주입 `'` 접두
+- C2: 시·고·저 없으면 `ohlcMissing` 종가 점
+- C3: TV `UPBIT:{BASE}KRW` + 안내
+- C5·C6: 업비트≠홈 문구, 일반은 종가 선·TV 접기
+- C7: cost 0 → pnlRate null
+- D3: 적금·급여 행 「N월 예정」
+- E1: pg_statistic 복구 절차 문서
+
+**다음 할 일**
+1. (완료) B2·C4
+2. 3단계 낮음
+3. push·`dev` 머지(지시 시)
+
+**막힌 것**
+- 브라우저 4모드·TV `UPBIT:BTCKRW` 실측 미실행
+
+---
+
+## 2026-12-03 — Claude-2 높음 C1·D1·D2·B1 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- C1: `live-marks`에서 `RequestInit.cache` 제거, `Cache-Control` + `AbortSignal.timeout(3000)`. api tsc 통과
+- D1: `/timeline` 기본·리셋 달을 `kstMonth()`로 (하드코딩 `2026-09` 제거)
+- D2·D4: KPI·열을 `moneyIn`/`moneyOut`/`diff`(나간 돈·차이). 머리말 쉬운 말. spent/remaining은 홈·결산만
+- B1(+B5 일부): DataTable 필터 입력 중 j/k·Enter 무시, 행 roving tabindex, `role="grid"`
+- P10은 같은 브랜치에 선행 커밋
+
+**다음 할 일**
+1. (진행) Claude-2 2단계
+2. push·`dev` 머지(지시 시)
+
+**막힌 것**
+- 브라우저 4모드 화면 확인은 미실행(tsc만)
+
+---
+
+## 2026-12-03 — P10 체결 폼·삼각 복제 정리 (`chore/p10-dedupe-forms`, Cursor)
+**한 일**
+- `/holdings` 일반·비즈 체결 필드를 `trade-create-form.tsx`로 추출
+- `/fundamentals` `triangleForChart`로 빈 삼각 props 중복 제거
+- Claude 리뷰 P10 ✅ · web tsc 통과
+
+**다음 할 일**
+1. (진행) Claude-2 높음
+2. push·`dev` 머지(지시 시)
+3. (선택) R2·계좌↔차트 고도화
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-03 — 대기 브랜치 `dev` 정리 (Cursor)
 **한 일**
 - `feat/holdings-candle-chart` → `dev` (`8c68f93`, ADR 0075)
@@ -9,7 +95,7 @@
 - `fix/statements-toast-corrupt` → `dev` (`93d3515`)
 
 **다음 할 일**
-1. (선택) P10 체결 폼·삼각 차트
+1. (진행) P10
 2. (선택) R2 윈도우 부동산 ADR 0072
 3. (선택) 계좌↔차트 실시간 고도화
 
