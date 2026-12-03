@@ -14,6 +14,8 @@ import {
   realtyMetroForPlace,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
+import { useUiMode } from "@/lib/ui-mode";
+import { DetailsMore } from "@/components/details-more";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { RealtyClaimsPanel } from "./claims-panel";
@@ -55,6 +57,8 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export default function RealtyPage() {
+  const mode = useUiMode();
+  const personal = mode === "personal";
   const news = trpc.market.newsFeed.useQuery({ category: "realty", limit: 12 });
   const displayNews = news.data?.items ?? [];
   const loans = trpc.market.realtyLoans.useQuery();
@@ -118,40 +122,18 @@ export default function RealtyPage() {
 
   const showTab = (t: TabId) => activeTab === "all" || activeTab === t;
 
-  return (
-    <div className="realty-page">
-      {/* 헤더 */}
-      <div className="page-head" style={{ marginBottom: 16 }}>
-        <div>
-          <h1 style={{ marginBottom: 4 }}>🏢 부동산 시장 & 가계부채 인텔리전스</h1>
-          <p className="muted" style={{ margin: 0 }}>
-            한국은행, 금융감독원, 통계청, 대법원 공식 통계를 기반으로 대한민국 부동산 시장과 부채 건전성을 분석합니다.
-          </p>
-        </div>
-        <div className="row">
-          <button type="button" className="starter" onClick={() => void refreshData()} disabled={refreshing}>
-            {refreshing ? "불러오는 중…" : "저장된 데이터 다시 불러오기"}
-          </button>
-          <a className="starter" href="/markets">시장 지표</a>
-          <a className="starter" href="/invest">투자 대시보드</a>
-        </div>
-      </div>
+  const rateLine = loans.data?.asOf
+    ? `가계대출 수치 기준일 ${loans.data.asOf}입니다.`
+    : loans.data?.status === "empty"
+      ? "저장된 가계대출 수치가 없습니다."
+      : loans.data?.status === "unavailable"
+        ? "가계대출 수치를 불러올 수 없습니다."
+        : "가계대출 수치를 불러오는 중입니다.";
+  const leaseLine =
+    `아파트 거래 중 월세 ${REALTY_LEASE_TRADE.aptYtd}% · 서울 전월세 거래 중 월세 ${REALTY_LEASE_TRADE.seoulYtd}%입니다.`;
 
-      {refreshNote && (
-        <p className="muted" style={{ margin: "-6px 0 16px", fontSize: 13 }}>
-          {refreshNote.kind === "fail" ? "⚠ " : ""}
-          {refreshNote.text}
-          {refreshNote.kind === "ok" && refreshedAt ? ` (${fmtAt(refreshedAt)})` : ""}
-          {" "}정적 칸(금리 카드 등)은 이 버튼으로 바뀌지 않습니다.
-        </p>
-      )}
-      {loans.data?.status === "unavailable" && !refreshNote && (
-        <p className="muted" style={{ margin: "-6px 0 16px", fontSize: 13 }}>대출 수치: DB 연결 불가. 숫자를 만들지 않습니다.</p>
-      )}
-      {loans.data?.status === "empty" && !refreshNote && (
-        <p className="muted" style={{ margin: "-6px 0 16px", fontSize: 13 }}>저장된 시도 가계대출이 없습니다. worker ECOS 수집을 확인하세요.</p>
-      )}
-
+  const realtyBody = (
+    <>
       {/* 📌 최상단 핵심 4대 바롬터 KPI 바 */}
       <div className="realty-kpi-bar">
         <div className="realty-kpi-card blue">
@@ -568,6 +550,58 @@ export default function RealtyPage() {
             </div>
           </section>
         </>
+      )}
+    </>
+  );
+
+  return (
+    <div className="realty-page">
+      <div className="page-head" style={{ marginBottom: 16 }}>
+        <div>
+          <h1 style={{ marginBottom: 4 }}>{personal ? "집" : "🏢 부동산 시장 & 가계부채 인텔리전스"}</h1>
+          {personal ? (
+            <>
+              <p className="lead" style={{ margin: 0 }}>{rateLine}</p>
+              <p className="lead" style={{ margin: "4px 0 0" }}>{leaseLine}</p>
+            </>
+          ) : (
+            <p className="muted" style={{ margin: 0 }}>
+              한국은행, 금융감독원, 통계청, 대법원 공식 통계를 기반으로 대한민국 부동산 시장과 부채 건전성을 분석합니다.
+            </p>
+          )}
+        </div>
+        <div className="row">
+          <button type="button" className="starter" onClick={() => void refreshData()} disabled={refreshing}>
+            {refreshing ? "불러오는 중…" : "저장된 데이터 다시 불러오기"}
+          </button>
+          {!personal && (
+            <>
+              <a className="starter" href="/markets">시장 지표</a>
+              <a className="starter" href="/invest">투자 대시보드</a>
+            </>
+          )}
+        </div>
+      </div>
+
+      {refreshNote && (
+        <p className="muted" style={{ margin: "-6px 0 16px", fontSize: 13 }}>
+          {refreshNote.kind === "fail" ? "⚠ " : ""}
+          {refreshNote.text}
+          {refreshNote.kind === "ok" && refreshedAt ? ` (${fmtAt(refreshedAt)})` : ""}
+          {" "}정적 칸(금리 카드 등)은 이 버튼으로 바뀌지 않습니다.
+        </p>
+      )}
+      {loans.data?.status === "unavailable" && !refreshNote && (
+        <p className="muted" style={{ margin: "-6px 0 16px", fontSize: 13 }}>대출 수치: DB 연결 불가. 숫자를 만들지 않습니다.</p>
+      )}
+      {loans.data?.status === "empty" && !refreshNote && (
+        <p className="muted" style={{ margin: "-6px 0 16px", fontSize: 13 }}>저장된 시도 가계대출이 없습니다. worker ECOS 수집을 확인하세요.</p>
+      )}
+
+      {personal ? (
+        <DetailsMore storageKey="realty-panels">{realtyBody}</DetailsMore>
+      ) : (
+        realtyBody
       )}
     </div>
   );

@@ -2,6 +2,39 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — Claude 리뷰 P1~P9 반영 (`feat/personal-simple`, Cursor)
+**한 일**
+- P1 홈 저축 문장·막대 / P2 formatEasyWon 반올림+약 / P3 도넛 100%
+- P4 목록 보기 hash 펼침 / P5 조회월·종가 문구 / P6 상위5 DetailsMore
+- P7 평가 손익 용어 / P9 거래 흐름 메뉴 / 리뷰 `docs/review/2026-12-03-claude.md`
+
+**다음 할 일**
+1. 커밋·`dev` 머지(지시 시) 후 `feat/business-pro-density`(ADR 0073)
+2. P10 체결 폼·삼각 차트 복제 정리(선택)
+3. R2 윈도우·verifiedBy
+
+**막힌 것**
+- push·merge 사용자 지시 대기
+
+---
+
+## 2026-12-02 — 일반 모드 쉬운 화면 (`feat/personal-simple`, Cursor)
+**한 일**
+- PERSONAL_NAV: 홈·내 돈·세금·물어보기·더 보기
+- `formatEasyWon`·`DetailsMore`·`easy-terms.ts`
+- 홈·settle·holdings·tax·invest·fundamentals·realty personal 분기
+- ADR 0074, `docs/tech/ui.md` 메뉴 표
+
+**다음 할 일**
+1. 사용자가 `feat/personal-simple`을 `dev`에 합친 뒤 `feat/business-pro-density`(ADR 0073)
+2. R2 윈도우 부동산(ADR 0072 예약)
+3. verifiedBy 사용자 대조
+
+**막힌 것**
+- push·merge는 사용자 지시 대기. 2번 비즈니스는 1번 `dev` 합친 뒤
+
+---
+
 ## 2026-12-02 — `fix/settle-flow-and-articles` → `dev` 머지 (Cursor)
 **한 일**
 - `dev`에 `--no-ff` 머지·push (`fc431cf`). 원격 기능 브랜치 삭제

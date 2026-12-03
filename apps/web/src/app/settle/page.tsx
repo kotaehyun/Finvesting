@@ -1,10 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatEasyWon, formatExactWon } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
 import { categoryLabel } from "@/lib/categories";
+import { EASY } from "@/lib/easy-terms";
+import { DetailsMore } from "@/components/details-more";
 import { GrossFlowSvg } from "./gross-flow-svg";
+import { SettleEasyChart } from "./settle-easy-chart";
 
 function currentMonth() {
   return new Date().toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).slice(0, 7);
@@ -35,14 +39,18 @@ export default function SettlePage() {
 
   const summary = data?.summary;
   const line = summary?.line;
+  const topRanks = (summary?.categoryRanks ?? []).slice(0, 5);
+  const spentForShare = Math.max(line?.spent ?? 0, topRanks.reduce((s, r) => s + r.amount, 0), 1);
 
   return (
-    <div className={business ? "erp wehago settle-page" : "card-page settle-page"}>
+    <div className={business ? "erp wehago settle-page" : "card-page settle-page settle-personal"}>
       <header className="settle-header">
         <div>
           <h1>{business ? "결산" : "이번 달 결산"}</h1>
           <p className="muted">
-            원장 숫자만으로 들어온 돈·나간 돈·남은 돈을 모은 화면입니다. 외부 평균 비교는 없습니다.
+            {business
+              ? "원장 숫자만으로 들어온 돈·나간 돈·남은 돈을 모은 화면입니다. 외부 평균 비교는 없습니다."
+              : `${EASY.income}·${EASY.spent}·${EASY.remaining}을 원장 숫자로만 모읍니다.`}
           </p>
         </div>
         <div className="settle-controls">
@@ -90,7 +98,112 @@ export default function SettlePage() {
       {isLoading && <p className="muted">불러오는 중…</p>}
       {error && <p className="warn">결산을 불러오지 못했습니다.</p>}
 
-      {data && (
+      {data && !business && (
+        <>
+          <section className="settle-summary" aria-label="한 줄 요약">
+            <p className="personal-home-lead">
+              {EASY.income}{" "}
+              <span title={formatExactWon(line?.income ?? 0)}>{formatEasyWon(line?.income ?? 0)}</span>
+              {" − "}
+              {EASY.spent}{" "}
+              <span title={formatExactWon(line?.spent ?? 0)}>{formatEasyWon(line?.spent ?? 0)}</span>
+              {" − "}
+              {EASY.savingInvest}{" "}
+              <span title={formatExactWon(line?.savingAndInvest ?? 0)}>
+                {formatEasyWon(line?.savingAndInvest ?? 0)}
+              </span>
+              {" = "}
+              {EASY.remaining}{" "}
+              <strong title={formatExactWon(line?.remaining ?? 0)}>
+                {formatEasyWon(line?.remaining ?? 0)}
+              </strong>
+            </p>
+            {line && (
+              <SettleEasyChart line={line} vsPrev={summary?.vsPrev ?? null} />
+            )}
+          </section>
+
+          <DetailsMore storageKey="settle">
+            <section className="settle-section" aria-labelledby="settle-ranks">
+              <h2 id="settle-ranks">쓴 돈 분류 (상위 5)</h2>
+              <p className="muted settle-section-desc">
+                {EASY.spent} 전체에서 차지하는 비중입니다.
+              </p>
+              {topRanks.length ? (
+                <ul className="settle-rank-bars">
+                  {topRanks.map((r) => {
+                    const share = Math.round((r.amount / spentForShare) * 100);
+                    return (
+                      <li key={r.category}>
+                        <span>{categoryLabel(r.category)}</span>
+                        <span className="bar-track" aria-hidden>
+                          <span className="bar-fill" style={{ width: `${Math.min(100, (r.amount / spentForShare) * 100)}%` }} />
+                        </span>
+                        <span className="settle-rank-meta">
+                          <span className="settle-rank-pct">{share}%</span>
+                          <span title={formatExactWon(r.amount)}>{formatEasyWon(r.amount)}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="muted">이 기간 소비 분류 합계가 없습니다.</p>
+              )}
+            </section>
+
+            <section className="settle-section" aria-labelledby="settle-flow">
+              <h2 id="settle-flow">돈의 흐름 (세전)</h2>
+              <p className="muted">급여 → 세금·4대보험 → 고정·변동·저축 → {EASY.remaining}.</p>
+              <GrossFlowSvg flow={data.flow} />
+            </section>
+
+            <section className="settle-section" aria-labelledby="settle-anomaly">
+              <h2 id="settle-anomaly">이상 지출</h2>
+              {data.spendAnomaly.status === "ok" && data.spendAnomaly.flags.length > 0 ? (
+                <ul>
+                  {data.spendAnomaly.flags.map((f) => (
+                    <li key={f.category}>
+                      {categoryLabel(f.category)} {formatEasyWon(f.monthTotal)} (이전 최대{" "}
+                      {formatEasyWon(f.baselineMax)}, {f.baselineMonth})
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">표시할 이상 지출이 없습니다.</p>
+              )}
+            </section>
+
+            <section className="settle-section" aria-labelledby="settle-net">
+              <h2 id="settle-net">{EASY.netWorth} (참고)</h2>
+              <p>
+                {EASY.liquid} {formatEasyWon(data.assets.liquid)} · {EASY.invested}{" "}
+                {formatEasyWon(data.assets.invested)} · {EASY.debt} {formatEasyWon(data.assets.debt)} ·{" "}
+                {EASY.netWorth}{" "}
+                <strong title={formatExactWon(data.assets.net)}>{formatEasyWon(data.assets.net)}</strong>
+              </p>
+            </section>
+
+            <section className="settle-section" aria-labelledby="settle-upcoming">
+              <h2 id="settle-upcoming">{EASY.upcoming}</h2>
+              {data.upcoming.length ? (
+                <ul>
+                  {data.upcoming.slice(0, 8).map((u) => (
+                    <li key={`${u.kind}-${u.scheduledOn}-${u.title}`}>
+                      {u.scheduledOn} · {u.title}
+                      {u.amount != null ? ` · ${formatEasyWon(u.amount)}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">다가오는 고정비·적금이 없습니다.</p>
+              )}
+            </section>
+          </DetailsMore>
+        </>
+      )}
+
+      {data && business && (
         <>
           <section className="settle-section" aria-labelledby="settle-line">
             <h2 id="settle-line">한 줄 요약</h2>

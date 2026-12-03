@@ -9,12 +9,16 @@ import {
   signedWon,
   YEAR_END_LIMITS_EFFECTIVE_YEAR,
   YEAR_END_LIMITS_SOURCE,
+  formatEasyWon,
+  formatExactWon,
   yearEndLimitProgress,
   yearEndWhatIf,
   type YearEndTaxInput,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
+import { EASY } from "@/lib/easy-terms";
+import { DetailsMore } from "@/components/details-more";
 
 const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
@@ -612,6 +616,14 @@ export default function TaxPage() {
 
                 {activeTab === "year_end" && (
                   <div className="ye-what-if">
+                    {personal && ye && (
+                      <p className="personal-home-lead">
+                        {ye.isRefund ? EASY.refund : EASY.payMore}{" "}
+                        <strong className={yeTone} title={formatExactWon(Math.abs(ye.refundOrPayback))}>
+                          {formatEasyWon(Math.abs(ye.refundOrPayback))}
+                        </strong>
+                      </p>
+                    )}
                     <p className="erp-hint" style={{ margin: "0 0 10px" }}>
                       {daysLeft == null
                         ? null
@@ -622,6 +634,38 @@ export default function TaxPage() {
                       이 칸을 이만큼 바꾸면 계산이 이렇게 바뀝니다. 권유·추천이 아닙니다.
                     </p>
 
+                    {personal ? (
+                      <DetailsMore storageKey="tax-ye-limits">
+                        <section className="wehago-widget" style={{ marginBottom: 12 }}>
+                          <h3>한도 진행</h3>
+                          {Number.isFinite(YEAR_END_LIMITS_EFFECTIVE_YEAR) &&
+                            selectedYear !== YEAR_END_LIMITS_EFFECTIVE_YEAR && (
+                              <p className="erp-hint" style={{ margin: "0 10px 8px" }}>
+                                {YEAR_END_LIMITS_EFFECTIVE_YEAR}년 귀속 기준 한도
+                              </p>
+                            )}
+                          <p className="erp-hint" style={{ margin: "0 10px 8px" }}>{YEAR_END_LIMITS_SOURCE}</p>
+                          {!yeLimits.length && <p className="erp-hint" style={{ margin: "0 10px 8px" }}>데이터 없음</p>}
+                          <ul className="ye-limit-list plain">
+                            {yeLimits.map((row) => {
+                              const pctUsed = row.limit > 0 ? Math.min(100, (row.used / row.limit) * 100) : 0;
+                              return (
+                                <li key={row.id} className="ye-limit-row">
+                                  <div className="ye-limit-head">
+                                    <strong>{row.label}</strong>
+                                    <span className="muted">남은 {won(row.remaining)} / 한도 {won(row.limit)}</span>
+                                  </div>
+                                  <div className="ye-limit-bar" aria-hidden>
+                                    <span style={{ width: `${pctUsed}%` }} />
+                                  </div>
+                                  <p className="muted ye-limit-article">{row.article}</p>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </section>
+                      </DetailsMore>
+                    ) : (
                     <section className="wehago-widget" style={{ marginBottom: 12 }}>
                       <h3>한도 진행</h3>
                       {Number.isFinite(YEAR_END_LIMITS_EFFECTIVE_YEAR) &&
@@ -650,6 +694,7 @@ export default function TaxPage() {
                         })}
                       </ul>
                     </section>
+                    )}
 
                     <div className="statements-erp-grids">
                       <section className="wehago-widget">
