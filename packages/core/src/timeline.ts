@@ -108,6 +108,8 @@ export interface TimelineFilter {
   typeGroup?: TimelineTypeGroup;
   accountId?: string;
   keyword?: string;
+  /** 원장 분류 코드 정확 일치 (결산 파고들기). */
+  category?: string;
 }
 
 export interface TimelineSummary {
@@ -383,7 +385,12 @@ export function filterTimelineEvents(
       }
     }
 
-    // 3. 키워드 검색
+    // 3. 분류 정확 일치
+    if (filter.category && filter.category.trim()) {
+      if (ev.category !== filter.category.trim()) return false;
+    }
+
+    // 4. 키워드 검색
     if (filter.keyword && filter.keyword.trim()) {
       const q = filter.keyword.trim().toLowerCase();
       const matchTitle = ev.title.toLowerCase().includes(q);

@@ -2,6 +2,23 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-03 — 비즈니스 고밀도 (`feat/business-pro-density`, Cursor)
+**한 일**
+- 밀도 토큰·DataTable(core+web)·settle 분류 표·timeline `category`
+- holdings·statements(당기/전기)·tax 한도 DataTable
+- 상태줄·Cmd+K·ADR 0073·ui.md
+- `pnpm` core/api/web tsc, data-table 단위 테스트
+
+**다음 할 일**
+1. push·`dev` 머지(지시 시)
+2. 일반·비즈 × 라이트·다크 화면 열어 검증 보강
+3. P10 체결 폼·삼각 차트 복제(선택)
+
+**막힌 것**
+- push·merge 사용자 지시 대기. 브라우저 4모드 시각 확인은 이 세션에서 못 함
+
+---
+
 ## 2026-12-03 — Claude 리뷰 P1~P9 반영 (`feat/personal-simple`, Cursor)
 **한 일**
 - P1 홈 저축 문장·막대 / P2 formatEasyWon 반올림+약 / P3 도넛 100%
@@ -9,12 +26,12 @@
 - P7 평가 손익 용어 / P9 거래 흐름 메뉴 / 리뷰 `docs/review/2026-12-03-claude.md`
 
 **다음 할 일**
-1. 커밋·`dev` 머지(지시 시) 후 `feat/business-pro-density`(ADR 0073)
+1. (완료) `feat/business-pro-density`(ADR 0073)
 2. P10 체결 폼·삼각 차트 복제 정리(선택)
 3. R2 윈도우·verifiedBy
 
 **막힌 것**
-- push·merge 사용자 지시 대기
+- (당시) push·merge 사용자 지시 대기 — personal은 이후 `dev` 합침
 
 ---
 

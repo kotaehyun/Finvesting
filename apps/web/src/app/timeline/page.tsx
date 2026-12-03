@@ -1,25 +1,50 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Suspense, useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { trpc } from "@/lib/trpc";
 import type { TimelineTypeGroup, TimelineDateGroup, UnifiedFinancialEvent } from "@finvesting/core";
 import { useUiMode } from "@/lib/ui-mode";
 
 export default function TimelinePage() {
+  return (
+    <Suspense fallback={<p className="muted" style={{ padding: 20 }}>불러오는 중…</p>}>
+      <TimelineWorkspace />
+    </Suspense>
+  );
+}
+
+function TimelineWorkspace() {
   const mode = useUiMode();
   const business = mode === "business";
-  const [selectedMonth, setSelectedMonth] = useState<string>("2026-09");
+  const searchParams = useSearchParams();
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => {
+    const m = searchParams.get("month");
+    return m && /^\d{4}-\d{2}$/.test(m) ? m : "2026-09";
+  });
   const [selectedType, setSelectedType] = useState<TimelineTypeGroup>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [categoryFilter, setCategoryFilter] = useState<string | undefined>(() => {
+    const c = searchParams.get("category");
+    return c?.trim() || undefined;
+  });
+
+  useEffect(() => {
+    const m = searchParams.get("month");
+    if (m && /^\d{4}-\d{2}$/.test(m)) setSelectedMonth(m);
+    const c = searchParams.get("category");
+    setCategoryFilter(c?.trim() || undefined);
+  }, [searchParams]);
 
   const queryInput = useMemo(() => {
     return {
       month: selectedMonth === "all" ? undefined : selectedMonth,
       typeGroup: selectedType,
       keyword: searchQuery.trim() || undefined,
+      category: categoryFilter,
     };
-  }, [selectedMonth, selectedType, searchQuery]);
+  }, [selectedMonth, selectedType, searchQuery, categoryFilter]);
 
   const { data, isLoading } = trpc.timeline.list.useQuery(queryInput);
 
@@ -175,6 +200,14 @@ export default function TimelinePage() {
               </button>
             )}
           </div>
+          {categoryFilter && (
+            <p className="muted" style={{ margin: "8px 0 0" }}>
+              분류 필터: <code>{categoryFilter}</code>{" "}
+              <button type="button" className="link" onClick={() => setCategoryFilter(undefined)}>
+                해제
+              </button>
+            </p>
+          )}
         </div>
 
         {/* 유형 필터 탭 */}

@@ -14,6 +14,8 @@ import {
   type UiMode,
 } from "@finvesting/core";
 import { UiModeProvider } from "@/lib/ui-mode";
+import { BusinessStatusBar } from "./business-status-bar";
+import { CommandPalette } from "./command-palette";
 
 function ModeSwitch({ mode }: { mode: UiMode }) {
   const change = (next: UiMode) => {
@@ -136,6 +138,8 @@ function BusinessShell({ children, showLogout }: { children: React.ReactNode; sh
         </nav>
         <main className="main main-biz">{children}</main>
       </div>
+      <BusinessStatusBar />
+      <CommandPalette />
     </div>
   );
 }

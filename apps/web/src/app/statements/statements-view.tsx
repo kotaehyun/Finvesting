@@ -35,6 +35,7 @@ import {
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
+import { DataTable, type DataTableCol } from "@/components/data-table";
 import { StatementPeriodLabel } from "./statement-period-label";
 
 type ListItem = {
@@ -650,6 +651,7 @@ export function StatementsView({
               preferId={exact && workItems.some((i) => i.id === exact.id) ? exact.id : undefined}
               showMcap={browse === "mcap"}
               onPickSymbol={selectSymbol}
+              dense={!personal}
               emptyHint={
                 browse === "holdings"
                   ? "이 지역 보유 종목이 없습니다. 관심목록이나 기업 보기에서 고르면 됩니다."
@@ -681,6 +683,7 @@ function MarketWork({
   emptyHint,
   showMcap,
   onPickSymbol,
+  dense,
 }: {
   region: StatementRegion;
   groupTitle?: string;
@@ -691,6 +694,7 @@ function MarketWork({
   emptyHint?: string;
   showMcap?: boolean;
   onPickSymbol?: (symbol: string) => void;
+  dense?: boolean;
 }) {
   const [instrumentId, setInstrumentId] = useState("");
   const [year, setYear] = useState<number | undefined>(undefined);
@@ -725,6 +729,12 @@ function MarketWork({
   );
   const data = bundle.data;
   const currency = data?.currency ?? region.currencyDefault;
+  const priorYear = data?.fiscalYear != null ? data.fiscalYear - 1 : undefined;
+  const priorBundle = trpc.statements.get.useQuery(
+    { instrumentId, year: priorYear },
+    { enabled: Boolean(dense && instrumentId && priorYear) },
+  );
+  const prior = priorBundle.data?.fiscalYear === priorYear ? priorBundle.data : undefined;
 
   const emptyMsg = emptyHint
     ?? (!regionTotal
@@ -820,10 +830,43 @@ function MarketWork({
       {picked && data?.fiscalYear && (
         <>
           <div className="statements-erp-grids">
-            <StmtGrid kind="income" items={data.income} currency={currency} />
-            <StmtGrid kind="balance" items={data.balance} currency={currency} />
-            <StmtGrid kind="cashflow" items={data.cashflow} currency={currency} />
+            <StmtGrid
+              kind="income"
+              items={data.income}
+              priorItems={dense ? prior?.income : undefined}
+              year={data.fiscalYear}
+              priorYear={dense ? prior?.fiscalYear : undefined}
+              currency={currency}
+              dense={dense}
+              fiscalPeriod={data.fiscalPeriod}
+            />
+            <StmtGrid
+              kind="balance"
+              items={data.balance}
+              priorItems={dense ? prior?.balance : undefined}
+              year={data.fiscalYear}
+              priorYear={dense ? prior?.fiscalYear : undefined}
+              currency={currency}
+              dense={dense}
+              fiscalPeriod={data.fiscalPeriod}
+            />
+            <StmtGrid
+              kind="cashflow"
+              items={data.cashflow}
+              priorItems={dense ? prior?.cashflow : undefined}
+              year={data.fiscalYear}
+              priorYear={dense ? prior?.fiscalYear : undefined}
+              currency={currency}
+              dense={dense}
+              fiscalPeriod={data.fiscalPeriod}
+            />
           </div>
+          {dense && (
+            <p className="erp-hint" style={{ marginTop: 8 }}>
+              출처: 수집 재무제표 · fiscalPeriod {data.fiscalPeriod ?? "—"} · {data.fiscalYear}
+              {prior?.fiscalYear != null ? ` / 전기 ${prior.fiscalYear}` : " · 전기 데이터 없음"}
+            </p>
+          )}
         </>
       )}
 
@@ -1134,27 +1177,116 @@ function StatementSide({
   );
 }
 
-function StmtGrid({ kind, items, currency }: {
+function StmtGrid({
+  kind,
+  items,
+  priorItems,
+  year,
+  priorYear,
+  currency,
+  dense,
+  fiscalPeriod,
+}: {
   kind: keyof typeof FS_STATEMENT_LABELS;
   items: Record<string, number>;
+  priorItems?: Record<string, number>;
+  year?: number;
+  priorYear?: number;
   currency: string;
+  dense?: boolean;
+  fiscalPeriod?: string | null;
 }) {
-  const rows = Object.entries(items);
+  const keys = useMemo(() => {
+    const set = new Set([...Object.keys(items), ...Object.keys(priorItems ?? {})]);
+    return [...set];
+  }, [items, priorItems]);
+
+  const tableRows = useMemo(() => {
+    return keys.map((k) => {
+      const current = items[k];
+      const prior = priorItems?.[k];
+      const deltaRate =
+        current == null || prior == null || prior === 0
+          ? null
+          : (current - prior) / Math.abs(prior);
+      return {
+        id: k,
+        label: FS_ITEM_LABELS[k] ?? k,
+        current: current ?? null,
+        prior: prior ?? null,
+        deltaRate,
+      };
+    });
+  }, [keys, items, priorItems]);
+
+  const cols: DataTableCol<(typeof tableRows)[number]>[] = useMemo(
+    () => [
+      { key: "label", title: "항목", sortable: true },
+      {
+        key: "current",
+        title: year != null ? String(year) : "당기",
+        sortable: true,
+        numeric: true,
+        format: (v) => (v == null ? "—" : won(Number(v), currency)),
+      },
+      {
+        key: "prior",
+        title: priorYear != null ? String(priorYear) : "전기",
+        sortable: true,
+        numeric: true,
+        format: (v) => (v == null ? "—" : won(Number(v), currency)),
+      },
+      {
+        key: "deltaRate",
+        title: "증감률",
+        sortable: true,
+        numeric: true,
+        format: (v) =>
+          v == null ? "—" : `${Number(v) >= 0 ? "+" : ""}${(Number(v) * 100).toFixed(1)}%`,
+        cellClass: (v) => {
+          if (v == null) return undefined;
+          const n = Number(v);
+          return n > 0 ? "up" : n < 0 ? "down" : "flat";
+        },
+      },
+    ],
+    [year, priorYear, currency],
+  );
+
+  if (!dense) {
+    const rows = Object.entries(items);
+    return (
+      <div className="wehago-widget">
+        <h3>{FS_STATEMENT_LABELS[kind]}</h3>
+        <div className="body">
+          {rows.length ? (
+            <table className="erp-grid">
+              <tbody>
+                {rows.map(([k, n]) => (
+                  <tr key={k}>
+                    <td className="ro">{FS_ITEM_LABELS[k] ?? k}</td>
+                    <td className="ro num">{won(n, currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="erp-hint">없음</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="wehago-widget">
-      <h3>{FS_STATEMENT_LABELS[kind]}</h3>
+      <h3>
+        {FS_STATEMENT_LABELS[kind]}
+        {fiscalPeriod ? <span className="muted"> · {fiscalPeriod}</span> : null}
+      </h3>
       <div className="body">
-        {rows.length ? (
-          <table className="erp-grid">
-            <tbody>
-              {rows.map(([k, n]) => (
-                <tr key={k}>
-                  <td className="ro">{FS_ITEM_LABELS[k] ?? k}</td>
-                  <td className="ro num">{won(n, currency)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {tableRows.length ? (
+          <DataTable storageKey={`stmt-${kind}`} columns={cols} rows={tableRows} />
         ) : (
           <p className="erp-hint">없음</p>
         )}
