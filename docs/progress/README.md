@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-04 — feat/expense-account-map → origin/dev (`82b8a7f`, Cursor)
+**한 일**
+- `git push -u origin feat/expense-account-map`
+- `dev` merge --no-ff + `git push origin dev` (`7a76ec7..82b8a7f`)
+
+**다음 할 일**
+1. `fix/review-1204`·`feat/accounting-debit-credit` push·머지(별도 지시)
+2. 더존 접대비·verifiedBy
+3. 원하면 기능 브랜치 삭제
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-04 — 전표 폴시 커밋 (`feat/expense-account-map`, Cursor)
 **한 일**
 - 커밋 `d9d6144` (한글 시드·비즈 차변대변·총액합계·불일치 찾기)
