@@ -12,6 +12,7 @@ import { statementsRouter } from "./routers/statements";
 import { timelineRouter } from "./routers/timeline";
 import { taxRouter } from "./routers/tax";
 import { accountingRouter } from "./routers/accounting";
+import { expenseMapRouter } from "./routers/expense-map";
 import { settleRouter } from "./routers/settle";
 import { calendarRouter } from "./routers/calendar";
 import { systemRouter } from "./routers/system";
@@ -30,6 +31,7 @@ export const appRouter = router({
   timeline: timelineRouter,
   tax: taxRouter,
   accounting: accountingRouter,
+  expenseMap: expenseMapRouter,
   settle: settleRouter,
   calendar: calendarRouter,
   system: systemRouter,

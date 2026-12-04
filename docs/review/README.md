@@ -24,6 +24,7 @@ AI 도구가 리뷰하면 반드시 여기에 남기고, 반영 여부를 표시
 ## 목록
 | 날짜 | 대상 | 리뷰어 | 반영 |
 |---|---|---|---|
+| 2026-12-04 | [V·J·M: CSV·전표·비용매핑](./2026-12-04-claude.md) | Claude | V(`fix/review-1204`)·J(`feat/accounting-debit-credit`)·M(`feat/expense-account-map`). 더존 코드표·접대는 사용자 확인 대기 |
 | 2026-12-03 | [오후 dev 머지분: ADR 0073~0076·statements toast](./2026-12-03-claude-2.md) | Claude | 코드 반영 완료(`chore/p10-dedupe-forms`). B5 잔여·브라우저 실측 남음 |
 | 2026-12-03 | [일반 모드 단순화 ADR 0074: P1~P11](./2026-12-03-claude.md) | Claude | P1~P10 반영. 잔여 A1~A4는 claude-2 |
 | 2026-12-02 | [연말정산 what-if·결산·달력: R1~R6](./2026-12-02-claude.md) | Claude | R1·R3~R6 반영. R2는 ADR 번호 규칙(AGENTS.md 10) |

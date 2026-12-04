@@ -165,7 +165,7 @@ export function activeNav(
   return null;
 }
 
-/** 모드 메뉴에 없는 주소. 화면은 열리지만 메뉴 강조가 없다(예: 일반 모드의 /accounting). */
+/** 모드 메뉴에 없는 주소. 화면은 열리지만 메뉴 강조가 없다(예: 일반 모드의 /erp). */
 export function isHiddenInMode(mode: UiMode, pathname: string): boolean {
   return activeNav(mode, pathname) == null;
 }

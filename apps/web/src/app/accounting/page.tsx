@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { buildYearChoices, seoulTodayYear } from "@finvesting/core";
+import { buildYearChoices, seoulTodayYear, type ExpenseMapRole } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
+import { useUiMode } from "@/lib/ui-mode";
+import { ExpenseMapPanel } from "./expense-map-panel";
 
 const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 
@@ -20,6 +22,8 @@ const SOURCE_LABELS: Record<SourceFilter, string> = {
 const SOURCE_MENU: SourceFilter[] = ["all", "transaction", "dividend", "interest", "trade", "payroll"];
 
 export default function AccountingPage() {
+  const mode = useUiMode();
+  const business = mode === "business";
   const yearsQuery = trpc.accounting.availableYears.useQuery();
   const yearChoices = useMemo(
     () => yearsQuery.data?.years ?? buildYearChoices(seoulTodayYear(), null),
@@ -30,7 +34,15 @@ export default function AccountingPage() {
   const [sourceType, setSourceType] = useState<SourceFilter>("all");
   const [isExporting, setIsExporting] = useState<string | null>(null);
   const [showChartGuide, setShowChartGuide] = useState(false);
+  const [showExpenseMap, setShowExpenseMap] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState<number | null>(null);
+  const [mapRole, setMapRole] = useState<ExpenseMapRole>(() =>
+    mode === "business" ? "business" : "personal",
+  );
+
+  useEffect(() => {
+    setMapRole(mode === "business" ? "business" : "personal");
+  }, [mode]);
 
   useEffect(() => {
     if (!yearChoices.length) return;
@@ -45,6 +57,7 @@ export default function AccountingPage() {
     year: selectedYear,
     month: selectedMonth,
     sourceType,
+    mapRole,
   });
 
   const exportMutation = trpc.accounting.exportFile.useMutation();
@@ -56,6 +69,7 @@ export default function AccountingPage() {
         year: selectedYear,
         month: selectedMonth,
         format,
+        mapRole,
       });
 
       let blob: Blob;
@@ -196,6 +210,14 @@ export default function AccountingPage() {
             <button type="button" className={showChartGuide ? "on" : ""} aria-pressed={showChartGuide} onClick={() => setShowChartGuide((v) => !v)}>
               계정 이름표
             </button>
+            <button
+              type="button"
+              className={showExpenseMap ? "on" : ""}
+              aria-pressed={showExpenseMap}
+              onClick={() => setShowExpenseMap((v) => !v)}
+            >
+              {business ? "비용계정 매핑" : "비용 맞추기"}
+            </button>
           </div>
           <p className="erp-plain-lead">들어온 돈과 나간 돈을 한 장(전표)으로 맞춰 둔 기록입니다. 파일은 고른 월의 전부입니다. 위 종류 버튼은 화면만 거릅니다.</p>
           <div className="wehago-kpis fund-compact-kpi">
@@ -228,6 +250,10 @@ export default function AccountingPage() {
                 <AccountGuide title="비용" items={[["811", "복리후생비"], ["812", "여비교통비"], ["813", "통신비"], ["814", "수도광열비"], ["816", "지급임차료"], ["819", "보험료"], ["931", "이자비용"]]} />
               </div>
             </div>
+          )}
+
+          {showExpenseMap && (
+            <ExpenseMapPanel business={business} role={mapRole} onRoleChange={setMapRole} />
           )}
 
           <div className="journal-split">

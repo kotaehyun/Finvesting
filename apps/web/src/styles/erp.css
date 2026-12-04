@@ -2058,3 +2058,42 @@
 .ye-compare th, .ye-compare td { font-variant-numeric: tabular-nums; }
 .ye-compare thead th { font-size: 12px; color: var(--muted, #5c6470); }
 
+
+/* 비용계정 매핑 패널 */
+.expense-map-panel { margin: 0 12px 12px; padding: 10px 12px 12px; }
+.expense-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.expense-map-roles { display: flex; flex-wrap: wrap; gap: 4px; }
+.expense-map-roles button.on {
+  background: var(--erp-navy);
+  color: #fff;
+  border-color: var(--erp-navy);
+}
+.expense-map-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+  align-items: center;
+}
+.expense-map-form input,
+.expense-map-form select,
+.expense-map-panel input,
+.expense-map-panel select {
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--erp-line);
+  background: var(--erp-cell);
+  color: inherit;
+  border-radius: 2px;
+}
+.expense-map-actions { white-space: nowrap; }
+.expense-map-actions button { margin-right: 4px; }
+.expense-map-suggest { margin: 8px 0 12px; }
+.expense-map-panel .warn { color: var(--tone-warn, #ca8a04); }

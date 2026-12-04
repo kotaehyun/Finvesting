@@ -43,6 +43,7 @@
 | Claude-2 높음 C1·D1·D2·B1 | ✅ api·web tsc. live-marks timeout·timeline kstMonth·moneyIn/Out/diff·DataTable 입력 스킵. 브라우저 4모드 ❌ | 2026-12-03 | Cursor |
 | Claude-2 2단계(B3·B4·C2~C7·D3·E1) | ✅ core vitest 20·tsc. B2·C4·브라우저·TV 실측 ❌ | 2026-12-03 | Cursor |
 | Claude-2 B2·C4 | ✅ api·web tsc. collectStatus·liveMarks 가격만. 브라우저 ❌ | 2026-12-03 | Cursor |
+| `/accounting` 비용계정 매핑 (`feat/expense-account-map`, ADR 0077) | ✅ vitest21·tsc·migrate. 일반 메뉴 비용전표 없음·패널 기본 닫힘. 더존 코드표·접대 코드·AI 추가 완주 ❌ | 2026-12-04 | Cursor |
 | `/erp` 업무 책상 본문 칩 (`feat/erp-desk-menu-chips`) | ✅ web tsc·비즈×라이트·다크·일반: `.erp-menu` 0·칩 클릭(부가세·용역수입)·「나가기」 없음. 좁은 화면·법인 전 슬롯 ❌ | 2026-12-03 | Cursor |
 | Claude-2 머지분 4모드 실측 | ✅ 일반·비즈×라이트·다크 `/`·timeline·settle·holdings. TV UPBIT:BTCKRW·상태줄 시각·필터 jnj. 좁은 화면·Cmd+K 키합성 ❌ | 2026-12-03 | Cursor |
 | 일반 결산 요약 식 (`.settle-formula`) | ✅ 일반×라이트·다크 타일·연산자. 비즈·좁은 화면 ❌ | 2026-12-03 | Cursor |

@@ -71,6 +71,13 @@
       "when": 1794463219715,
       "tag": "0009_chat_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796369298823,
+      "tag": "0010_expense_account_maps",
+      "breakpoints": true
     }
   ]
 }

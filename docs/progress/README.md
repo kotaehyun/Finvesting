@@ -2,6 +2,39 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-04 — 리뷰 M1~M9 (`feat/expense-account-map`, Cursor)
+**한 일**
+- M2: ADR 0050 비용매핑만 재개. 0077 머리·0050 언급
+- M1: `chart-douzone.json`(코드 미변경·verifiedBy 빈칸). 시드·프롬프트·resolve는 JSON
+- M3~M8: personal 빈시드·식비/카페 삭제·매칭 순서·matchKey lower·23505·0010 이름·AI 20초
+- M4: 일반 메뉴 「비용·전표」 삭제·패널 기본 닫힘. M9 검증 문서
+
+**다음 할 일**
+1. 더존 코드표 사용자 확인 후 판관비·접대 반영
+2. 지시 시 push·머지([A]/[B]·[C])
+
+**막힌 것**
+- 더존 Smart A 계정과목 화면 대조·verifiedBy
+---
+
+
+## 2026-12-04 — 비용계정 매핑 CRUD·AI (`feat/expense-account-map`, Cursor)
+**한 일**
+- DB `expense_account_maps`·migrate `0010`. core 시드·유저맵 우선 `resolveExpenseAccountCode`
+- API `expenseMap` list/create/update/delete/seed/aiSuggest. 전표 preview·export에 mapRole
+- `/accounting` 매핑 패널(비즈 전문/일반 쉬운). 일반 더 보기 「비용·전표」. ADR 0077
+- 2·3단계(손익·CF 커스텀·차트 도구)는 미착수
+
+**다음 할 일**
+1. 지시 시 push·`dev` 머지
+2. (다음) 손익·현금흐름 레이아웃 커스텀
+3. (그다음) 투자자 차트 분석 도구
+
+**막힌 것**
+- AI 예시는 Ollama 부하 시 수십 초~unavailable. 채팅 모델·타임아웃은 후속
+
+---
+
 ## 2026-12-04 — `feat/erp-desk-menu-chips` → `origin/dev` push (Cursor)
 **한 일**
 - `git push origin dev` 완료 (`4a1ae81..704a015`). 로컬 ahead 해소

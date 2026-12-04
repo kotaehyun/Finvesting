@@ -3,8 +3,8 @@ import {
   buildJournalEntries,
   resolveCounterAccountCode,
   resolveExpenseAccountCode,
-  STANDARD_CHART_OF_ACCOUNTS,
 } from "./accounting-journal";
+import { STANDARD_CHART_OF_ACCOUNTS } from "./chart-of-accounts";
 
 describe("accounting-journal", () => {
   it("계정과목표가 표준 규격에 맞게 등록되어 있다", () => {
