@@ -2,17 +2,30 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-04 — `feat/erp-desk-menu-chips` → `origin/dev` push (Cursor)
+**한 일**
+- `git push origin dev` 완료 (`4a1ae81..704a015`). 로컬 ahead 해소
+
+**다음 할 일**
+1. (선택) B5 잔여·R2 ADR 0072·계좌↔차트 고도화
+2. (선택) Cmd+K 키합성·좁은 화면
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-03 — `feat/erp-desk-menu-chips` → `dev` 머지 (Cursor)
 **한 일**
 - 로컬 `dev`에 `--no-ff` 머지 (`a57842f`). 로컬 작업 브랜치 삭제
-- `origin/dev` push는 GitHub `Connection reset by peer`로 실패 → `dev`가 origin보다 ahead 2
+- (당시) `origin/dev` push 실패 → 2026-12-04에 push 완료
 
 **다음 할 일**
-1. `git push origin dev` (네트워크 복구 후)
+1. (완료) `git push origin dev`
 2. (선택) B5 잔여·R2 ADR 0072·고도화·Cmd+K·좁은 화면
 
 **막힌 것**
-- GitHub HTTPS push 불가(Recv failure)
+- 없음
 
 ---
 
