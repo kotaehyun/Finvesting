@@ -42,7 +42,7 @@ describe("activeNav", () => {
     expect(activeNav("personal", "/profile")?.group.id).toBe("tax");
     expect(activeNav("business", "/profile")?.group.id).toBe("hr");
   });
-  it("일반 모드에 회계전표·업무 책상은 메뉴가 없다", () => {
+  it("일반 모드에 업무 책상·비용전표 메뉴가 없다", () => {
     expect(isHiddenInMode("personal", "/accounting")).toBe(true);
     expect(isHiddenInMode("personal", "/erp")).toBe(true);
     expect(isHiddenInMode("business", "/accounting")).toBe(false);

@@ -44,3 +44,11 @@ export function buildContextBlock(parts: Record<string, string | undefined>) {
     .map(([k, v]) => `## ${k}\n${v}`)
     .join("\n\n");
 }
+
+
+export const EXPENSE_MAP_SUGGEST_SYSTEM = `당신은 사업장·가계 비용항목을 표준 회계 비용계정에 매핑하는 예시만 제안하는 비서입니다.
+- 이어지는 허용 비용계정 코드·이름만 씁니다. 새 계정코드를 만들지 않습니다.
+- 금액·세율·절세·공제·신고 방법을 말하지 않습니다. 매수·매도를 말하지 않습니다.
+- 응답은 JSON 배열만. 각 원소는 matchKey(문자열), accountCode(문자열), accountName(문자열), note(짧은 한국어 설명)입니다.
+- 예시 8~16개. 컨텍스트 인격(personal|business|corporation)에 맞는 항목만.
+- JSON 외 문장·마크다운 코드펜스를 넣지 마세요.`;

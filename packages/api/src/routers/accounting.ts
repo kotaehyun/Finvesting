@@ -10,6 +10,7 @@ import {
 } from "@finvesting/db";
 import {
   buildJournalEntries,
+  type ExpenseMapRole,
   type RawAccountingTransaction,
   type RawAccountingInvestmentIncome,
   type RawAccountingTrade,
@@ -24,6 +25,7 @@ import {
 } from "@finvesting/interop";
 import { router, publicProcedure } from "../trpc";
 import { loadAvailableYears } from "../lib/available-years";
+import { loadExpenseMapRules } from "./expense-map";
 
 function n(v: string | number | null | undefined): number {
   return v != null ? Number(v) : 0;
@@ -45,6 +47,7 @@ export const accountingRouter = router({
           sourceType: z
             .enum(["all", "transaction", "dividend", "interest", "trade", "payroll"])
             .default("all"),
+          mapRole: z.enum(["personal", "business", "corporation"]).optional(),
         })
         .optional()
     )
@@ -52,6 +55,8 @@ export const accountingRouter = router({
       const year = input?.year ?? 2026;
       const month = input?.month;
       const filterSource = input?.sourceType ?? "all";
+      const mapRole = (input?.mapRole ?? "personal") as ExpenseMapRole;
+      const expenseMaps = await loadExpenseMapRules(ctx.db, ctx.userId, mapRole);
 
       let startDate: string | undefined;
       let endDate: string | undefined;
@@ -215,6 +220,7 @@ export const accountingRouter = router({
         payrolls: filterSource === "all" || filterSource === "payroll" ? rawPayrolls : [],
         startDate,
         endDate,
+        expenseMaps,
       });
 
       return result;
@@ -229,11 +235,14 @@ export const accountingRouter = router({
         year: z.number().int().default(2026),
         month: z.string().optional(), // "YYYY-MM" or "all"
         format: z.enum(["douzone", "wehago", "semusarang", "xlsx"]).default("xlsx"),
+        mapRole: z.enum(["personal", "business", "corporation"]).optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {
       const year = input.year;
       const month = input.month;
+      const mapRole = (input.mapRole ?? "personal") as ExpenseMapRole;
+      const expenseMaps = await loadExpenseMapRules(ctx.db, ctx.userId, mapRole);
 
       let startDate: string | undefined;
       let endDate: string | undefined;
@@ -385,6 +394,7 @@ export const accountingRouter = router({
         payrolls: rawPayrolls,
         startDate,
         endDate,
+        expenseMaps,
       });
 
       // Flatten lines for export

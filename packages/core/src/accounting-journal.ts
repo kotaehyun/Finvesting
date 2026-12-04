@@ -3,96 +3,63 @@
  * 더존 Smart A, 위하고(WEHAGO), 세무사랑 Pro 표준 연동 규격 지원
  */
 
+import { expenseFromChart, type AccountSubject } from "./chart-of-accounts";
+import type { ExpenseMapRule } from "./expense-account-map";
+import { matchExpenseAccount, txnCategoryKo } from "./expense-account-map";
+
 export type AccountSide = "debit" | "credit";
+export type { AccountSubject };
 
-export interface AccountSubject {
-  code: string;
-  name: string;
-  category: "asset" | "liability" | "equity" | "revenue" | "expense";
-}
+/** 지출 카테고리별 표준 계정과목 코드 판별. maps가 있으면 유저 매핑 우선(분류→가맹점→적요). 계정 이름은 코드표. */
+export function resolveExpenseAccountCode(
+  category?: string,
+  maps?: ExpenseMapRule[],
+  hints?: { merchant?: string; memo?: string },
+): { code: string; name: string } {
+  if (maps?.length) {
+    const mapped =
+      matchExpenseAccount(category, maps) ??
+      matchExpenseAccount(txnCategoryKo(category), maps) ??
+      matchExpenseAccount(hints?.merchant, maps) ??
+      matchExpenseAccount(hints?.memo, maps);
+    if (mapped) return mapped;
+  }
 
-/** 한국 표준 계정과목표 (일반전표 표준 매핑) */
-export const STANDARD_CHART_OF_ACCOUNTS: Record<string, AccountSubject> = {
-  // 자산 (100번대)
-  "101": { code: "101", name: "현금", category: "asset" },
-  "103": { code: "103", name: "보통예금", category: "asset" },
-  "104": { code: "104", name: "정기예적금", category: "asset" },
-  "107": { code: "107", name: "유가증권", category: "asset" },
-  "120": { code: "120", name: "미수금", category: "asset" },
-  "131": { code: "131", name: "선급금", category: "asset" },
-  "136": { code: "136", name: "선납세금", category: "asset" },
-
-  // 부채 (200번대)
-  "251": { code: "251", name: "외상매입금", category: "liability" },
-  "253": { code: "253", name: "미지급금(카드)", category: "liability" },
-  "254": { code: "254", name: "예수금", category: "liability" },
-  "260": { code: "260", name: "단기차입금", category: "liability" },
-
-  // 자본 (300번대)
-  "331": { code: "331", name: "자본금/인출금", category: "equity" },
-
-  // 수익 (400, 500, 900번대)
-  "401": { code: "401", name: "매출", category: "revenue" },
-  "501": { code: "501", name: "급여수익", category: "revenue" },
-  "903": { code: "903", name: "이자수익", category: "revenue" },
-  "904": { code: "904", name: "배당금수익", category: "revenue" },
-  "906": { code: "906", name: "유가증권처분이익", category: "revenue" },
-  "930": { code: "930", name: "잡이익", category: "revenue" },
-
-  // 비용 (800, 900번대 판관비 및 영업외비용)
-  "801": { code: "801", name: "급여", category: "expense" },
-  "811": { code: "811", name: "복리후생비", category: "expense" },
-  "812": { code: "812", name: "여비교통비", category: "expense" },
-  "813": { code: "813", name: "통신비", category: "expense" },
-  "814": { code: "814", name: "수도광열비", category: "expense" },
-  "815": { code: "815", name: "세금과공과", category: "expense" },
-  "816": { code: "816", name: "지급임차료", category: "expense" },
-  "819": { code: "819", name: "보험료", category: "expense" },
-  "824": { code: "824", name: "지급수수료", category: "expense" },
-  "830": { code: "830", name: "소모품비", category: "expense" },
-  "831": { code: "831", name: "도서인쇄비", category: "expense" },
-  "931": { code: "931", name: "이자비용", category: "expense" },
-  "960": { code: "960", name: "유가증권처분손실", category: "expense" },
-  "990": { code: "990", name: "잡손실", category: "expense" },
-};
-
-/** 지출 카테고리별 표준 계정과목 코드 판별 */
-export function resolveExpenseAccountCode(category?: string): { code: string; name: string } {
   const cat = (category || "").toLowerCase();
   if (cat.includes("식비") || cat.includes("외식") || cat.includes("카페") || cat.includes("음식") || cat === "food") {
-    return { code: "811", name: "복리후생비" };
+    return expenseFromChart("811");
   }
   if (cat.includes("교통") || cat.includes("대중교통") || cat.includes("주유") || cat.includes("택시") || cat === "transport") {
-    return { code: "812", name: "여비교통비" };
+    return expenseFromChart("812");
   }
   if (cat.includes("통신") || cat.includes("인터넷") || cat.includes("휴대폰") || cat === "telecom") {
-    return { code: "813", name: "통신비" };
+    return expenseFromChart("813");
   }
   if (cat.includes("관리비") || cat.includes("수도") || cat.includes("전기") || cat.includes("가스") || cat === "utility") {
-    return { code: "814", name: "수도광열비" };
+    return expenseFromChart("814");
   }
   if (cat.includes("세금") || cat.includes("과태료") || cat.includes("공과금") || cat === "tax") {
-    return { code: "815", name: "세금과공과" };
+    return expenseFromChart("815");
   }
   if (cat.includes("월세") || cat.includes("임차") || cat === "rent" || cat === "housing") {
-    return { code: "816", name: "지급임차료" };
+    return expenseFromChart("816");
   }
   if (cat.includes("보험") || cat === "insurance") {
-    return { code: "819", name: "보험료" };
+    return expenseFromChart("819");
   }
   if (cat.includes("수수료") || cat === "fee") {
-    return { code: "824", name: "지급수수료" };
+    return expenseFromChart("824");
   }
   if (cat.includes("도서") || cat.includes("교육") || cat.includes("학원") || cat === "education") {
-    return { code: "831", name: "도서인쇄비" };
+    return expenseFromChart("831");
   }
   if (cat.includes("이자") || cat === "interest") {
-    return { code: "931", name: "이자비용" };
+    return expenseFromChart("931");
   }
   if (cat.includes("쇼핑") || cat.includes("마트") || cat.includes("생활") || cat === "shopping" || cat === "living") {
-    return { code: "830", name: "소모품비" };
+    return expenseFromChart("830");
   }
-  return { code: "990", name: "잡손실" };
+  return expenseFromChart("990");
 }
 
 /** 결제 계좌/수단 및 금융기관별 반대계정 코드 및 세부계정명 판별 */
@@ -214,6 +181,8 @@ export interface BuildJournalParams {
   payrolls?: RawAccountingPayroll[];
   startDate?: string;
   endDate?: string;
+  /** 유저 비용계정 매핑. 있으면 지출 분개에 우선 적용. */
+  expenseMaps?: ExpenseMapRule[];
 }
 
 /**
@@ -239,7 +208,10 @@ export function buildJournalEntries(params: BuildJournalParams): JournalSummary 
 
       if (tx.type === "expense") {
         // 비용 발생 (차변: 비용 계정, 대변: 결제계좌/카드)
-        const expenseAcc = resolveExpenseAccountCode(tx.category);
+        const expenseAcc = resolveExpenseAccountCode(tx.category, params.expenseMaps, {
+          merchant: tx.merchant,
+          memo: tx.description,
+        });
         const expenseCounterparty = tx.merchant || "거래처미지정";
         lines.push({
           voucherNo: voucherCounter,
