@@ -3,9 +3,15 @@
 import { useMemo, useState } from "react";
 import {
   STANDARD_CHART_OF_ACCOUNTS,
+  expenseMapSourceLabel,
+  txnCategoryKo,
   type ExpenseMapRole,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
+
+function matchKeyLabel(key: string) {
+  return txnCategoryKo(key) ?? key;
+}
 
 const EXPENSE_OPTIONS = Object.values(STANDARD_CHART_OF_ACCOUNTS).filter((a) => a.category === "expense");
 
@@ -51,41 +57,46 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
 
   const title = business ? "비용계정 매핑" : "비용 항목 맞추기";
   const lead = business
-    ? "거래 분류·적요 키워드를 판관비·영업외비용 계정에 매핑합니다. 시드는 사업장 인격 기준이며, AI는 예시만 제안합니다."
+    ? "거래 분류·적요 키워드를 판관비·영업외비용 계정에 매핑합니다. 기본값은 사업장 인격 기준이며, AI는 예시만 제안합니다."
     : "쓴 돈 종류를 회계 항목 이름에 맞춥니다. 기본값을 넣고, AI 예시를 고른 뒤 고치거나 지울 수 있습니다.";
 
   return (
     <div className="erp-panel expense-map-panel">
-      <div className="expense-map-toolbar">
-        <h3 style={{ margin: 0 }}>{title}</h3>
-        <div className="expense-map-roles" role="group" aria-label="사업장 인격">
-          {(["personal", "business", "corporation"] as ExpenseMapRole[]).map((r) => (
+      <div className="expense-map-head">
+        <h3>{title}</h3>
+        <div className="expense-map-toolbar">
+          <div className="expense-map-roles" role="group" aria-label="사업장 인격">
+            {(["personal", "business", "corporation"] as ExpenseMapRole[]).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={role === r ? "on" : ""}
+                aria-pressed={role === r}
+                onClick={() => onRoleChange(r)}
+              >
+                {business ? ROLE_LABEL[r].biz : ROLE_LABEL[r].easy}
+              </button>
+            ))}
+          </div>
+          <div className="expense-map-tools">
             <button
-              key={r}
               type="button"
-              className={role === r ? "on" : ""}
-              aria-pressed={role === r}
-              onClick={() => onRoleChange(r)}
+              className="quiet"
+              disabled={seed.isPending}
+              onClick={() => seed.mutate({ businessRole: role })}
             >
-              {business ? ROLE_LABEL[r].biz : ROLE_LABEL[r].easy}
+              {seed.isPending ? "채우는 중…" : "기본값 넣기"}
             </button>
-          ))}
+            <button
+              type="button"
+              className="quiet"
+              disabled={aiSuggest.isPending}
+              onClick={() => aiSuggest.mutate({ businessRole: role })}
+            >
+              {aiSuggest.isPending ? "분석 중…" : "AI 예시 보기"}
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          disabled={seed.isPending}
-          onClick={() => seed.mutate({ businessRole: role })}
-        >
-          {seed.isPending ? "채우는 중…" : business ? "시드 채우기" : "기본값 넣기"}
-        </button>
-        <button
-          type="button"
-          className="primary"
-          disabled={aiSuggest.isPending}
-          onClick={() => aiSuggest.mutate({ businessRole: role })}
-        >
-          {aiSuggest.isPending ? "분석 중…" : business ? "AI 비용항목 예시" : "AI로 예시 보기"}
-        </button>
       </div>
       <p className="erp-hint">{lead}</p>
       {seed.data != null && (
@@ -106,23 +117,24 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
             <table className="erp-grid">
               <thead>
                 <tr>
-                  <th>{business ? "매칭키" : "찾을 말"}</th>
+                  <th>찾을 말</th>
                   <th>{business ? "계정" : "항목"}</th>
                   <th>설명</th>
-                  <th />
+                  <th className="expense-map-col-act">작업</th>
                 </tr>
               </thead>
               <tbody>
                 {aiSuggest.data.suggestions.map((s) => (
                   <tr key={`${s.matchKey}-${s.accountCode}`}>
-                    <td className="ro">{s.matchKey}</td>
+                    <td className="ro">{matchKeyLabel(s.matchKey)}</td>
                     <td className="ro">
                       {s.accountCode} {s.accountName}
                     </td>
                     <td className="ro">{s.note ?? "—"}</td>
-                    <td>
+                    <td className="expense-map-actions">
                       <button
                         type="button"
+                        className="quiet"
                         disabled={create.isPending}
                         onClick={() =>
                           create.mutate({
@@ -163,8 +175,8 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
         <input
           value={matchKey}
           onChange={(e) => setMatchKey(e.target.value)}
-          placeholder={business ? "매칭키 (예: 클라우드)" : "찾을 말 (예: 커피)"}
-          aria-label="매칭키"
+          placeholder="찾을 말 (예: 클라우드, 커피)"
+          aria-label="찾을 말"
         />
         <select
           value={accountCode}
@@ -185,18 +197,18 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
 
       {list.isLoading && <p className="erp-hint">불러오는 중…</p>}
       {list.data && list.data.items.length === 0 && (
-        <p className="erp-hint">매핑이 없습니다. 시드 또는 AI 예시를 쓰세요.</p>
+        <p className="erp-hint">매핑이 없습니다. 기본값 또는 AI 예시를 쓰세요.</p>
       )}
       {list.data && list.data.items.length > 0 && (
         <div className="table-wrap">
           <table className="erp-grid">
             <thead>
               <tr>
-                <th>{business ? "매칭키" : "찾을 말"}</th>
+                <th>찾을 말</th>
                 <th>{business ? "계정코드·과목" : "항목"}</th>
                 <th>출처</th>
-                <th>정렬</th>
-                <th />
+                <th className="num">정렬</th>
+                <th className="expense-map-col-act">작업</th>
               </tr>
             </thead>
             <tbody>
@@ -206,9 +218,9 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
                   <tr key={row.id}>
                     <td className="ro">
                       {editing ? (
-                        <input value={editKey} onChange={(e) => setEditKey(e.target.value)} aria-label="매칭키 수정" />
+                        <input value={editKey} onChange={(e) => setEditKey(e.target.value)} aria-label="찾을 말 수정" />
                       ) : (
-                        row.matchKey
+                        matchKeyLabel(row.matchKey)
                       )}
                     </td>
                     <td className="ro">
@@ -224,11 +236,11 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
                         `${row.accountCode} ${row.accountName}`
                       )}
                     </td>
-                    <td className="ro">{row.source}</td>
+                    <td className="ro">{expenseMapSourceLabel(row.source)}</td>
                     <td className="ro num">{row.sort}</td>
                     <td className="expense-map-actions">
                       {editing ? (
-                        <>
+                        <div className="expense-map-act-group" role="group" aria-label="수정 확정">
                           <button
                             type="button"
                             className="primary"
@@ -246,14 +258,15 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
                           >
                             저장
                           </button>
-                          <button type="button" onClick={() => setEditingId(null)}>
+                          <button type="button" className="quiet" onClick={() => setEditingId(null)}>
                             취소
                           </button>
-                        </>
+                        </div>
                       ) : (
-                        <>
+                        <div className="expense-map-act-group" role="group" aria-label="행 작업">
                           <button
                             type="button"
+                            className="quiet"
                             onClick={() => {
                               setEditingId(row.id);
                               setEditKey(row.matchKey);
@@ -264,6 +277,7 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
                           </button>
                           <button
                             type="button"
+                            className="danger"
                             disabled={remove.isPending}
                             onClick={() => {
                               if (confirm("이 매핑을 삭제할까요?")) remove.mutate({ id: row.id });
@@ -271,7 +285,7 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
                           >
                             삭제
                           </button>
-                        </>
+                        </div>
                       )}
                     </td>
                   </tr>

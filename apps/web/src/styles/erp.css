@@ -1914,7 +1914,161 @@
   align-items: start;
 }
 .journal-list { min-width: 0; }
-.journal-list .erp-grid tr { cursor: pointer; }
+.journal-list .erp-grid tbody tr { cursor: pointer; }
+.journal-list .erp-grid tfoot tr { cursor: default; }
+.journal-list .erp-grid tbody tr.row-unbalanced td {
+  background: color-mix(in srgb, #b91c1c 10%, var(--erp-cell));
+}
+.journal-list .erp-grid tbody tr.row-unbalanced.sel td,
+.journal-list .erp-grid tbody tr.row-unbalanced.on td {
+  background: color-mix(in srgb, #b91c1c 18%, var(--erp-sel));
+  outline: 1px solid color-mix(in srgb, #b91c1c 55%, transparent);
+}
+.journal-find-panel {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, #b91c1c 45%, var(--erp-line));
+  border-left: 3px solid #b91c1c;
+  background: color-mix(in srgb, #b91c1c 8%, var(--erp-cell));
+  border-radius: 2px;
+}
+.journal-find-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+.journal-find-title em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--erp-label);
+}
+.journal-find-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 160px;
+  overflow: auto;
+}
+.journal-find-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 48px 88px minmax(64px, 0.8fr) minmax(0, 1.4fr) auto;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 8px;
+  border-radius: 2px;
+  border: 1px solid var(--erp-line);
+  background: var(--erp-cell);
+  color: inherit;
+  cursor: pointer;
+}
+.journal-find-list button:hover { border-color: #b91c1c; }
+.journal-find-list button.on {
+  border-color: #b91c1c;
+  background: color-mix(in srgb, #b91c1c 12%, var(--erp-sel));
+}
+.journal-find-list .memo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--erp-label);
+}
+.journal-find-list .gap.bad {
+  font-weight: 700;
+  color: #b91c1c;
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  .journal-list .erp-grid tbody tr.row-unbalanced td {
+    background: color-mix(in srgb, #f87171 12%, var(--erp-cell));
+  }
+  .journal-find-panel {
+    border-color: color-mix(in srgb, #f87171 50%, #2a3544);
+    border-left-color: #f87171;
+    background: color-mix(in srgb, #f87171 10%, var(--erp-cell));
+  }
+  .journal-find-title { color: #f87171; }
+  .journal-find-list .gap.bad { color: #f87171; }
+  .journal-find-list button.on {
+    border-color: #f87171;
+    background: color-mix(in srgb, #f87171 14%, var(--erp-sel));
+  }
+}
+.journal-list .journal-total-row td {
+  font-weight: 700;
+  border-top: 2px solid var(--erp-navy);
+}
+.journal-list .journal-total-row.is-balanced td {
+  background: color-mix(in srgb, #15803d 12%, var(--erp-head));
+  border-top-color: #15803d;
+}
+.journal-list .journal-total-row.is-unbalanced td {
+  background: color-mix(in srgb, #b91c1c 12%, var(--erp-head));
+  border-top-color: #b91c1c;
+}
+.journal-list .journal-total-row em {
+  font-style: normal;
+  font-weight: 700;
+}
+.journal-list .journal-total-row em.ok,
+.journal-list .journal-balance-chip.ok { color: #15803d; }
+.journal-list .journal-total-row em.bad,
+.journal-list .journal-balance-chip.bad { color: #b91c1c; }
+.journal-list .journal-balance-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+button.journal-balance-chip {
+  cursor: pointer;
+}
+button.journal-balance-chip:hover {
+  filter: brightness(1.08);
+}
+.journal-list .journal-balance-chip.ok {
+  background: color-mix(in srgb, #15803d 16%, transparent);
+}
+.journal-list .journal-balance-chip.bad {
+  background: color-mix(in srgb, #b91c1c 16%, transparent);
+}
+.journal-list .journal-total-row .debit { color: var(--erp-navy); }
+.journal-list .journal-total-row .credit { color: #0f766e; }
+@media (prefers-color-scheme: dark) {
+  .journal-list .journal-total-row.is-balanced td {
+    background: color-mix(in srgb, #4ade80 14%, var(--erp-head));
+    border-top-color: #4ade80;
+  }
+  .journal-list .journal-total-row.is-unbalanced td {
+    background: color-mix(in srgb, #f87171 14%, var(--erp-head));
+    border-top-color: #f87171;
+  }
+  .journal-list .journal-total-row em.ok,
+  .journal-list .journal-balance-chip.ok { color: #4ade80; }
+  .journal-list .journal-total-row em.bad,
+  .journal-list .journal-balance-chip.bad { color: #f87171; }
+  .journal-list .journal-balance-chip.ok {
+    background: color-mix(in srgb, #4ade80 18%, transparent);
+  }
+  .journal-list .journal-balance-chip.bad {
+    background: color-mix(in srgb, #f87171 18%, transparent);
+  }
+  .journal-list .journal-total-row .debit { color: #93c5fd; }
+  .journal-list .journal-total-row .credit { color: #5eead4; }
+}
 .journal-detail {
   background: var(--erp-cell);
   border: 1px solid var(--erp-line);
@@ -1930,6 +2084,13 @@
   border-bottom: 1px solid var(--erp-line);
 }
 .journal-detail .erp-hint { margin: 8px 10px; }
+.journal-detail .journal-detail-unbalanced {
+  color: #b91c1c;
+  font-weight: 600;
+}
+@media (prefers-color-scheme: dark) {
+  .journal-detail .journal-detail-unbalanced { color: #f87171; }
+}
 .journal-detail .erp-grid { margin: 0; }
 .journal-detail td:first-child,
 .journal-detail td.num { white-space: nowrap; }
@@ -1944,6 +2105,10 @@
 @media (max-width: 900px) {
   .journal-split { grid-template-columns: 1fr; }
   .journal-export { margin-left: 0; }
+  .journal-find-list button {
+    grid-template-columns: 40px 72px 1fr;
+  }
+  .journal-find-list .memo { grid-column: 1 / -1; }
 }
 
 /* 기업 숫자. 종목·필터는 본문 칩. 비즈니스 셸이 .erp-menu를 가린다. 흰 삼각 칸을 쓰지 않는다. */
@@ -2059,25 +2224,76 @@
 .ye-compare thead th { font-size: 12px; color: var(--muted, #5c6470); }
 
 
-/* 비용계정 매핑 패널 */
+/* 비용계정 매핑 패널 — 역할 칩·조용한 툴·행 액션(전역 button 파란 채움 덮음) */
 .expense-map-panel { margin: 0 12px 12px; padding: 10px 12px 12px; }
+.expense-map-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+.expense-map-head h3 { margin: 0; font-size: 14px; color: var(--erp-navy); }
 .expense-map-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+  gap: 8px 12px;
 }
-.expense-map-roles { display: flex; flex-wrap: wrap; gap: 4px; }
+.expense-map-roles,
+.expense-map-tools { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.expense-map-tools { margin-left: auto; }
+.expense-map-roles button,
+.expense-map-tools button.quiet,
+.expense-map-form button.primary,
+.expense-map-actions button {
+  height: auto;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 4px 10px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.expense-map-roles button {
+  background: var(--erp-toolbar);
+  color: inherit;
+  border: 1px solid var(--erp-line);
+}
 .expense-map-roles button.on {
   background: var(--erp-navy);
   color: #fff;
   border-color: var(--erp-navy);
 }
+.expense-map-tools button.quiet,
+.expense-map-actions button.quiet {
+  background: var(--erp-cell);
+  color: inherit;
+  border: 1px solid var(--erp-line);
+}
+.expense-map-tools button.quiet:hover:not(:disabled),
+.expense-map-actions button.quiet:hover:not(:disabled) {
+  border-color: var(--erp-navy);
+  color: var(--erp-navy);
+  background: var(--erp-sel);
+}
+.expense-map-form button.primary,
+.expense-map-actions button.primary {
+  background: var(--erp-navy);
+  color: #fff;
+  border: 1px solid var(--erp-navy);
+}
+.expense-map-form button.primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.expense-map-actions button.danger {
+  background: var(--erp-cell);
+  color: var(--tone-danger, #b91c1c);
+  border: 1px solid color-mix(in srgb, var(--tone-danger, #b91c1c) 45%, var(--erp-line));
+}
+.expense-map-actions button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone-danger, #b91c1c) 12%, var(--erp-cell));
+  border-color: var(--tone-danger, #b91c1c);
+}
 .expense-map-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   margin: 10px 0;
   align-items: center;
 }
@@ -2092,8 +2308,52 @@
   background: var(--erp-cell);
   color: inherit;
   border-radius: 2px;
+  min-height: 28px;
 }
-.expense-map-actions { white-space: nowrap; }
-.expense-map-actions button { margin-right: 4px; }
+.expense-map-form input { flex: 1 1 140px; min-width: 120px; max-width: 280px; }
+.expense-map-form select { flex: 1 1 180px; min-width: 160px; max-width: 320px; }
+.expense-map-col-act { width: 1%; white-space: nowrap; text-align: right; }
+.expense-map-actions { white-space: nowrap; text-align: right; vertical-align: middle; }
+.expense-map-act-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: center;
+  justify-content: flex-end;
+}
 .expense-map-suggest { margin: 8px 0 12px; }
 .expense-map-panel .warn { color: var(--tone-warn, #ca8a04); }
+@media (prefers-color-scheme: dark) {
+  .expense-map-head h3 { color: var(--erp-on-navy, #e6e8eb); }
+  .expense-map-roles button {
+    background: #1a2330;
+    border-color: #2a3544;
+    color: #e6e8eb;
+  }
+  .expense-map-roles button.on {
+    background: var(--erp-navy);
+    color: #fff;
+    border-color: var(--erp-navy);
+  }
+  .expense-map-tools button.quiet,
+  .expense-map-actions button.quiet {
+    background: #1a2330;
+    border-color: #3a4452;
+    color: #e6e8eb;
+  }
+  .expense-map-tools button.quiet:hover:not(:disabled),
+  .expense-map-actions button.quiet:hover:not(:disabled) {
+    background: #243044;
+    border-color: #7dd3fc;
+    color: #7dd3fc;
+  }
+  .expense-map-actions button.danger {
+    background: #1a2330;
+    color: #f87171;
+    border-color: color-mix(in srgb, #f87171 55%, #3a4452);
+  }
+  .expense-map-actions button.danger:hover:not(:disabled) {
+    background: color-mix(in srgb, #f87171 14%, #1a2330);
+    border-color: #f87171;
+  }
+}

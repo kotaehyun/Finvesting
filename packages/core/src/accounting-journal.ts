@@ -5,18 +5,25 @@
 
 import { expenseFromChart, type AccountSubject } from "./chart-of-accounts";
 import type { ExpenseMapRule } from "./expense-account-map";
-import { matchExpenseAccount } from "./expense-account-map";
+import { matchExpenseAccount, txnCategoryKo } from "./expense-account-map";
 
 export type AccountSide = "debit" | "credit";
 export type { AccountSubject };
 
-/** 지출 카테고리별 표준 계정과목 코드 판별. maps가 있으면 유저 매핑 우선. 계정 이름은 코드표. */
+/** 지출 카테고리별 표준 계정과목 코드 판별. maps가 있으면 유저 매핑 우선(분류→가맹점→적요). 계정 이름은 코드표. */
 export function resolveExpenseAccountCode(
   category?: string,
   maps?: ExpenseMapRule[],
+  hints?: { merchant?: string; memo?: string },
 ): { code: string; name: string } {
-  const mapped = maps?.length ? matchExpenseAccount(category, maps) : null;
-  if (mapped) return mapped;
+  if (maps?.length) {
+    const mapped =
+      matchExpenseAccount(category, maps) ??
+      matchExpenseAccount(txnCategoryKo(category), maps) ??
+      matchExpenseAccount(hints?.merchant, maps) ??
+      matchExpenseAccount(hints?.memo, maps);
+    if (mapped) return mapped;
+  }
 
   const cat = (category || "").toLowerCase();
   if (cat.includes("식비") || cat.includes("외식") || cat.includes("카페") || cat.includes("음식") || cat === "food") {
@@ -201,7 +208,10 @@ export function buildJournalEntries(params: BuildJournalParams): JournalSummary 
 
       if (tx.type === "expense") {
         // 비용 발생 (차변: 비용 계정, 대변: 결제계좌/카드)
-        const expenseAcc = resolveExpenseAccountCode(tx.category, params.expenseMaps);
+        const expenseAcc = resolveExpenseAccountCode(tx.category, params.expenseMaps, {
+          merchant: tx.merchant,
+          memo: tx.description,
+        });
         const expenseCounterparty = tx.merchant || "거래처미지정";
         lines.push({
           voucherNo: voucherCounter,

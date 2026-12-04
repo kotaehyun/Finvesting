@@ -65,6 +65,10 @@ Get-Content packages\db\seed\001_default_user.sql | docker exec -i finvesting-db
 docker cp packages/db/seed/002_sample_profile.sql finvesting-db:/tmp/002_sample_profile.sql
 docker exec finvesting-db psql -U finvesting -d finvesting -f /tmp/002_sample_profile.sql
 
+# 회계전표 인격(개인·개인사업·법인) 예시 거래·비용매핑
+docker cp packages/db/seed/004_accounting_role_examples.sql finvesting-db:/tmp/004_accounting_role_examples.sql
+docker exec finvesting-db psql -U finvesting -d finvesting -f /tmp/004_accounting_role_examples.sql
+
 # DB GUI 확인 (선택)
 pnpm db:studio
 ```

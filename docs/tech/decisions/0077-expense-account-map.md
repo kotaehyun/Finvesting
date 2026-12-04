@@ -13,7 +13,7 @@
 1. 테이블 `expense_account_maps`(userId, businessRole personal|business|corporation, matchKey, accountCode, accountName, sort, source seed|user|ai).
 2. 분개 시 유저 맵 우선, 없으면 코드표 기반 fallback(`resolveExpenseAccountCode`).
 3. 계정과목표는 `packages/core/data/accounting/chart-douzone.json`(source·checkedAt·verifiedBy). 판관비 코드는 더존 Smart A 확인 전 기존 값 유지.
-4. 인격별 시드는 빈 키만 채움. personal 시드는 빈 배열. AI는 예시 JSON만·20초 제한·「추가」로 저장.
+4. 인격별 시드는 txn_category·적요 키를 채움. personal=가계(구독→통신비), business/corporation=사업(구독·클라우드→지급수수료). 법인 「접대」는 더존 확인 전 복리후생비. AI는 예시 JSON만·20초 제한·「추가」로 저장. 로컬 예시 거래는 `packages/db/seed/004_accounting_role_examples.sql`.
 5. UI는 `/accounting` 패널(기본 닫힘). 일반 「더 보기」에는 넣지 않음(ADR 0074).
 6. 손익·현금흐름 커스텀·투자 차트 도구는 후속 단계.
 

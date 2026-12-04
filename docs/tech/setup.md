@@ -161,8 +161,12 @@ Get-Content packages\db\seed\001_default_user.sql | docker exec -i finvesting-db
 # (선택) 프로필 및 패널 샘플 데이터 시딩
 docker cp packages/db/seed/002_sample_profile.sql finvesting-db:/tmp/002_sample_profile.sql
 docker exec finvesting-db psql -U finvesting -d finvesting -f /tmp/002_sample_profile.sql
+# (선택) 회계전표 인격별 예시 거래·비용매핑
+docker cp packages/db/seed/004_accounting_role_examples.sql finvesting-db:/tmp/004_accounting_role_examples.sql
+docker exec finvesting-db psql -U finvesting -d finvesting -f /tmp/004_accounting_role_examples.sql
 pnpm dev:web
 ```
+> 호스트 `localhost:5432`가 컨테이너와 다른 인스턴스일 수 있다. 앱이 보는 DB에 시드하려면 `psql "$DATABASE_URL" -f packages/db/seed/004_accounting_role_examples.sql` 또는 node로 SQL을 실행한다.
 DB 데이터는 맥북과 공유되지 않으므로 윈도우는 빈 DB로 시작한다.
 
 ## 전체 명령어 레퍼런스

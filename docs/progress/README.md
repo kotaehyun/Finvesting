@@ -2,6 +2,86 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-04 — 전표 불일치 자동 찾기 (`feat/expense-account-map`, Cursor)
+**한 일**
+- 총액 불일치 시 원인 전표 목록·차액 표시, 가장 큰 차액으로 자동 이동·행 강조
+- 합계 「불일치 · 찾기」로 재점프
+
+**다음 할 일**
+1. 지시 시 push·머지
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-12-04 — 전표 총액합계 행 (`feat/expense-account-map`, Cursor)
+**한 일**
+- `/accounting` 전표 표 하단 tfoot: 차변·대변 총액 + 일치/불일치(차액)
+
+**다음 할 일**
+1. 지시 시 push·머지
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-12-04 — 비즈 전표 차변·대변 용어 (`feat/expense-account-map`, Cursor)
+**한 일**
+- `/accounting` 비즈니스: KPI·표·상세의 들어옴/나감 → 차변/대변. 대차평형·일치 문구. 일반은 쉬운 말 유지
+
+**다음 할 일**
+1. 지시 시 push·머지
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-12-04 — 비용매핑·시드 한글화 (`feat/expense-account-map`, Cursor)
+**한 일**
+- 매칭키·출처 화면 한글(기본값/직접/AI). 시드 키 food→식비 등 한글 전용
+- 분개는 txn enum→한글 키로 연결. DB 004 시드 재적용
+
+**다음 할 일**
+1. 더존 접대비 코드 확인
+2. 지시 시 push·머지
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-12-04 — 인격별 전표 예시 시드 (`feat/expense-account-map`, Cursor)
+**한 일**
+- `EXPENSE_MAP_SEEDS` personal·business·corporation 채움(구독 personal=813 / 사업·법인=824)
+- 분개 매칭에 가맹점·적요 힌트. 시드 SQL `004_accounting_role_examples.sql` + 로컬 DB 적용
+- preview: personal 구독→통신비, business/corp→지급수수료 확인(전표 26건)
+
+**다음 할 일**
+1. 더존 접대비 코드 확인
+2. 지시 시 push·머지
+
+**막힌 것**
+- 호스트 `localhost:5432`와 `docker exec finvesting-db`가 다른 PG일 수 있음 → 앱 DB에 직접 시드
+
+---
+
+## 2026-12-04 — 비용매핑 수정·삭제·툴바 정리 (`feat/expense-account-map`, Cursor)
+**한 일**
+- `/accounting` 비용계정 매핑: 인격 칩·시드/AI quiet, 행 수정 quiet·삭제 danger, 저장 primary·취소 quiet
+- 전역 `button` 파란 채움 덮어 ERP 밀도 맞춤(`erp.css` `.expense-map-*`). 비즈 다크에서 확인
+
+**다음 할 일**
+1. 더존 코드표 확인 후 반영
+2. 지시 시 push·머지
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-04 — 리뷰 M1~M9 (`feat/expense-account-map`, Cursor)
 **한 일**
 - M2: ADR 0050 비용매핑만 재개. 0077 머리·0050 언급
