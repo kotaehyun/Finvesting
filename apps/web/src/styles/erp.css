@@ -2059,8 +2059,9 @@ button.journal-balance-chip:hover {
 .journal-list .journal-balance-chip.bad {
   background: color-mix(in srgb, var(--erp-bad) 16%, transparent);
 }
-.journal-list .journal-total-row .debit { color: var(--erp-debit-ink); }
-.journal-list .journal-total-row .credit { color: var(--erp-credit-ink); }
+/* .erp.wehago .erp-grid td 글자색보다 우선해야 한다 */
+.journal-list .erp-grid .journal-total-row td.debit { color: var(--erp-debit-ink); }
+.journal-list .erp-grid .journal-total-row td.credit { color: var(--erp-credit-ink); }
 .journal-detail {
   background: var(--erp-cell);
   border: 1px solid var(--erp-line);
