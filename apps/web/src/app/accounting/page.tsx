@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { buildYearChoices, seoulTodayYear, type ExpenseMapRole } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
+import { EASY } from "@/lib/easy-terms";
 import { useUiMode } from "@/lib/ui-mode";
 import { ExpenseMapPanel } from "./expense-map-panel";
 
@@ -159,22 +160,22 @@ export default function AccountingPage() {
   ].join(" · ");
 
   /** 비즈니스=복식 전문용어, 일반=쉬운 말 */
-  const debitLabel = business ? "차변" : "들어옴";
-  const creditLabel = business ? "대변" : "나감";
-  const debitCol = business ? "차변" : "들어온 쪽";
-  const creditCol = business ? "대변" : "나간 쪽";
+  const debitLabel = business ? "차변" : EASY.debitEasy;
+  const creditLabel = business ? "대변" : EASY.creditEasy;
+  const debitCol = debitLabel;
+  const creditCol = creditLabel;
   const balancedMsg = business
     ? "차변과 대변이 일치합니다."
-    : "들어온 쪽과 나간 쪽이 같습니다.";
+    : `${EASY.debitEasy}과 ${EASY.creditEasy}이 같습니다.`;
   const unbalancedMsg = business
     ? "차변과 대변이 일치하지 않습니다."
-    : "들어온 쪽과 나간 쪽이 다릅니다.";
+    : `${EASY.debitEasy}과 ${EASY.creditEasy}이 다릅니다.`;
   const lead = business
     ? "거래·배당·주식·급여를 복식 전표로 맞춥니다. 파일은 고른 월의 전부입니다. 위 종류 버튼은 화면만 거릅니다."
-    : "들어온 돈과 나간 돈을 한 장(전표)으로 맞춰 둔 기록입니다. 파일은 고른 월의 전부입니다. 위 종류 버튼은 화면만 거릅니다.";
+    : `돈이 ${EASY.creditEasy}과 ${EASY.debitEasy}을 한 장(전표)으로 맞춰 둔 기록입니다. 파일은 고른 월의 전부입니다. 위 종류 버튼은 화면만 거릅니다.`;
   const detailHint = business
     ? "한 줄을 누르면 오른쪽에 차변·대변 분개가 나옵니다."
-    : "한 줄을 누르면 오른쪽에 들어옴·나감이 나옵니다.";
+    : `한 줄을 누르면 오른쪽에 ${EASY.debitEasy}·${EASY.creditEasy}이 나옵니다.`;
 
   return (
     <div className="erp wehago journal-page">
@@ -329,11 +330,11 @@ export default function AccountingPage() {
                       {journal.difference > 0
                         ? business
                           ? ` (${debitLabel} 초과)`
-                          : " (들어온 쪽 큼)"
+                          : ` (${debitLabel} 큼)`
                         : journal.difference < 0
                           ? business
                             ? ` (${creditLabel} 초과)`
-                            : " (나간 쪽 큼)"
+                            : ` (${creditLabel} 큼)`
                           : ""}
                     </em>
                   </p>
@@ -346,12 +347,8 @@ export default function AccountingPage() {
                             ? "차·대변 불명"
                             : "차이 불명"
                           : e.gap > 0
-                            ? business
-                              ? `${debitLabel} +${won(e.gap)}`
-                              : `들어옴 +${won(e.gap)}`
-                            : business
-                              ? `${creditLabel} +${won(-e.gap)}`
-                              : `나감 +${won(-e.gap)}`;
+                            ? `${debitLabel} +${won(e.gap)}`
+                            : `${creditLabel} +${won(-e.gap)}`;
                       return (
                         <li key={e.voucherNo}>
                           <button
