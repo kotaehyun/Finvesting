@@ -16,7 +16,7 @@
 
 | 항목 | 방법 | 결과 | 승인 여부 |
 |---|---|---|---|
-| `feat/expense-account-map` push | `git push -u origin feat/expense-account-map` | 성공 | 같은 대화에서 사용자 지시 「2번 진행」(2번 = push·dev 머지)으로 실행. 사용자 최종 확인 대기(리뷰 X4) |
+| `feat/expense-account-map` push | `git push -u origin feat/expense-account-map` | 성공 | 승인함. 12-04 17:28 Cursor 목록 "2. push / dev 머지" → 17:36 사용자 「2번 진행」(대화 기록으로 12-06 확인, 리뷰 X4) |
 | `dev` 머지·push | `merge --no-ff` → `82b8a7f`, 기록 `55f2fdc`·`0470b50`, `git push origin dev` (12-04 17:37) | 성공 | 위와 같음 |
 | 라이트·다크 전환 | 12-06 `fix/review-1206`에서 CDP `prefers-color-scheme` 에뮬레이션, 일반·비즈니스 각각 | 토큰 값이 라이트·다크로 바뀜. [2026-12-06 기록](./2026-12-06-cursor.md) | — |
 
