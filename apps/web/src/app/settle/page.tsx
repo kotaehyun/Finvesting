@@ -34,14 +34,15 @@ const rateOrDash = (v: unknown) => {
 
 const SETTLE_CAT_COLS = [
   { key: "label", title: "분류", sortable: true },
-  { key: "current", title: "당월", sortable: true, numeric: true, format: wonOrDash },
-  { key: "prev", title: "전월", sortable: true, numeric: true, format: wonOrDash },
-  { key: "yearAgo", title: "전년동월", sortable: true, numeric: true, format: wonOrDash },
+  { key: "current", title: "당월", sortable: true, numeric: true, csv: "int" as const, format: wonOrDash },
+  { key: "prev", title: "전월", sortable: true, numeric: true, csv: "int" as const, format: wonOrDash },
+  { key: "yearAgo", title: "전년동월", sortable: true, numeric: true, csv: "int" as const, format: wonOrDash },
   {
     key: "delta",
     title: "증감",
     sortable: true,
     numeric: true,
+    csv: "int" as const,
     format: (v: unknown) => (v == null ? "—" : signedWon(Number(v))),
     cellClass: (v: unknown) => (v == null ? undefined : pnlTone(Number(v))),
   },
@@ -53,7 +54,7 @@ const SETTLE_CAT_COLS = [
     format: rateOrDash,
     cellClass: (v: unknown) => (v == null ? undefined : pnlTone(Number(v))),
   },
-  { key: "count", title: "건수", sortable: true, numeric: true },
+  { key: "count", title: "건수", sortable: true, numeric: true, csv: "int" as const },
 ];
 
 export default function SettlePage() {

@@ -44,15 +44,23 @@ describe("buildDataTableCsv", () => {
     );
     expect(csv).toContain('"a,b"');
   });
-  it("숫자 열은 원값·비율은 소수", () => {
+  it("decimal은 값 그대로, int는 반올림 정수", () => {
     const csv = buildDataTableCsv(
       [
-        { key: "amt", title: "금액", numeric: true },
+        { key: "qty", title: "수량", numeric: true },
         { key: "rate", title: "비율", numeric: true },
+        { key: "amt", title: "금액", numeric: true, csv: "int" },
       ],
-      [{ amt: 1_632_870.4, rate: 0.282 }],
+      [{ qty: 1.5, rate: 1.25, amt: 1_632_870.4 }],
     );
-    expect(csv).toContain("1632870,0.282");
+    expect(csv).toContain("1.5,1.25,1632870");
+  });
+  it("numeric 기본 csv는 decimal", () => {
+    const csv = buildDataTableCsv(
+      [{ key: "n", title: "값", numeric: true }],
+      [{ n: 1.5 }],
+    );
+    expect(csv).toContain("1.5");
   });
   it("문자 열 수식 주입 방지", () => {
     const csv = buildDataTableCsv(

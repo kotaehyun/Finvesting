@@ -561,6 +561,11 @@
   --erp-toolbar: #eef2f6;
   --erp-cell: #ffffff;
   --erp-label: #334155;
+  --erp-on-navy: #f4f7fb;
+  --erp-ok: #15803d;
+  --erp-bad: #b91c1c;
+  --erp-debit-ink: var(--erp-navy);
+  --erp-credit-ink: #0f766e;
   color-scheme: light;
   display: flex;
   flex-direction: column;
@@ -728,6 +733,8 @@
   .erp {
     --erp-navy: #1b3354; --erp-navy-2: #243044; --erp-line: #3a4452; --erp-head: #243044; --erp-sel: #1e3a5f;
     --erp-toolbar: #1a222d; --erp-cell: #141a22; --erp-label: #e2e8f0;
+    --erp-on-navy: #e8eef6; --erp-ok: #4ade80; --erp-bad: #f87171;
+    --erp-debit-ink: #93c5fd; --erp-credit-ink: #5eead4;
     background: #0f141b; color: #e6e8eb;
     color-scheme: dark;
   }
@@ -856,6 +863,11 @@
   --erp-toolbar: #eef4f8;
   --erp-cell: #ffffff;
   --erp-label: #0a3d62;
+  --erp-on-navy: #f4f7fb;
+  --erp-ok: #15803d;
+  --erp-bad: #b91c1c;
+  --erp-debit-ink: var(--erp-navy);
+  --erp-credit-ink: #0f766e;
   background: #dce6ee;
   color: #1a2332;
   color-scheme: light;
@@ -903,6 +915,11 @@
     --erp-toolbar: #1a222d;
     --erp-cell: #141a22;
     --erp-label: #e2e8f0;
+    --erp-on-navy: #e8eef6;
+    --erp-ok: #4ade80;
+    --erp-bad: #f87171;
+    --erp-debit-ink: #93c5fd;
+    --erp-credit-ink: #5eead4;
     background: #0f141b;
     color: #e6e8eb;
     color-scheme: dark;
@@ -1879,6 +1896,19 @@
 .journal-month select { width: 88px; }
 .journal-export { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .journal-export .erp-hint { margin: 0; }
+.journal-export select { width: auto; }
+.journal-export-warn {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--erp-label);
+  border: 1px solid color-mix(in srgb, var(--tone-warn) 55%, var(--erp-line));
+  border-left: 3px solid var(--tone-warn);
+  background: color-mix(in srgb, var(--tone-warn) 12%, var(--erp-cell));
+  border-radius: 2px;
+}
 .journal-sources { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; }
 .journal-page .journal-sources button {
   height: auto; align-self: center;
@@ -1886,7 +1916,7 @@
   border-radius: 2px; padding: 6px 12px; font-size: 13px; line-height: 1.3;
 }
 .journal-page .journal-sources button.on {
-  background: var(--erp-navy); color: #fff; border-color: var(--erp-navy);
+  background: var(--erp-navy); color: var(--erp-on-navy); border-color: var(--erp-navy);
 }
 /* 업무 책상: 왼쪽 .erp-menu 대신 본문 칩 (셸과 이중 세로 메뉴 방지) */
 .erp-desk-body { grid-template-columns: 1fr !important; }
@@ -1917,26 +1947,26 @@
 .journal-list .erp-grid tbody tr { cursor: pointer; }
 .journal-list .erp-grid tfoot tr { cursor: default; }
 .journal-list .erp-grid tbody tr.row-unbalanced td {
-  background: color-mix(in srgb, #b91c1c 10%, var(--erp-cell));
+  background: color-mix(in srgb, var(--erp-bad) 10%, var(--erp-cell));
 }
 .journal-list .erp-grid tbody tr.row-unbalanced.sel td,
 .journal-list .erp-grid tbody tr.row-unbalanced.on td {
-  background: color-mix(in srgb, #b91c1c 18%, var(--erp-sel));
-  outline: 1px solid color-mix(in srgb, #b91c1c 55%, transparent);
+  background: color-mix(in srgb, var(--erp-bad) 18%, var(--erp-sel));
+  outline: 1px solid color-mix(in srgb, var(--erp-bad) 55%, transparent);
 }
 .journal-find-panel {
   margin: 0 0 10px;
   padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, #b91c1c 45%, var(--erp-line));
-  border-left: 3px solid #b91c1c;
-  background: color-mix(in srgb, #b91c1c 8%, var(--erp-cell));
+  border: 1px solid color-mix(in srgb, var(--erp-bad) 45%, var(--erp-line));
+  border-left: 3px solid var(--erp-bad);
+  background: color-mix(in srgb, var(--erp-bad) 8%, var(--erp-cell));
   border-radius: 2px;
 }
 .journal-find-title {
   margin: 0 0 6px;
   font-size: 13px;
   font-weight: 700;
-  color: #b91c1c;
+  color: var(--erp-bad);
 }
 .journal-find-title em {
   font-style: normal;
@@ -1969,10 +1999,10 @@
   color: inherit;
   cursor: pointer;
 }
-.journal-find-list button:hover { border-color: #b91c1c; }
+.journal-find-list button:hover { border-color: var(--erp-bad); }
 .journal-find-list button.on {
-  border-color: #b91c1c;
-  background: color-mix(in srgb, #b91c1c 12%, var(--erp-sel));
+  border-color: var(--erp-bad);
+  background: color-mix(in srgb, var(--erp-bad) 12%, var(--erp-sel));
 }
 .journal-find-list .memo {
   overflow: hidden;
@@ -1982,45 +2012,29 @@
 }
 .journal-find-list .gap.bad {
   font-weight: 700;
-  color: #b91c1c;
+  color: var(--erp-bad);
   white-space: nowrap;
-}
-@media (prefers-color-scheme: dark) {
-  .journal-list .erp-grid tbody tr.row-unbalanced td {
-    background: color-mix(in srgb, #f87171 12%, var(--erp-cell));
-  }
-  .journal-find-panel {
-    border-color: color-mix(in srgb, #f87171 50%, #2a3544);
-    border-left-color: #f87171;
-    background: color-mix(in srgb, #f87171 10%, var(--erp-cell));
-  }
-  .journal-find-title { color: #f87171; }
-  .journal-find-list .gap.bad { color: #f87171; }
-  .journal-find-list button.on {
-    border-color: #f87171;
-    background: color-mix(in srgb, #f87171 14%, var(--erp-sel));
-  }
 }
 .journal-list .journal-total-row td {
   font-weight: 700;
   border-top: 2px solid var(--erp-navy);
 }
 .journal-list .journal-total-row.is-balanced td {
-  background: color-mix(in srgb, #15803d 12%, var(--erp-head));
-  border-top-color: #15803d;
+  background: color-mix(in srgb, var(--erp-ok) 12%, var(--erp-head));
+  border-top-color: var(--erp-ok);
 }
 .journal-list .journal-total-row.is-unbalanced td {
-  background: color-mix(in srgb, #b91c1c 12%, var(--erp-head));
-  border-top-color: #b91c1c;
+  background: color-mix(in srgb, var(--erp-bad) 12%, var(--erp-head));
+  border-top-color: var(--erp-bad);
 }
 .journal-list .journal-total-row em {
   font-style: normal;
   font-weight: 700;
 }
 .journal-list .journal-total-row em.ok,
-.journal-list .journal-balance-chip.ok { color: #15803d; }
+.journal-list .journal-balance-chip.ok { color: var(--erp-ok); }
 .journal-list .journal-total-row em.bad,
-.journal-list .journal-balance-chip.bad { color: #b91c1c; }
+.journal-list .journal-balance-chip.bad { color: var(--erp-bad); }
 .journal-list .journal-balance-chip {
   display: inline-block;
   padding: 2px 8px;
@@ -2040,35 +2054,14 @@ button.journal-balance-chip:hover {
   filter: brightness(1.08);
 }
 .journal-list .journal-balance-chip.ok {
-  background: color-mix(in srgb, #15803d 16%, transparent);
+  background: color-mix(in srgb, var(--erp-ok) 16%, transparent);
 }
 .journal-list .journal-balance-chip.bad {
-  background: color-mix(in srgb, #b91c1c 16%, transparent);
+  background: color-mix(in srgb, var(--erp-bad) 16%, transparent);
 }
-.journal-list .journal-total-row .debit { color: var(--erp-navy); }
-.journal-list .journal-total-row .credit { color: #0f766e; }
-@media (prefers-color-scheme: dark) {
-  .journal-list .journal-total-row.is-balanced td {
-    background: color-mix(in srgb, #4ade80 14%, var(--erp-head));
-    border-top-color: #4ade80;
-  }
-  .journal-list .journal-total-row.is-unbalanced td {
-    background: color-mix(in srgb, #f87171 14%, var(--erp-head));
-    border-top-color: #f87171;
-  }
-  .journal-list .journal-total-row em.ok,
-  .journal-list .journal-balance-chip.ok { color: #4ade80; }
-  .journal-list .journal-total-row em.bad,
-  .journal-list .journal-balance-chip.bad { color: #f87171; }
-  .journal-list .journal-balance-chip.ok {
-    background: color-mix(in srgb, #4ade80 18%, transparent);
-  }
-  .journal-list .journal-balance-chip.bad {
-    background: color-mix(in srgb, #f87171 18%, transparent);
-  }
-  .journal-list .journal-total-row .debit { color: #93c5fd; }
-  .journal-list .journal-total-row .credit { color: #5eead4; }
-}
+/* .erp.wehago .erp-grid td 글자색보다 우선해야 한다 */
+.journal-list .erp-grid .journal-total-row td.debit { color: var(--erp-debit-ink); }
+.journal-list .erp-grid .journal-total-row td.credit { color: var(--erp-credit-ink); }
 .journal-detail {
   background: var(--erp-cell);
   border: 1px solid var(--erp-line);
@@ -2085,11 +2078,8 @@ button.journal-balance-chip:hover {
 }
 .journal-detail .erp-hint { margin: 8px 10px; }
 .journal-detail .journal-detail-unbalanced {
-  color: #b91c1c;
+  color: var(--erp-bad);
   font-weight: 600;
-}
-@media (prefers-color-scheme: dark) {
-  .journal-detail .journal-detail-unbalanced { color: #f87171; }
 }
 .journal-detail .erp-grid { margin: 0; }
 .journal-detail td:first-child,

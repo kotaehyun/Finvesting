@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { buildYearChoices, seoulTodayYear, type ExpenseMapRole } from "@finvesting/core";
+import {
+  buildYearChoices,
+  CHART_OF_ACCOUNTS_META,
+  seoulTodayYear,
+  type ExpenseMapRole,
+} from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
+import { EASY } from "@/lib/easy-terms";
 import { useUiMode } from "@/lib/ui-mode";
 import { ExpenseMapPanel } from "./expense-map-panel";
 
@@ -21,6 +27,17 @@ const SOURCE_LABELS: Record<SourceFilter, string> = {
 
 const SOURCE_MENU: SourceFilter[] = ["all", "transaction", "dividend", "interest", "trade", "payroll"];
 
+type ExportFormat = "douzone" | "wehago" | "semusarang" | "xlsx";
+
+const EXPORT_FORMATS: Array<{ id: ExportFormat; label: string; usesChartCodes: boolean }> = [
+  { id: "douzone", label: "더존", usesChartCodes: true },
+  { id: "wehago", label: "위하고", usesChartCodes: true },
+  { id: "semusarang", label: "세무사랑", usesChartCodes: true },
+  { id: "xlsx", label: "엑셀 묶음", usesChartCodes: false },
+];
+
+const CHART_CODES_UNVERIFIED = !CHART_OF_ACCOUNTS_META.verifiedBy.trim();
+
 export default function AccountingPage() {
   const mode = useUiMode();
   const business = mode === "business";
@@ -33,6 +50,7 @@ export default function AccountingPage() {
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
   const [sourceType, setSourceType] = useState<SourceFilter>("all");
   const [isExporting, setIsExporting] = useState<string | null>(null);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("douzone");
   const [showChartGuide, setShowChartGuide] = useState(false);
   const [showExpenseMap, setShowExpenseMap] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState<number | null>(null);
@@ -62,7 +80,7 @@ export default function AccountingPage() {
 
   const exportMutation = trpc.accounting.exportFile.useMutation();
 
-  const handleExport = async (format: "douzone" | "wehago" | "semusarang" | "xlsx") => {
+  const handleExport = async (format: ExportFormat) => {
     setIsExporting(format);
     try {
       const data = await exportMutation.mutateAsync({
@@ -133,25 +151,6 @@ export default function AccountingPage() {
     return journal.entries[0] ?? null;
   }, [journal, selectedVoucher]);
 
-  /** 불일치 데이터가 바뀌면 가장 큰 차액 전표로 한 번 이동 */
-  const imbalanceKey = journal
-    ? `${journal.isAllBalanced}:${journal.difference}:${unbalancedEntries.map((e) => e.voucherNo).join(",")}`
-    : "";
-  useEffect(() => {
-    if (!journal || journal.isAllBalanced || unbalancedEntries.length === 0) return;
-    const targetNo = unbalancedEntries[0]!.voucherNo;
-    setSelectedVoucher(targetNo);
-    const t = window.setTimeout(() => {
-      document.getElementById(`journal-voucher-${targetNo}`)?.scrollIntoView({
-        block: "nearest",
-        behavior: "smooth",
-      });
-    }, 50);
-    return () => window.clearTimeout(t);
-    // imbalanceKey만 — 사용자가 다른 행을 고른 뒤에는 가로채지 않음
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imbalanceKey]);
-
   const pathLabel = [
     `${selectedYear}년`,
     selectedMonth === "all" ? "전체월" : selectedMonth,
@@ -159,22 +158,22 @@ export default function AccountingPage() {
   ].join(" · ");
 
   /** 비즈니스=복식 전문용어, 일반=쉬운 말 */
-  const debitLabel = business ? "차변" : "들어옴";
-  const creditLabel = business ? "대변" : "나감";
-  const debitCol = business ? "차변" : "들어온 쪽";
-  const creditCol = business ? "대변" : "나간 쪽";
+  const debitLabel = business ? "차변" : EASY.debitEasy;
+  const creditLabel = business ? "대변" : EASY.creditEasy;
+  const debitCol = debitLabel;
+  const creditCol = creditLabel;
   const balancedMsg = business
     ? "차변과 대변이 일치합니다."
-    : "들어온 쪽과 나간 쪽이 같습니다.";
+    : `${EASY.debitEasy}과 ${EASY.creditEasy}이 같습니다.`;
   const unbalancedMsg = business
     ? "차변과 대변이 일치하지 않습니다."
-    : "들어온 쪽과 나간 쪽이 다릅니다.";
+    : `${EASY.debitEasy}과 ${EASY.creditEasy}이 다릅니다.`;
   const lead = business
     ? "거래·배당·주식·급여를 복식 전표로 맞춥니다. 파일은 고른 월의 전부입니다. 위 종류 버튼은 화면만 거릅니다."
-    : "들어온 돈과 나간 돈을 한 장(전표)으로 맞춰 둔 기록입니다. 파일은 고른 월의 전부입니다. 위 종류 버튼은 화면만 거릅니다.";
+    : `돈이 ${EASY.creditEasy}과 ${EASY.debitEasy}을 한 장(전표)으로 맞춰 둔 기록입니다. 파일은 고른 월의 전부입니다. 위 종류 버튼은 화면만 거릅니다.`;
   const detailHint = business
     ? "한 줄을 누르면 오른쪽에 차변·대변 분개가 나옵니다."
-    : "한 줄을 누르면 오른쪽에 들어옴·나감이 나옵니다.";
+    : `한 줄을 누르면 오른쪽에 ${EASY.debitEasy}·${EASY.creditEasy}이 나옵니다.`;
 
   return (
     <div className="erp wehago journal-page">
@@ -222,18 +221,29 @@ export default function AccountingPage() {
         </label>
         <button type="button" onClick={() => refetch()}>새로고침</button>
         <div className="journal-export" role="group" aria-label="내보내기">
+          {CHART_CODES_UNVERIFIED &&
+            EXPORT_FORMATS.find((f) => f.id === exportFormat)?.usesChartCodes && (
+              <p className="journal-export-warn" role="note">
+                계정 코드가 아직 확인되지 않았습니다. 받는 프로그램의 계정과목과 대조하세요.
+              </p>
+            )}
           <span className="erp-hint">이 달 전체 파일</span>
-          <button type="button" className="primary" disabled={isExporting !== null} onClick={() => handleExport("douzone")}>
-            {isExporting === "douzone" ? "생성 중…" : "더존"}
-          </button>
-          <button type="button" disabled={isExporting !== null} onClick={() => handleExport("wehago")}>
-            {isExporting === "wehago" ? "생성 중…" : "위하고"}
-          </button>
-          <button type="button" disabled={isExporting !== null} onClick={() => handleExport("semusarang")}>
-            {isExporting === "semusarang" ? "생성 중…" : "세무사랑"}
-          </button>
-          <button type="button" disabled={isExporting !== null} onClick={() => handleExport("xlsx")}>
-            {isExporting === "xlsx" ? "생성 중…" : "엑셀 묶음"}
+          <select
+            value={exportFormat}
+            onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
+            aria-label="내보내기 형식"
+          >
+            {EXPORT_FORMATS.map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="primary"
+            disabled={isExporting !== null}
+            onClick={() => handleExport(exportFormat)}
+          >
+            {isExporting ? "생성 중…" : "내보내기"}
           </button>
         </div>
       </div>
@@ -329,11 +339,11 @@ export default function AccountingPage() {
                       {journal.difference > 0
                         ? business
                           ? ` (${debitLabel} 초과)`
-                          : " (들어온 쪽 큼)"
+                          : ` (${debitLabel} 큼)`
                         : journal.difference < 0
                           ? business
                             ? ` (${creditLabel} 초과)`
-                            : " (나간 쪽 큼)"
+                            : ` (${creditLabel} 큼)`
                           : ""}
                     </em>
                   </p>
@@ -346,12 +356,8 @@ export default function AccountingPage() {
                             ? "차·대변 불명"
                             : "차이 불명"
                           : e.gap > 0
-                            ? business
-                              ? `${debitLabel} +${won(e.gap)}`
-                              : `들어옴 +${won(e.gap)}`
-                            : business
-                              ? `${creditLabel} +${won(-e.gap)}`
-                              : `나감 +${won(-e.gap)}`;
+                            ? `${debitLabel} +${won(e.gap)}`
+                            : `${creditLabel} +${won(-e.gap)}`;
                       return (
                         <li key={e.voucherNo}>
                           <button

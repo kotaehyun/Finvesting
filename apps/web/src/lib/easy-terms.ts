@@ -22,6 +22,10 @@ export const EASY = {
   moneyOut: "나간 돈",
   /** 거래 흐름 단식: moneyIn − moneyOut */
   diff: "차이",
+  /** 회계전표 일반: 차변(비용·자산 증가 등) */
+  debitEasy: "쓰인 곳",
+  /** 회계전표 일반: 대변(현금·부채 등) */
+  creditEasy: "나온 곳",
   savingInvest: "저축·투자",
   refund: "돌려받을 돈",
   payMore: "더 낼 돈",

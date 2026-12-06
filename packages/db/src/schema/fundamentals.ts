@@ -19,6 +19,7 @@ export const financialStatements = pgTable("financial_statements", {
 }, (t) => [
   uniqueIndex("fs_uq").on(t.instrumentId, t.fiscalYear, t.fiscalPeriod, t.statement, t.consolidated, t.source),
   index("fs_instrument_idx").on(t.instrumentId),
+  index("fs_fetched_at_idx").on(t.fetchedAt),
 ]);
 
 // 펀더멘털 스냅샷 (일 단위): 시총, PER, PBR, EPS, ROE, 배당수익률 등. 스크리너·챗봇 컨텍스트용.

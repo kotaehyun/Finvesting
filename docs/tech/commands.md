@@ -65,7 +65,9 @@ Get-Content packages\db\seed\001_default_user.sql | docker exec -i finvesting-db
 docker cp packages/db/seed/002_sample_profile.sql finvesting-db:/tmp/002_sample_profile.sql
 docker exec finvesting-db psql -U finvesting -d finvesting -f /tmp/002_sample_profile.sql
 
-# 회계전표 인격(개인·개인사업·법인) 예시 거래·비용매핑
+# (선택) 회계전표 인격(개인·개인사업·법인) 예시 거래·비용매핑
+# 데모 사용자 전용. 실제 사용자 데이터는 바꾸지 않음
+# (사용자 …00d1 'demo'와 데모 계좌에만 INSERT … ON CONFLICT DO NOTHING. 보려면 DEFAULT_USER_ID=00000000-0000-0000-0000-0000000000d1)
 docker cp packages/db/seed/004_accounting_role_examples.sql finvesting-db:/tmp/004_accounting_role_examples.sql
 docker exec finvesting-db psql -U finvesting -d finvesting -f /tmp/004_accounting_role_examples.sql
 
