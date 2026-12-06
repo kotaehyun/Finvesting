@@ -10,7 +10,11 @@ import { matchExpenseAccount, txnCategoryKo } from "./expense-account-map";
 export type AccountSide = "debit" | "credit";
 export type { AccountSubject };
 
-/** 지출 카테고리별 표준 계정과목 코드 판별. maps가 있으면 유저 매핑 우선(분류→가맹점→적요). 계정 이름은 코드표. */
+/**
+ * 지출 카테고리별 표준 계정과목 코드 판별. 계정 이름은 코드표.
+ * maps가 있으면 유저 매핑 우선. 구체적인 것부터: 적요 → 가맹점 → 분류 → 한글 분류.
+ * 분류는 거의 모든 거래에 있고 시드가 덮으므로 맨 뒤에 본다.
+ */
 export function resolveExpenseAccountCode(
   category?: string,
   maps?: ExpenseMapRule[],
@@ -18,10 +22,10 @@ export function resolveExpenseAccountCode(
 ): { code: string; name: string } {
   if (maps?.length) {
     const mapped =
-      matchExpenseAccount(category, maps) ??
-      matchExpenseAccount(txnCategoryKo(category), maps) ??
+      matchExpenseAccount(hints?.memo, maps) ??
       matchExpenseAccount(hints?.merchant, maps) ??
-      matchExpenseAccount(hints?.memo, maps);
+      matchExpenseAccount(category, maps) ??
+      matchExpenseAccount(txnCategoryKo(category), maps);
     if (mapped) return mapped;
   }
 

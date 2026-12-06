@@ -64,32 +64,16 @@ export const EXPENSE_MAP_SOURCE_KO: Record<ExpenseMapSource, string> = {
 
 /**
  * 인격별 기본 비용 매핑(한글 키). 계정 이름은 코드표(JSON).
- * 법인 「접대」→접대비는 더존 코드표 확인 후(지금은 복리후생비 유지).
  *
- * 인격 차이:
- * - 구독: personal=통신비(813), business/corporation=지급수수료(824)
- * - 기타: personal=잡손실(990), business/corporation=지급수수료(824)
+ * - personal: 비움. 가계 지출은 `accounting-journal` 하드코드 기본값으로 분개한다.
+ * - 「기타」 키는 두지 않는다. 분류 안 된 지출을 특정 비용으로 숨기지 않는다.
+ * - 1인 사업자 식비·외식은 넣지 않는다.
+ * - 법인 「접대」는 접대비(기업업무추진비) 코드를 더존 코드표로 확인하기 전까지 넣지 않는다.
+ * - 구독: business/corporation=지급수수료(824)
  */
 export const EXPENSE_MAP_SEEDS: Record<ExpenseMapRole, ExpenseMapSeedRow[]> = {
-  personal: [
-    seedRow("식비", "811", 10),
-    seedRow("커피", "811", 11),
-    seedRow("교통", "812", 20),
-    seedRow("휴대폰", "813", 30),
-    seedRow("구독", "813", 31),
-    seedRow("공과금", "814", 40),
-    seedRow("주거", "816", 50),
-    seedRow("월세", "816", 51),
-    seedRow("보험", "819", 60),
-    seedRow("쇼핑", "830", 70),
-    seedRow("교육", "831", 80),
-    seedRow("여가", "811", 90),
-    seedRow("건강", "811", 91),
-    seedRow("기타", "990", 99),
-  ],
+  personal: [],
   business: [
-    seedRow("외식", "811", 10),
-    seedRow("식비", "811", 11),
     seedRow("출장", "812", 20),
     seedRow("교통", "812", 21),
     seedRow("통신", "813", 30),
@@ -108,14 +92,11 @@ export const EXPENSE_MAP_SEEDS: Record<ExpenseMapRole, ExpenseMapSeedRow[]> = {
     seedRow("도서", "831", 81),
     seedRow("세금", "815", 85),
     seedRow("여가", "811", 90),
-    seedRow("기타", "824", 95),
   ],
   corporation: [
     seedRow("급여", "801", 10),
     seedRow("복리후생", "811", 20),
     seedRow("식비", "811", 21),
-    // 접대비(기업업무추진비) 코드는 더존 확인 후 교체. 확인 전 복리후생비.
-    seedRow("접대", "811", 22),
     seedRow("여가", "811", 23),
     seedRow("여비", "812", 30),
     seedRow("출장", "812", 31),
@@ -135,7 +116,6 @@ export const EXPENSE_MAP_SEEDS: Record<ExpenseMapRole, ExpenseMapSeedRow[]> = {
     seedRow("소모품", "830", 71),
     seedRow("교육", "831", 80),
     seedRow("세금", "815", 85),
-    seedRow("기타", "824", 90),
   ],
 };
 
