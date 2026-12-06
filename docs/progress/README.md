@@ -2,6 +2,31 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-06 — 리뷰 12-06 W·X 반영 (`fix/review-1206`, Cursor)
+**한 일**
+- X1: 12-04 리뷰 V1~V5·J1~J3은 **브랜치 반영, dev 미머지**. 반영 표를 그렇게 정정. 이 브랜치가 dev에 들어가면 그때 ✅
+- V1~V5 재적용(`8939cc1` 코드만 cherry-pick). `0011_fetched_at_indexes`는 drizzle-kit으로 다시 생성(X2, 인덱스 4개 + `IF NOT EXISTS`)
+- J1·J2 재적용(W5): 일반 전표 「쓰인 곳 / 나온 곳」(`EASY.debitEasy`·`creditEasy`), 전표 영역 고정색 → `--erp-*` 토큰. 비즈니스는 dev 구현 유지
+- W1 seed/004: 데모 사용자(`…00d1`)·데모 계좌 전용, DELETE 제거, 전부 `ON CONFLICT DO NOTHING`. setup·commands에 "데모 사용자 전용" 명시
+- W2 시드: personal 빈 배열, 「기타」 삭제, 개인사업 식비·외식 삭제, 법인 접대 삭제(core·SQL 둘 다)
+- W3 내보내기 형식 select + 코드표 `verifiedBy` 비면 더존·위하고·세무사랑 경고(막지 않음, 엑셀 없음)
+- W4 매칭 순서 적요 → 가맹점 → 분류 → 한글 분류. W6 불일치 자동 스크롤 삭제
+- X4 12-04 검증 기록 정정(머지·push를 확인함으로, 승인 여부 칸)
+- 합계 줄 차변·대변 색이 셀 글자색에 덮이던 문제 수정
+- `fix/review-1204` → `archive/fix/review-1204`, `feat/accounting-debit-credit` → `archive/feat/accounting-debit-credit`(삭제 안 함)
+- 검증 [2026-12-06-cursor](../verification/2026-12-06-cursor.md)
+
+**다음 할 일**
+1. `fix/review-1206` push·dev 머지(사용자 지시 시). 머지 후 12-04 V·J·M3 반영 표를 ✅로
+2. X3(0050 재개 지시 여부)·X4(12-04 머지 승인)·M1(더존 판관비 코드) 사용자 확인
+3. 실제 사용자 DB에 남은 예전 004 예시 거래 18건·예전 시드 매핑 정리 여부(사용자 결정)
+4. 새 0011 `db:migrate` 확인, 불일치 「찾기」 E2E, 스크린샷
+
+**막힌 것**
+- 브라우저 창이 숨겨져 스크린샷 불가(계산 색으로만 확인)
+
+---
+
 ## 2026-12-04 — feat/expense-account-map → origin/dev (`82b8a7f`, Cursor)
 **한 일**
 - `git push -u origin feat/expense-account-map`
