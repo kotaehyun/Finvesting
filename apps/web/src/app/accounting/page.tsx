@@ -134,25 +134,6 @@ export default function AccountingPage() {
     return journal.entries[0] ?? null;
   }, [journal, selectedVoucher]);
 
-  /** 불일치 데이터가 바뀌면 가장 큰 차액 전표로 한 번 이동 */
-  const imbalanceKey = journal
-    ? `${journal.isAllBalanced}:${journal.difference}:${unbalancedEntries.map((e) => e.voucherNo).join(",")}`
-    : "";
-  useEffect(() => {
-    if (!journal || journal.isAllBalanced || unbalancedEntries.length === 0) return;
-    const targetNo = unbalancedEntries[0]!.voucherNo;
-    setSelectedVoucher(targetNo);
-    const t = window.setTimeout(() => {
-      document.getElementById(`journal-voucher-${targetNo}`)?.scrollIntoView({
-        block: "nearest",
-        behavior: "smooth",
-      });
-    }, 50);
-    return () => window.clearTimeout(t);
-    // imbalanceKey만 — 사용자가 다른 행을 고른 뒤에는 가로채지 않음
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imbalanceKey]);
-
   const pathLabel = [
     `${selectedYear}년`,
     selectedMonth === "all" ? "전체월" : selectedMonth,
