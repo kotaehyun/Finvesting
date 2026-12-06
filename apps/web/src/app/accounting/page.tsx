@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { buildYearChoices, seoulTodayYear, type ExpenseMapRole } from "@finvesting/core";
+import {
+  buildYearChoices,
+  CHART_OF_ACCOUNTS_META,
+  seoulTodayYear,
+  type ExpenseMapRole,
+} from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { EASY } from "@/lib/easy-terms";
 import { useUiMode } from "@/lib/ui-mode";
@@ -22,6 +27,17 @@ const SOURCE_LABELS: Record<SourceFilter, string> = {
 
 const SOURCE_MENU: SourceFilter[] = ["all", "transaction", "dividend", "interest", "trade", "payroll"];
 
+type ExportFormat = "douzone" | "wehago" | "semusarang" | "xlsx";
+
+const EXPORT_FORMATS: Array<{ id: ExportFormat; label: string; usesChartCodes: boolean }> = [
+  { id: "douzone", label: "더존", usesChartCodes: true },
+  { id: "wehago", label: "위하고", usesChartCodes: true },
+  { id: "semusarang", label: "세무사랑", usesChartCodes: true },
+  { id: "xlsx", label: "엑셀 묶음", usesChartCodes: false },
+];
+
+const CHART_CODES_UNVERIFIED = !CHART_OF_ACCOUNTS_META.verifiedBy.trim();
+
 export default function AccountingPage() {
   const mode = useUiMode();
   const business = mode === "business";
@@ -34,6 +50,7 @@ export default function AccountingPage() {
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
   const [sourceType, setSourceType] = useState<SourceFilter>("all");
   const [isExporting, setIsExporting] = useState<string | null>(null);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("douzone");
   const [showChartGuide, setShowChartGuide] = useState(false);
   const [showExpenseMap, setShowExpenseMap] = useState(false);
   const [selectedVoucher, setSelectedVoucher] = useState<number | null>(null);
@@ -63,7 +80,7 @@ export default function AccountingPage() {
 
   const exportMutation = trpc.accounting.exportFile.useMutation();
 
-  const handleExport = async (format: "douzone" | "wehago" | "semusarang" | "xlsx") => {
+  const handleExport = async (format: ExportFormat) => {
     setIsExporting(format);
     try {
       const data = await exportMutation.mutateAsync({
@@ -204,18 +221,29 @@ export default function AccountingPage() {
         </label>
         <button type="button" onClick={() => refetch()}>새로고침</button>
         <div className="journal-export" role="group" aria-label="내보내기">
+          {CHART_CODES_UNVERIFIED &&
+            EXPORT_FORMATS.find((f) => f.id === exportFormat)?.usesChartCodes && (
+              <p className="journal-export-warn" role="note">
+                계정 코드가 아직 확인되지 않았습니다. 받는 프로그램의 계정과목과 대조하세요.
+              </p>
+            )}
           <span className="erp-hint">이 달 전체 파일</span>
-          <button type="button" className="primary" disabled={isExporting !== null} onClick={() => handleExport("douzone")}>
-            {isExporting === "douzone" ? "생성 중…" : "더존"}
-          </button>
-          <button type="button" disabled={isExporting !== null} onClick={() => handleExport("wehago")}>
-            {isExporting === "wehago" ? "생성 중…" : "위하고"}
-          </button>
-          <button type="button" disabled={isExporting !== null} onClick={() => handleExport("semusarang")}>
-            {isExporting === "semusarang" ? "생성 중…" : "세무사랑"}
-          </button>
-          <button type="button" disabled={isExporting !== null} onClick={() => handleExport("xlsx")}>
-            {isExporting === "xlsx" ? "생성 중…" : "엑셀 묶음"}
+          <select
+            value={exportFormat}
+            onChange={(e) => setExportFormat(e.target.value as ExportFormat)}
+            aria-label="내보내기 형식"
+          >
+            {EXPORT_FORMATS.map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="primary"
+            disabled={isExporting !== null}
+            onClick={() => handleExport(exportFormat)}
+          >
+            {isExporting ? "생성 중…" : "내보내기"}
           </button>
         </div>
       </div>

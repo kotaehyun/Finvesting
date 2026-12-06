@@ -1896,6 +1896,19 @@
 .journal-month select { width: 88px; }
 .journal-export { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .journal-export .erp-hint { margin: 0; }
+.journal-export select { width: auto; }
+.journal-export-warn {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--erp-label);
+  border: 1px solid color-mix(in srgb, var(--tone-warn) 55%, var(--erp-line));
+  border-left: 3px solid var(--tone-warn);
+  background: color-mix(in srgb, var(--tone-warn) 12%, var(--erp-cell));
+  border-radius: 2px;
+}
 .journal-sources { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; }
 .journal-page .journal-sources button {
   height: auto; align-self: center;
