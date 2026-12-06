@@ -42,6 +42,7 @@ const TAX_LIMIT_COLS: DataTableCol<TaxLimitRow>[] = [
     title: "금액",
     sortable: true,
     numeric: true,
+    csv: "int",
     format: (v) => won(Number(v)),
   },
   {
@@ -49,6 +50,7 @@ const TAX_LIMIT_COLS: DataTableCol<TaxLimitRow>[] = [
     title: "한도",
     sortable: true,
     numeric: true,
+    csv: "int",
     format: (v) => won(Number(v)),
   },
   {
@@ -56,6 +58,7 @@ const TAX_LIMIT_COLS: DataTableCol<TaxLimitRow>[] = [
     title: "잔여",
     sortable: true,
     numeric: true,
+    csv: "int",
     format: (v) => won(Number(v)),
   },
   { key: "article", title: "근거 조문", sortable: true },

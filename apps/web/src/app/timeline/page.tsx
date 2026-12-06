@@ -97,6 +97,7 @@ function TimelineWorkspace() {
   const { data, isLoading } = trpc.timeline.list.useQuery(queryInput);
 
   const months = data?.availableMonths?.length ? data.availableMonths : [kstMonth()];
+  const latestTradeMonth = data?.availableMonths?.[0];
   const summary = data?.summary;
   const groups = data?.groups || [];
   const isFallback = data?.isFallback ?? false;
@@ -131,7 +132,7 @@ function TimelineWorkspace() {
         const transferAmt = ev.direction === "neutral" ? ev.amount : null;
         if (inAmt != null) running += inAmt;
         if (outAmt != null) running -= outAmt;
-        const planned = ev.type === "savings_deposit" || ev.type === "payroll_statement";
+        const planned = ev.type === "savings_deposit";
         rows.push({
           key: ev.id,
           date: g.date,
@@ -306,6 +307,21 @@ function TimelineWorkspace() {
             <p className="muted" style={{ margin: 0 }}>
               이 기간에 모을 거래가 없습니다.
             </p>
+            {latestTradeMonth ? (
+              <button
+                type="button"
+                className="link"
+                style={{ marginTop: 8, display: "block" }}
+                onClick={() => {
+                  setSelectedMonth(latestTradeMonth);
+                  setSelectedType("all");
+                  setSearchQuery("");
+                  setCategoryFilter(undefined);
+                }}
+              >
+                가장 최근 거래 달({latestTradeMonth}) 보기
+              </button>
+            ) : null}
             <button
               type="button"
               className="link"
@@ -617,6 +633,19 @@ function TimelineWorkspace() {
             선택한 기간({selectedMonth === "all" ? "전체" : selectedMonth}) 또는 필터 조건에 해당하는 거래·체결 내역이
             없습니다.
           </p>
+          {latestTradeMonth ? (
+            <button
+              type="button"
+              className="empty-reset-btn"
+              onClick={() => {
+                setSelectedMonth(latestTradeMonth);
+                setSelectedType("all");
+                setSearchQuery("");
+              }}
+            >
+              가장 최근 거래 달({latestTradeMonth}) 보기
+            </button>
+          ) : null}
           <button
             className="empty-reset-btn"
             onClick={() => {

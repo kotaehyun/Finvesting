@@ -8,6 +8,8 @@ export type DataTableColumn<T extends string = string> = {
   title: string;
   sortable?: boolean;
   numeric?: boolean;
+  /** CSV 숫자 형식. 기본 decimal(값 그대로). 원화 금액만 int. */
+  csv?: "int" | "decimal";
 };
 
 export type DataTableSort = { key: string; dir: "asc" | "desc" } | null;
@@ -56,14 +58,16 @@ function escapeDataTableCsvCell(value: string): string {
   return value;
 }
 
-/** 숫자 열은 원값(정수 반올림·비율은 소수). 문자 열은 엑셀 수식 주입 방지. */
-function formatDataTableCsvCell(value: unknown, numeric?: boolean): string {
-  if (numeric) {
+/** 숫자 열은 csv 형식에 따름. 문자 열은 엑셀 수식 주입 방지. */
+function formatDataTableCsvCell(
+  value: unknown,
+  col: Pick<DataTableColumn, "numeric" | "csv">,
+): string {
+  if (col.numeric) {
     if (value == null || value === "") return "";
     const n = typeof value === "number" ? value : Number(value);
     if (!Number.isFinite(n)) return escapeDataTableCsvCell(String(value));
-    // 금액(|n|≥1)은 반올림 정수, 비율(|n|<1)은 소수 유지.
-    if (Math.abs(n) >= 1) return String(Math.round(n));
+    if (col.csv === "int") return String(Math.round(n));
     return String(n);
   }
   let s = value == null ? "" : String(value);
@@ -77,7 +81,7 @@ export function buildDataTableCsv(
 ): string {
   const header = columns.map((c) => escapeDataTableCsvCell(c.title)).join(",");
   const body = rows
-    .map((row) => columns.map((c) => formatDataTableCsvCell(row[c.key], c.numeric)).join(","))
+    .map((row) => columns.map((c) => formatDataTableCsvCell(row[c.key], c)).join(","))
     .join("\r\n");
   return `\uFEFF${header}\r\n${body}`;
 }

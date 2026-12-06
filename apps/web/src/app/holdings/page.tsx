@@ -75,6 +75,7 @@ const HOLD_COLS: DataTableCol<HoldRow>[] = [
     title: "평가",
     sortable: true,
     numeric: true,
+    csv: "int",
     format: (v) => (v == null ? "—" : won(Number(v))),
   },
   {
@@ -82,6 +83,7 @@ const HOLD_COLS: DataTableCol<HoldRow>[] = [
     title: "손익",
     sortable: true,
     numeric: true,
+    csv: "int",
     format: (v) => (v == null ? "—" : signedWon(Number(v))),
     cellClass: (v) => (v == null ? undefined : pnlTone(Number(v))),
   },

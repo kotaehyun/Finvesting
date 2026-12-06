@@ -14,7 +14,10 @@ export const quotes = pgTable("market_quotes", {
   volume: numeric("volume", { precision: 24, scale: 0 }),
   source: text("source").notNull(),   // "kis" | "upbit" | "yahoo"
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [uniqueIndex("quotes_instrument_date_uq").on(t.instrumentId, t.date)]);
+}, (t) => [
+  uniqueIndex("quotes_instrument_date_uq").on(t.instrumentId, t.date),
+  index("quotes_fetched_at_idx").on(t.fetchedAt),
+]);
 
 // 거시 지표: 환율, 기준금리, CPI(물가), 국채금리 등. ECOS 등에서 수집.
 export const macroIndicators = pgTable("macro_indicators", {
@@ -25,7 +28,10 @@ export const macroIndicators = pgTable("macro_indicators", {
   unit: text("unit"),
   source: text("source").notNull(),  // "ecos" | "fred" | "crawler:..."
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [uniqueIndex("macro_code_date_uq").on(t.code, t.date)]);
+}, (t) => [
+  uniqueIndex("macro_code_date_uq").on(t.code, t.date),
+  index("macro_fetched_at_idx").on(t.fetchedAt),
+]);
 
 // 뉴스: 제목·링크·요약만 저장 (본문은 원문 링크로). pgvector 임베딩은 AI 질의응답용.
 export const news = pgTable("market_news", {
@@ -43,6 +49,7 @@ export const news = pgTable("market_news", {
 }, (t) => [
   uniqueIndex("news_url_uq").on(t.url),
   index("news_published_idx").on(t.publishedAt),
+  index("news_fetched_at_idx").on(t.fetchedAt),
 ]);
 
 // 경제 캘린더 (FOMC, 금통위, CPI 발표, 실적 발표 등)

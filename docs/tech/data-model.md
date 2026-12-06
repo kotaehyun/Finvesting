@@ -71,4 +71,5 @@ pnpm db:migrate    # 적용
 `0008_company_profiles`: `company_overviews` · `company_year_facts`.
 `0009_chat_sessions`: `chat_sessions` · `chat_messages`.
 `0010_expense_account_maps`: `expense_account_maps`.
+`0011_fetched_at_indexes`: `market_quotes` · `macro_indicators` · `market_news` · `financial_statements`의 `fetched_at` 인덱스 (`collectStatus` max 조회용). `drizzle-kit generate`로 생성.
 pgvector 확장은 첫 마이그레이션 전에 `CREATE EXTENSION IF NOT EXISTS vector;` 필요 (seed/000_extensions.sql).

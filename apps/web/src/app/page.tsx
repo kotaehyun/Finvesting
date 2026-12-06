@@ -134,7 +134,8 @@ export default function Dashboard() {
                 )}
                 {homeBits.remainMode === "deficit" ? (
                   <>
-                    <span title={formatExactWon(remain)}>{formatEasyWon(remain)}</span> 적자입니다.
+                    <span title={formatExactWon(remain)}>{formatEasyWon(Math.abs(remain))}</span>{" "}
+                    적자입니다.
                   </>
                 ) : (
                   <>
