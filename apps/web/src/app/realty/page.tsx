@@ -24,6 +24,7 @@ import { RealtyCorpPanel } from "./corp-panel";
 import { RealtyDistressPanel } from "./distress-panel";
 import { RealtyListingsPanel } from "./listings-panel";
 import { RealtyLoanPanel, RealtyMapLoanCard } from "./loan-panel";
+import { RealtyPricesPanel } from "./prices-panel";
 import { RealtyRatesPanel } from "./rates-panel";
 import { RealtyNtsPanel } from "./nts-panel";
 import { RealtyOfficialsPanel } from "./officials-panel";
@@ -47,7 +48,8 @@ function fmtAt(v: Date | string | null | undefined) {
 }
 
 const TABS = [
-  { id: "all", label: "📊 전체 보기", badge: "12개 블록" },
+  { id: "all", label: "📊 전체 보기", badge: "13개 블록" },
+  { id: "prices", label: "🏠 집값·전세 추이", badge: "광역·월세" },
   { id: "map", label: "🗺️ 도면 & 대출 지도", badge: "3D 벡터 맵" },
   { id: "debt", label: "📉 금리 & 부채·연체", badge: "위험 모니터링" },
   { id: "wealth", label: "🏛️ 자산 편중 & 세금", badge: "종부세·법인" },
@@ -62,7 +64,8 @@ export default function RealtyPage() {
   const news = trpc.market.newsFeed.useQuery({ category: "realty", limit: 12 });
   const displayNews = news.data?.items ?? [];
   const loans = trpc.market.realtyLoans.useQuery();
-  const [activeTab, setActiveTab] = useState<TabId>("debt");
+  const prices = trpc.market.realtyPrices.useQuery();
+  const [activeTab, setActiveTab] = useState<TabId>("prices");
   const [zones, regulated, loan] = REALTY_MIND.branches;
   const [focusId, setFocusId] = useState<string | null>(null);
   const [focusLabel, setFocusLabel] = useState<string | null>(null);
@@ -98,16 +101,18 @@ export default function RealtyPage() {
     setRefreshing(true);
     setRefreshNote(null);
     try {
-      const [n, l] = await Promise.all([news.refetch(), loans.refetch()]);
-      if (n.error || l.error || n.isError || l.isError) {
+      const [n, l, p] = await Promise.all([news.refetch(), loans.refetch(), prices.refetch()]);
+      if (n.error || l.error || p.error || n.isError || l.isError || p.isError) {
         setRefreshNote({ kind: "fail", text: "저장된 데이터를 불러오지 못했습니다." });
         return;
       }
-      if (n.data?.status === "unavailable" || l.data?.status === "unavailable") {
+      if (n.data?.status === "unavailable" || l.data?.status === "unavailable" || p.data?.status === "unavailable") {
         setRefreshNote({ kind: "fail", text: "DB 연결 불가. 저장된 데이터를 불러올 수 없습니다." });
         return;
       }
       const bits = ["화면 데이터를 다시 불러왔습니다."];
+      if (p.data?.asOf) bits.push(`집값·전세 기준 ${p.data.asOf.slice(0, 7)}`);
+      if (p.data?.status === "empty") bits.push("저장된 집값·전세 지수가 없습니다.");
       if (l.data?.asOf) bits.push(`대출 기준일 ${l.data.asOf}`);
       if (l.data?.status === "empty") bits.push("저장된 대출 수치가 없습니다.");
       if ((n.data?.items.length ?? 0) === 0) bits.push("저장된 부동산 뉴스가 없습니다.");
@@ -187,6 +192,27 @@ export default function RealtyPage() {
           </button>
         ))}
       </nav>
+
+      {/* ============================================================== */}
+      {/* 탭: 🏠 집값·전세 추이                                            */}
+      {/* ============================================================== */}
+      {showTab("prices") && (
+        <section className="realty-block-card">
+          <div className="realty-block-header">
+            <div className="realty-block-title-wrap">
+              <span className="realty-block-icon">🏠</span>
+              <div>
+                <h3 className="realty-block-title">집값·전세·월세 추이 (광역)</h3>
+                <p className="realty-block-desc">
+                  한국부동산원 아파트 매매·전세·월세통합가격지수(ECOS)를 광역시도·권역별로 봅니다. 전월비 순위로 상승·하락을 고르고, 그래프를 엽니다. 시·구 세분은 ECOS에 없습니다.
+                </p>
+              </div>
+            </div>
+            <span className="realty-block-badge">ECOS · 부동산원</span>
+          </div>
+          <RealtyPricesPanel data={prices.data} loading={prices.isLoading} />
+        </section>
+      )}
 
       {/* ============================================================== */}
       {/* 탭 1: 🗺️ 도면 & 대출 지도                                        */}

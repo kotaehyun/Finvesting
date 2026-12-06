@@ -39,13 +39,21 @@ import {
   ECOS_HHLOAN_CODES,
   ECOS_HHLOAN_HS_CODES,
   ECOS_HHNPL_CODES,
+  ECOS_KB_PRICE_SPECS,
+  ECOS_REB_PRICE_SPECS,
+  ECOS_REB_REGIONS,
   REALTY_METROS,
+  REALTY_MONTHLY_RENT_NOTE,
   alignedShare,
   eokToJo,
   loanGrowth,
   loanYoySeries,
   metroLoanRank,
+  packRealtyPriceSeries,
+  rankRealtyPricesByMom,
   realtyLoanMacroCodes,
+  realtyPriceKindLabel,
+  ecosAllPriceMacroCodes,
   ecosLoanRateMacroCodes,
   applyLiveRates,
   realtyRateSnapshot,
@@ -1001,6 +1009,79 @@ export const marketRouter = router({
       rank,
       metros,
       rates: applyLiveRates(realtyRateSnapshot(), live),
+    };
+  }),
+
+  // KB(전국·서울) + 한국부동산원 아파트 매매·전세·월세(광역). 시·구는 ECOS에 없음.
+  realtyPrices: publicProcedure.query(async ({ ctx }) => {
+    const codes = ecosAllPriceMacroCodes();
+    let rows: { code: string; date: string; value: string; source: string | null }[] = [];
+    let dbOk = true;
+    try {
+      rows = await ctx.db.select({
+        code: macroIndicators.code,
+        date: macroIndicators.date,
+        value: macroIndicators.value,
+        source: macroIndicators.source,
+      }).from(macroIndicators)
+        .where(inArray(macroIndicators.code, codes))
+        .orderBy(desc(macroIndicators.date));
+    } catch {
+      dbOk = false;
+      rows = [];
+    }
+    const byCode = new Map<string, { date: string; value: number }[]>();
+    for (const r of rows) {
+      const n = Number(r.value);
+      if (!Number.isFinite(n)) continue;
+      const arr = byCode.get(r.code) ?? [];
+      if (arr.length >= 48) continue;
+      arr.push({ date: r.date, value: n });
+      byCode.set(r.code, arr);
+    }
+    for (const [k, arr] of byCode) {
+      byCode.set(k, [...arr].reverse());
+    }
+
+    const kb = ECOS_KB_PRICE_SPECS.map((spec) =>
+      packRealtyPriceSeries(spec, byCode.get(spec.code) ?? [], "kb"),
+    );
+    const reb = ECOS_REB_PRICE_SPECS.map((spec) =>
+      packRealtyPriceSeries(spec, byCode.get(spec.code) ?? [], "reb", "2025.03=100"),
+    );
+    const withData = [...kb, ...reb].filter((s) => s.series.length > 0);
+    const asOf = withData
+      .map((s) => s.asOf)
+      .filter((d): d is string => d != null)
+      .sort()
+      .at(-1) ?? null;
+
+    const rebByKind = {
+      sale: rankRealtyPricesByMom(reb.filter((s) => s.kind === "sale")),
+      jeonse: rankRealtyPricesByMom(reb.filter((s) => s.kind === "jeonse")),
+      rent: rankRealtyPricesByMom(reb.filter((s) => s.kind === "rent")),
+    };
+
+    return {
+      status: !dbOk
+        ? ("unavailable" as const)
+        : (withData.length ? ("ok" as const) : ("empty" as const)),
+      source: "ecos",
+      sourceTitle: "한국은행 ECOS · KB·한국부동산원 주택가격지수",
+      sourceUrl: "https://ecos.bok.or.kr/",
+      unitNote: "부동산원 지수는 2025.03=100. 실거래 평균가가 아닙니다. 시·구 세분은 ECOS에 없습니다.",
+      asOf,
+      regions: ECOS_REB_REGIONS.map((r) => ({ id: r.id, label: r.label, group: r.group })),
+      kinds: (["sale", "jeonse", "rent"] as const).map((k) => ({ id: k, label: realtyPriceKindLabel(k) })),
+      kb,
+      reb,
+      rebByKind,
+      /** @deprecated UI 호환: KB 시리즈 */
+      series: kb,
+      monthlyRent: {
+        status: rebByKind.rent.some((s) => s.series.length > 0) ? ("ok" as const) : ("empty" as const),
+        note: REALTY_MONTHLY_RENT_NOTE,
+      },
     };
   }),
 });

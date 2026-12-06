@@ -44,6 +44,7 @@ export * from "./ta-lessons";
 export * from "./realty-ref";
 export * from "./realty-map";
 export * from "./realty-loans";
+export * from "./realty-prices";
 export * from "./realty-pop";
 export * from "./realty-claims";
 export * from "./realty-officials";

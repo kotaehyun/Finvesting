@@ -8,8 +8,16 @@ import {
   ECOS_HHNPL_CODES,
   ECOS_HHNPL_ITEM,
   ECOS_HHNPL_STAT,
+  ECOS_KB_JEONSE_STAT,
+  ECOS_KB_PRICE_SPECS,
+  ECOS_KB_SALE_STAT,
   ECOS_LOAN_RATE_NEW_STAT,
   ECOS_LOAN_RATE_OUT_STAT,
+  ECOS_REB_JEONSE_STAT,
+  ECOS_REB_PRICE_SPECS,
+  ECOS_REB_RENT_STAT,
+  ECOS_REB_SALE_STAT,
+  ECOS_REB_TYPE_APT,
   REALTY_METROS,
   ecosMetroFromItemName,
   isEcosRegionGroup,
@@ -190,6 +198,58 @@ async function collectEcosLoanRates(key: string) {
   return { upserted, codes: [...seen] };
 }
 
+/** KB 주택매매·전세가격지수. 항목코드는 StatisticItemList 이름 확인 후만. */
+async function collectEcosKbHousingPrices(key: string) {
+  const start = fmt(ymAgo(36), "M");
+  const end = fmt(new Date(), "M");
+  let upserted = 0;
+  const found: string[] = [];
+  const byStat = new Map<string, ItemRow[]>();
+  for (const stat of [ECOS_KB_SALE_STAT, ECOS_KB_JEONSE_STAT]) {
+    byStat.set(stat, await listItems(key, stat));
+  }
+  for (const spec of ECOS_KB_PRICE_SPECS) {
+    const items = byStat.get(spec.stat) ?? [];
+    if (!hasItem(items, spec.item)) {
+      console.warn(`ecos kb price: item ${spec.item} (${spec.itemName}) not in ${spec.stat}`);
+      continue;
+    }
+    upserted += await storeRows(spec.code, "index", await searchSeries(key, spec.stat, "M", start, end, [spec.item]));
+    found.push(spec.code);
+  }
+  return { upserted, codes: found };
+}
+
+/** 한국부동산원 유형별 매매·전세·월세(아파트×광역). 경로=유형/지역. */
+async function collectEcosRebHousingPrices(key: string) {
+  const start = fmt(ymAgo(36), "M");
+  const end = fmt(new Date(), "M");
+  let upserted = 0;
+  const found: string[] = [];
+  const byStat = new Map<string, ItemRow[]>();
+  for (const stat of [ECOS_REB_SALE_STAT, ECOS_REB_JEONSE_STAT, ECOS_REB_RENT_STAT]) {
+    byStat.set(stat, await listItems(key, stat));
+  }
+  for (const spec of ECOS_REB_PRICE_SPECS) {
+    const items = byStat.get(spec.stat) ?? [];
+    if (!hasItem(items, spec.typeItem)) {
+      console.warn(`ecos reb price: type ${spec.typeItem} not in ${spec.stat}`);
+      continue;
+    }
+    if (!hasItem(items, spec.regionItem)) {
+      console.warn(`ecos reb price: region ${spec.regionItem} (${spec.regionLabel}) not in ${spec.stat}`);
+      continue;
+    }
+    upserted += await storeRows(
+      spec.code,
+      "index",
+      await searchSeries(key, spec.stat, "M", start, end, [spec.typeItem, spec.regionItem]),
+    );
+    found.push(spec.code);
+  }
+  return { upserted, codes: found, type: ECOS_REB_TYPE_APT.name };
+}
+
 export async function collectEcos() {
   const key = process.env.ECOS_API_KEY;
   if (!key) return { skipped: "ECOS_API_KEY not set" };
@@ -203,5 +263,13 @@ export async function collectEcos() {
   }
   const loans = await collectEcosHhLoans(key);
   const rates = await collectEcosLoanRates(key);
-  return { upserted: upserted + loans.upserted + rates.upserted, loans, rates };
+  const kbPrices = await collectEcosKbHousingPrices(key);
+  const rebPrices = await collectEcosRebHousingPrices(key);
+  return {
+    upserted: upserted + loans.upserted + rates.upserted + kbPrices.upserted + rebPrices.upserted,
+    loans,
+    rates,
+    kbPrices,
+    rebPrices,
+  };
 }
