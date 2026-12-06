@@ -37,8 +37,8 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
-| 리뷰 12-06 W·X (`fix/review-1206`, dev 미머지) | ✅ typecheck·core 494/interop 18·4모드 `/accounting` DOM·계산 색·내보내기 경고·보유 CSV. 스크린샷·불일치 E2E·새 0011 migrate ❌ | 2026-12-06 | Cursor |
-| 리뷰 V1~V5 (`fix/review-1204` → `fix/review-1206` 재적용, dev 미머지) | ✅ data-table vitest·web/db tsc·`0011_fetched_at_indexes` migrate(예전 손으로 쓴 0011). 보유 CSV 12-06 ✅. 브라우저 홈·타임라인 빈화면 ❌ | 2026-12-04 | Cursor |
+| 리뷰 12-06 W·X (`fix/review-1206` → dev `edaa488`) | ✅ typecheck·core 494/interop 18·4모드 `/accounting` DOM·계산 색·390px·내보내기 경고·보유 CSV·새 0011 migrate. 스크린샷·불일치 E2E ❌ | 2026-12-06 | Cursor |
+| 리뷰 V1~V5 (`fix/review-1204` → `fix/review-1206` 재적용, dev `edaa488`) | ✅ data-table vitest·web/db tsc·`0011_fetched_at_indexes` migrate(예전 손으로 쓴 0011). 보유 CSV 12-06 ✅. 브라우저 홈·타임라인 빈화면 ❌ | 2026-12-04 | Cursor |
 | 내 보유 봉차트 (`feat/holdings-candle-chart`, ADR 0075) | ✅ vitest·tsc·일반×다크 BTC 일봉/주봉·TV·업비트 liveMarks 평가연동. 비즈·미장 틱 ❌ | 2026-12-03 | Cursor |
 | 일반 쉬운 화면 (`feat/personal-simple`, ADR 0074) | ✅ tsc·core·P1~P9. 4모드 settle/holdings/statements/tax 대조. P10 ✅(`chore/p10-dedupe-forms`) | 2026-12-03 | Cursor |
 | P10 체결·삼각 복제 정리 | ✅ tsc·폼 추출·triangleForChart. 브라우저 재클릭 ❌ | 2026-12-03 | Cursor |
