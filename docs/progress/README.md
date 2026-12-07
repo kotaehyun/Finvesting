@@ -9,10 +9,12 @@
 - 검증 [2026-12-07-cursor](../verification/2026-12-07-cursor.md). 두 브랜치 typecheck·test 통과, 4조합 DOM 확인
 - 세션 중 Docker Desktop이 꺼져 있어 다시 켜고 `finvesting-db` 시작
 
+- `fix/net-worth-history` push·dev 머지(`b749565..1bb0a0f`, 사용자 지시)
+- K6(사용자 선택): dev 위에 `feat/realty-prices`를 만들고 `448a5dc`·`793e91d`·K 커밋만 옮김(`514fde0`은 dev와 차이 없어 뺌). 차트 충돌은 순자산 수정 + 곡선·툴팁으로 합침. 값 없는 달에서 선을 끊음. typecheck 8, core 502·interop 18, 홈 차트 4조합 DOM
+
 **다음 할 일**
-1. K6: 윈도우 코드 커밋 3개만 새 브랜치로 옮길지 사용자 결정
+1. `feat/realty-prices` push·dev 머지(사용자 지시 시). `feat/windows-work`는 이걸로 대체(윈도우 PC는 이 브랜치를 받아 이어 작업)
 2. ECOS가 살아나면 KB 지수 기준시점(`UNIT_NAME`) 확인 → `KB_BASE_PERIOD`, 집값 지수 수집 후 `/realty` 데이터 있는 화면 4조합
-3. 두 브랜치 push·dev 머지(사용자 지시 시). `net-worth-chart.tsx`·`card.css`는 두 브랜치가 모두 고쳐 머지 때 충돌 정리 필요
 
 **막힌 것**
 - ECOS 503(2026-12-07 조회)
