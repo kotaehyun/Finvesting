@@ -70,7 +70,7 @@ DataTable 필터 `input`에서는 j/k·Enter 단축키를 쓰지 않는다. 행�
 | `tokens.css` | 색·글꼴 변수, 공통 뼈대, `.up` `.down` `.flat` `.warn` |
 | `chat.css` | 투자 봇 대화 |
 | `erp.css` | 재무제표, 기업 숫자, 프로필대장, 세금·연말정산 |
-| `card.css` | 뉴스·시장·부동산·타임라인·순자산(연한 블루·세이지 곡선·면)·계좌 거래 |
+| `card.css` | 뉴스·시장·부동산·타임라인·순자산(연한 블루·세이지 곡선·면)·계좌 거래. 순자산 색은 파일 상단 `--nw-liquid`·`--nw-savings`·`--nw-invested`·`--nw-line`만 쓰고 다크는 `prefers-color-scheme: dark`에서 따로 정의 |
 | `app/shell.css` | 계정 모드 셸 (일반 카드형 보정 포함) |
 
 ## 범위 밖 (다음 단계)
