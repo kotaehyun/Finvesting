@@ -103,7 +103,7 @@ export default function SettlePage() {
     <div className={business ? "erp wehago settle-page" : "card-page settle-page settle-personal"}>
       <header className="settle-header">
         <div>
-          <h1>{business ? "결산" : "이번 달 결산"}</h1>
+          <h1>{period === "year" ? `${month.slice(0, 4)}년 결산` : business ? "결산" : "이번 달 결산"}</h1>
           <p className="muted">
             {business
               ? "원장 숫자만으로 들어온 돈·나간 돈·남은 돈을 모은 화면입니다. 외부 평균 비교는 없습니다."

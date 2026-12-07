@@ -1742,6 +1742,12 @@ button.news-stat.on { border-color: var(--accent); }
   font-size: 12px;
 }
 
+.nw-note {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .nw-range-toggle {
   display: flex;
   background: var(--bg);

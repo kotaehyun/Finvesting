@@ -23,7 +23,7 @@
 
 카테고리 → 현금흐름 분류 매핑은 `packages/core/src/cashflow.ts`의 상수가 기준. 고정비에 `phone`·`income_tax`·`health_insurance` 포함. 분류 `transfer`와 `direction=transfer`는 수입·소비·저축에서 제외. `/profile` 07 임금명세서는 근로기준법 시행령 제27조의2·고용노동부 작성 예시(지급|공제 양란, 매월지급·격월/부정기). 연말정산 칸은 같은 양란의 12개월 합 + 소득세법 과세표준 기초(홈택스 제출 아님). 차변=지급, 대변=공제·보통예금(실수령). 급여전표 차변합=대변합=세전. 월 보통예금 여유=차변−대변. 추이(`core/trends.ts`) 소비는 이체·저축·투자·근로소득세를 뺀 출금. 통장내역은 `transactions.listAll`.
 
-홈 `dashboard.overview`는 선택 월의 거래로 현금흐름을 계산하고, 계좌 `balance`는 항상 현재 값이다. 월말 순자산 스냅샷 테이블은 없다. 확인할 일(미분류·시세 누락)과 적금·고정비 **예정**은 프로필 데이터로만 표시하고 실제 거래와 구분한다.
+홈 `dashboard.overview`는 선택 월의 거래로 현금흐름을 계산하고, 계좌 `balance`는 항상 현재 값이다. 월말 순자산 스냅샷 테이블은 없다. 순자산 추이 `dashboard.netWorthHistory`는 `basis: "estimated"`와 `note`를 함께 돌려주는 추정치다(core `estimateMonthlyBreakdowns`). 계좌 분류는 overview와 같다(cash·checking = 유동, savings·installment = 저축성, 둘의 합이 홈 유동; card·loan = 부채; brokerage·crypto·pension 잔액 = 투자 예수금). 현재 달은 overview와 같은 값이라 홈 순자산과 마지막 점이 같다. 지난 달 잔액은 현재 잔액에서 그달 말 이후 거래(in·out·transfer 상대 계좌 포함)를 되돌린 값이고 하한을 두지 않는다. 투자자산은 그달 말 이전 마지막 일봉 종가 × 보유 수량이며, 종가 없는 종목은 합계에서 빼고 `missingQuote`로 센다. 보유 종목 전부 종가가 없으면 `invested`·`netWorth`는 null이고 차트는 그 점을 그리지 않는다. 지난 달 환율은 최신값, 부채는 현재 잔액이다. 확인할 일(미분류·시세 누락)과 적금·고정비 **예정**은 프로필 데이터로만 표시하고 실제 거래와 구분한다.
 
 ## 투자 (Investment)
 | 테이블 | 역할 |

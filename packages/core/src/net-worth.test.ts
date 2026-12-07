@@ -3,6 +3,7 @@ import {
   calculateNetWorthHistory,
   summarizeNetWorth,
   calculateBarHeights,
+  estimateMonthlyBreakdowns,
   type MonthlyAssetBreakdown,
 } from "./net-worth";
 
@@ -46,6 +47,7 @@ describe("net-worth.ts - 순자산 시계열 계산", () => {
       netWorth: 9_000_000,
       momChange: 0,
       momRate: 0,
+      missingQuote: 0,
     });
 
     // 2026-06: 자산 1,170만, 부채 90만 -> 순자산 1,080만
@@ -97,5 +99,79 @@ describe("net-worth.ts - 순자산 시계열 계산", () => {
     expect(heights.investedH).toBe(30);
     expect(heights.debtH).toBe(10);
     expect(heights.netWorthH).toBe(90);
+  });
+});
+
+describe("estimateMonthlyBreakdowns - 월별 추정", () => {
+  const accounts = [
+    { id: "chk", type: "checking", currency: "KRW", balance: 2_000_000 },
+    { id: "sav", type: "savings", currency: "KRW", balance: 3_000_000 },
+    { id: "ins", type: "installment", currency: "KRW", balance: 500_000 },
+    { id: "card", type: "card", currency: "KRW", balance: 400_000 },
+    { id: "brk", type: "brokerage", currency: "KRW", balance: 100_000 },
+  ];
+  const base = {
+    months: ["2026-10", "2026-11", "2026-12"],
+    currentMonth: "2026-12",
+    accounts,
+    txns: [] as Parameters<typeof estimateMonthlyBreakdowns>[0]["txns"],
+    fx: { USD: null },
+    positionsByMonth: {} as Record<string, { instrumentId: string; currency: string; quantity: number }[]>,
+    closesByMonth: {} as Record<string, Record<string, number>>,
+    currentHoldings: { marketValueKrw: 1_000_000, missingQuote: 0 },
+  };
+
+  it("시세 없는 종목은 합계에서 빼고 missingQuote 로 센다", () => {
+    const rows = estimateMonthlyBreakdowns({
+      ...base,
+      positionsByMonth: {
+        "2026-11": [
+          { instrumentId: "A", currency: "KRW", quantity: 10 },
+          { instrumentId: "B", currency: "KRW", quantity: 5 },
+        ],
+      },
+      closesByMonth: { "2026-11": { A: 70_000 } },
+    });
+    const nov = rows.find((r) => r.month === "2026-11")!;
+    expect(nov.missingQuote).toBe(1);
+    expect(nov.invested).toBe(10 * 70_000 + 100_000);
+  });
+
+  it("보유 종목 전부 시세가 없으면 invested 는 null, 순자산 점도 null", () => {
+    const rows = estimateMonthlyBreakdowns({
+      ...base,
+      positionsByMonth: { "2026-10": [{ instrumentId: "B", currency: "KRW", quantity: 5 }] },
+    });
+    const history = calculateNetWorthHistory(rows);
+    expect(history[0]!.invested).toBeNull();
+    expect(history[0]!.netWorth).toBeNull();
+    expect(history[0]!.missingQuote).toBe(1);
+    expect(history[1]!.momChange).toBeNull();
+  });
+
+  it("마지막 달 = overview 순자산 (유동+저축성+투자-부채)", () => {
+    const rows = estimateMonthlyBreakdowns(base);
+    const summary = summarizeNetWorth(calculateNetWorthHistory(rows))!;
+    const overviewLiquid = 2_000_000 + 3_000_000 + 500_000;
+    const overviewInvested = 1_000_000 + 100_000;
+    const overviewDebt = 400_000;
+    expect(summary.currentMonth).toBe("2026-12");
+    expect(summary.currentNetWorth).toBe(overviewLiquid + overviewInvested - overviewDebt);
+  });
+
+  it("유동자산 하한 없음: 지난 달 잔액은 이후 거래를 되돌린 값 그대로", () => {
+    const rows = estimateMonthlyBreakdowns({
+      ...base,
+      txns: [
+        { accountId: "chk", counterAccountId: null, date: "2026-11-15", amount: 1_900_000, direction: "in" },
+        { accountId: "chk", counterAccountId: "sav", date: "2026-12-02", amount: 300_000, direction: "transfer" },
+      ],
+    });
+    const oct = rows.find((r) => r.month === "2026-10")!;
+    const nov = rows.find((r) => r.month === "2026-11")!;
+    expect(oct.liquid).toBe(2_000_000 - 1_900_000 + 300_000);
+    expect(oct.liquid).toBeLessThan(1_000_000);
+    expect(nov.liquid).toBe(2_000_000 + 300_000);
+    expect(nov.savings).toBe(3_000_000 - 300_000 + 500_000);
   });
 });
