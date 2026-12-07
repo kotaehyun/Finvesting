@@ -20,7 +20,7 @@ export const STANDARD_CHART_OF_ACCOUNTS: Record<string, AccountSubject> = Object
   chartData.accounts.map((a) => [a.code, { code: a.code, name: a.name, category: a.category }]),
 );
 
-/** 코드표 메타(출처·확인자). verifiedBy는 사용자가 채운다. */
+/** 코드표 메타(출처·확인자). verifiedBy가 비면 내보내기에 미확인 경고. */
 export const CHART_OF_ACCOUNTS_META = {
   source: chartData.source,
   checkedAt: chartData.checkedAt,
@@ -30,8 +30,8 @@ export const CHART_OF_ACCOUNTS_META = {
 export function expenseFromChart(code: string): { code: string; name: string } {
   const a = STANDARD_CHART_OF_ACCOUNTS[code];
   if (!a || a.category !== "expense") {
-    const fallback = STANDARD_CHART_OF_ACCOUNTS["990"];
-    return { code: fallback?.code ?? "990", name: fallback?.name ?? "잡손실" };
+    const fallback = STANDARD_CHART_OF_ACCOUNTS["980"];
+    return { code: fallback?.code ?? "980", name: fallback?.name ?? "잡손실" };
   }
   return { code: a.code, name: a.name };
 }
