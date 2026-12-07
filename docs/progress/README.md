@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-07 — 리뷰 12-07 N·K·S (`fix/net-worth-history`, `feat/windows-work`, Cursor)
+**한 일**
+- `fix/net-worth-history`: 순자산 추이에서 시세 50,000원 대체·유동 100만 하한·적금 납입 누적 더하기 삭제. overview와 같은 계좌 분류, 현재 달은 홈 순자산과 같음(맥 데이터 차이 0). 그달 말 종가, 전부 없으면 점 생략, `missingQuote`, `basis: "estimated"`·`note`. 순수 계산은 core `estimateMonthlyBreakdowns`. `/settle` 연간 제목 「YYYY년 결산」
+- `feat/windows-work`(로컬 커밋, push 안 함): 순자산 차트 색 변수 4개·다크 값, 0050 메모, `priceMomSeries` 달 빠짐 건너뜀, KB 기준월·`verifiedNote`
+- 검증 [2026-12-07-cursor](../verification/2026-12-07-cursor.md). 두 브랜치 typecheck·test 통과, 4조합 DOM 확인
+- 세션 중 Docker Desktop이 꺼져 있어 다시 켜고 `finvesting-db` 시작
+
+**다음 할 일**
+1. K6: 윈도우 코드 커밋 3개만 새 브랜치로 옮길지 사용자 결정
+2. ECOS가 살아나면 KB 지수 기준시점(`UNIT_NAME`) 확인 → `KB_BASE_PERIOD`, 집값 지수 수집 후 `/realty` 데이터 있는 화면 4조합
+3. 두 브랜치 push·dev 머지(사용자 지시 시). `net-worth-chart.tsx`·`card.css`는 두 브랜치가 모두 고쳐 머지 때 충돌 정리 필요
+
+**막힌 것**
+- ECOS 503(2026-12-07 조회)
+
 ## 2026-12-06 — 투자봇 AI 성능 측정 (`docs/ai-bench-1206`, Cursor)
 **한 일**
 - `gemma4:12b` 단독: 콜드 로딩 3.85초, 출력 약 50토큰/초. 짧은 답에도 생각 토큰이 많음

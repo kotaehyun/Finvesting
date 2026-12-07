@@ -33,10 +33,11 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
     return null;
   }
 
-  const { history, currentNetWorth, currentTotalAssets, currentDebt, momChange, momRate, allocation, debtRatio, peakNetWorth, avgMonthlyGrowth } = summary;
+  const { history, allocation, debtRatio, peakNetWorth, avgMonthlyGrowth, note } = summary;
 
-  // 전체 기간 중 최대 자산 스케일 (차트 정규화용)
-  const maxScale = Math.max(...history.map((h) => Math.max(h.totalAssets, h.netWorth, 10_000_000))) * 1.15;
+  // 차트 정규화용 최대 스케일
+  const maxScale = Math.max(...history.map((h) => Math.max(h.totalAssets ?? 0, h.netWorth ?? 0, h.liquid + h.savings, 1))) * 1.15;
+  const missingQuoteMonths = history.filter((h) => h.missingQuote > 0);
 
   const displayPoint = hoveredPoint ?? history.find((h) => h.month === selectedMonth) ?? history[history.length - 1]!;
 
@@ -47,11 +48,18 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
         <div>
           <div className="nw-title-row">
             <h3 className="nw-title">월별 순자산 추이 & 자산 배분</h3>
-            <span className="nw-tag">Net Worth Trend</span>
+            <span className="nw-tag">추정</span>
           </div>
+          <p className="muted nw-note">{note}</p>
+          {missingQuoteMonths.length > 0 && (
+            <p className="muted nw-note">
+              시세 없음: {missingQuoteMonths.map((h) => `${h.month.slice(5)}월 ${h.missingQuote}종목`).join(" · ")}
+            </p>
+          )}
           <div className="nw-metric-row">
-            <span className="nw-big-amount">{won(displayPoint.netWorth)}</span>
+            <span className="nw-big-amount">{displayPoint.netWorth == null ? "데이터 없음" : won(displayPoint.netWorth)}</span>
             {(() => {
+              if (displayPoint.momChange == null || displayPoint.momRate == null) return null;
               const tone = pnlTone(displayPoint.momChange);
               if (tone === "flat") {
                 return (
@@ -70,7 +78,8 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
             })()}
           </div>
           <p className="muted nw-month-label">
-            기준월: <strong>{displayPoint.month}</strong> · 총자산 {won(displayPoint.totalAssets)} · 부채 {won(displayPoint.debt)}
+            기준월: <strong>{displayPoint.month}</strong> · 총자산 {displayPoint.totalAssets == null ? "데이터 없음" : won(displayPoint.totalAssets)} · 부채 {won(displayPoint.debt)}
+            {displayPoint.missingQuote > 0 && <> · 시세 없음 {displayPoint.missingQuote}종목 제외</>}
           </p>
         </div>
 
@@ -107,18 +116,19 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
                 onClick={() => onSelectMonth?.(pt.month)}
               >
                 {/* 바 스택 (상단부터 투자, 저축, 유동) */}
-                <div className="nw-bar-stack">
-                  {/* 순자산 꺾은선 앵커 닷 */}
-                  <div
-                    className="nw-dot-networth"
-                    style={{ bottom: `${heights.netWorthH}%` }}
-                    title={`순자산: ${won(pt.netWorth)}`}
-                  ></div>
-
-                  {/* 자산 스택 바 */}
-                  <div className="nw-segment invested" style={{ height: `${heights.investedH}%` }}></div>
-                  <div className="nw-segment savings" style={{ height: `${heights.savingsH}%` }}></div>
-                  <div className="nw-segment liquid" style={{ height: `${heights.liquidH}%` }}></div>
+                <div className="nw-bar-stack" title={pt.netWorth == null ? `${pt.month}: 투자자산 시세 없음` : undefined}>
+                  {pt.netWorth != null && heights.netWorthH != null && (
+                    <>
+                      <div
+                        className="nw-dot-networth"
+                        style={{ bottom: `${heights.netWorthH}%` }}
+                        title={`순자산: ${won(pt.netWorth)}`}
+                      ></div>
+                      <div className="nw-segment invested" style={{ height: `${heights.investedH}%` }}></div>
+                      <div className="nw-segment savings" style={{ height: `${heights.savingsH}%` }}></div>
+                      <div className="nw-segment liquid" style={{ height: `${heights.liquidH}%` }}></div>
+                    </>
+                  )}
                 </div>
 
                 {/* 하단 월 라벨 */}
@@ -130,9 +140,9 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
 
         {/* 차트 범례 (Legend) */}
         <div className="nw-legend">
-          <span className="legend-item"><span className="legend-color liquid"></span>유동자산 (예금·현금)</span>
-          <span className="legend-item"><span className="legend-color savings"></span>저축성자산 (적금·예금)</span>
-          <span className="legend-item"><span className="legend-color invested"></span>투자자산 (주식·ETF)</span>
+          <span className="legend-item"><span className="legend-color liquid"></span>유동자산 (현금·입출금)</span>
+          <span className="legend-item"><span className="legend-color savings"></span>저축성자산 (예금·적금 계좌)</span>
+          <span className="legend-item"><span className="legend-color invested"></span>투자자산 (평가액·예수금)</span>
           <span className="legend-item"><span className="legend-color networth"></span>순자산 포인트</span>
         </div>
       </div>
