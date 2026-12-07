@@ -37,6 +37,8 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
+| 리뷰 12-07 N·S (`fix/net-worth-history`) | ✅ typecheck·core 498/interop 18·홈=차트 마지막 점(차이 0)·4모드 홈 차트 DOM·`/settle` 연간 제목. 시세 없는 달 실제 데이터 ❌ | 2026-12-07 | Cursor |
+| 리뷰 12-07 K (`feat/windows-work` 로컬) | ✅ typecheck·core 498/interop 18·4모드 `/realty` 빈 상태·차트 색 변수. 집값 데이터 있는 화면·KB 기준시점 ❌(맥 DB 없음, ECOS 503) | 2026-12-07 | Cursor |
 | 리뷰 12-06 W·X (`fix/review-1206` → dev `edaa488`) | ✅ typecheck·core 494/interop 18·4모드 `/accounting` DOM·계산 색·390px·내보내기 경고·보유 CSV·새 0011 migrate. 스크린샷·불일치 E2E ❌ | 2026-12-06 | Cursor |
 | 리뷰 V1~V5 (`fix/review-1204` → `fix/review-1206` 재적용, dev `edaa488`) | ✅ data-table vitest·web/db tsc·`0011_fetched_at_indexes` migrate(예전 손으로 쓴 0011). 보유 CSV 12-06 ✅. 브라우저 홈·타임라인 빈화면 ❌ | 2026-12-04 | Cursor |
 | 내 보유 봉차트 (`feat/holdings-candle-chart`, ADR 0075) | ✅ vitest·tsc·일반×다크 BTC 일봉/주봉·TV·업비트 liveMarks 평가연동. 비즈·미장 틱 ❌ | 2026-12-03 | Cursor |
