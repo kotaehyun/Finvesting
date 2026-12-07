@@ -14,10 +14,10 @@
 
 **다음 할 일**
 1. `feat/realty-prices` push·dev 머지(사용자 지시 시). `feat/windows-work`는 이걸로 대체(윈도우 PC는 이 브랜치를 받아 이어 작업)
-2. ECOS가 살아나면 KB 지수 기준시점(`UNIT_NAME`) 확인 → `KB_BASE_PERIOD`, 집값 지수 수집 후 `/realty` 데이터 있는 화면 4조합
+2. KB 기준시점은 ECOS로 확인해 채움(2026.01=100). `.env` ECOS 키 호출이 HTML 404 — 키 확인 후 집값 지수 수집, `/realty` 데이터 있는 화면 4조합
 
 **막힌 것**
-- ECOS 503(2026-12-07 조회)
+- `.env` ECOS 키로 API 호출 시 HTML 404(샘플 키는 정상)
 
 ---
 
