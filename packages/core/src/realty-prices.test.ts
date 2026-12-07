@@ -56,4 +56,16 @@ describe("realty-prices", () => {
     expect(ranked[0]!.region).toBe("seoul");
     expect(ranked[1]!.region).toBe("jibang");
   });
+
+  it("priceMomSeries: 달이 빠진 구간은 전월비로 부르지 않는다", () => {
+    const mom = priceMomSeries([
+      { date: "2025-11-01", value: 100 },
+      { date: "2025-12-01", value: 110 },
+      { date: "2026-02-01", value: 121 },
+      { date: "2026-03-01", value: 121 },
+    ]);
+    expect(mom.map((p) => p.date)).toEqual(["2025-12-01", "2026-03-01"]);
+    expect(mom[0]!.value).toBeCloseTo(0.1);
+    expect(mom[1]!.value).toBe(0);
+  });
 });

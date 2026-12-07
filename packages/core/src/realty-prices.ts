@@ -51,6 +51,10 @@ export const ECOS_REB_RENT_STAT = dataFile.ECOS_REB_RENT_STAT as string;
 export const ECOS_REB_TYPE_APT = dataFile.ECOS_REB_TYPE_APT as { item: string; name: string };
 export const ECOS_REB_REGIONS = dataFile.ECOS_REB_REGIONS as readonly EcosRebRegion[];
 export const REALTY_MONTHLY_RENT_NOTE = dataFile.MONTHLY_RENT_NOTE as string;
+/** KB 지수 기준시점(=100). 확인 전이면 null(데이터 없음). */
+export const REALTY_KB_BASE_PERIOD = dataFile.KB_BASE_PERIOD as string | null;
+export const REALTY_KB_BASE_PERIOD_NOTE = dataFile.KB_BASE_PERIOD_NOTE as string;
+export const REALTY_PRICES_VERIFIED_NOTE = (dataFile.defaults as { verifiedNote?: string }).verifiedNote ?? null;
 
 const REB_KIND_STATS: readonly { kind: RealtyPriceKind; stat: string; prefix: string; kindLabel: string }[] = [
   { kind: "sale", stat: ECOS_REB_SALE_STAT, prefix: "ECOS_REB_SALE_APT", kindLabel: "매매" },
@@ -105,7 +109,11 @@ export function priceTrendLabel(change: number | null | undefined): string {
   return "보합·데이터 없음";
 }
 
-/** 연속 월 전월비(%p가 아니라 비율). 점이 부족하면 빈 배열. */
+function ymIndex(date: string): number {
+  return Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1;
+}
+
+/** 연속 월 전월비(%p가 아니라 비율). 바로 앞 점과 연월 차이가 1이 아니면 건너뛴다. 점이 부족하면 빈 배열. */
 export function priceMomSeries(points: readonly LoanPoint[]): LoanPoint[] {
   const sorted = [...points].sort((a, b) => a.date.localeCompare(b.date));
   const out: LoanPoint[] = [];
@@ -113,6 +121,7 @@ export function priceMomSeries(points: readonly LoanPoint[]): LoanPoint[] {
     const prev = sorted[i - 1]!;
     const cur = sorted[i]!;
     if (!prev.value) continue;
+    if (ymIndex(cur.date) - ymIndex(prev.date) !== 1) continue;
     out.push({ date: cur.date, value: (cur.value - prev.value) / prev.value });
   }
   return out;

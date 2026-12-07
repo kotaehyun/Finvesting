@@ -1,4 +1,19 @@
 /* 카드형 화면. 뉴스·시장·부동산·타임라인·순자산. */
+/* 순자산 차트 색: 막대·범례·배분 막대·꺾은선이 같은 변수를 쓴다. */
+:root {
+  --nw-liquid: #8bb4dc;
+  --nw-savings: #b7c4d6;
+  --nw-invested: #9db8a8;
+  --nw-line: #5b7fa6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nw-liquid: #6f9fcf;
+    --nw-savings: #8e9bb0;
+    --nw-invested: #7fa391;
+    --nw-line: #a9c8ea;
+  }
+}
 .news-board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .opinion-board { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
 .invest-board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -1804,12 +1819,12 @@ button.news-stat.on { border-color: var(--accent); }
 }
 
 .nw-trend-area {
-  fill: color-mix(in srgb, #5b7fa6 16%, transparent);
+  fill: color-mix(in srgb, var(--nw-line) 16%, transparent);
 }
 
 .nw-trend-line {
   fill: none;
-  stroke: #5b7fa6;
+  stroke: var(--nw-line);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1862,7 +1877,7 @@ button.news-stat.on { border-color: var(--accent); }
 
 .nw-bar-column.hovered .nw-bar-fill,
 .nw-bar-column.selected .nw-bar-fill {
-  outline: 2px solid color-mix(in srgb, #5b7fa6 35%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--nw-line) 35%, transparent);
   outline-offset: 2px;
 }
 
@@ -1873,7 +1888,7 @@ button.news-stat.on { border-color: var(--accent); }
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #5b7fa6;
+  background: var(--nw-line);
   border: 2px solid var(--card);
   z-index: 5;
   box-shadow: none;
@@ -1885,9 +1900,9 @@ button.news-stat.on { border-color: var(--accent); }
   transition: height 0.35s ease;
 }
 
-.nw-segment.invested { background: #9db8a8; }
-.nw-segment.savings { background: #b7c4d6; }
-.nw-segment.liquid { background: #8bb4dc; }
+.nw-segment.invested { background: var(--nw-invested); }
+.nw-segment.savings { background: var(--nw-savings); }
+.nw-segment.liquid { background: var(--nw-liquid); }
 
 .nw-bar-label {
   font-size: 12px;
@@ -1905,7 +1920,7 @@ button.news-stat.on { border-color: var(--accent); }
   z-index: 8;
   background: var(--card);
   color: var(--fg);
-  border: 1px solid color-mix(in srgb, var(--border) 80%, #8bb4dc);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--nw-liquid));
   border-radius: 10px;
   padding: 6px 10px;
   font-size: 11px;
@@ -1942,10 +1957,10 @@ button.news-stat.on { border-color: var(--accent); }
   border-radius: 999px;
 }
 
-.legend-color.liquid { background: #8bb4dc; }
-.legend-color.savings { background: #b7c4d6; }
-.legend-color.invested { background: #9db8a8; }
-.legend-color.networth { background: #5b7fa6; }
+.legend-color.liquid { background: var(--nw-liquid); }
+.legend-color.savings { background: var(--nw-savings); }
+.legend-color.invested { background: var(--nw-invested); }
+.legend-color.networth { background: var(--nw-line); }
 
 /* Footer Grid & Allocation */
 .nw-footer-grid {
@@ -1996,9 +2011,9 @@ button.news-stat.on { border-color: var(--accent); }
   background: color-mix(in srgb, var(--border) 50%, var(--card));
 }
 
-.alloc-fill.liquid { background: #8bb4dc; }
-.alloc-fill.savings { background: #b7c4d6; }
-.alloc-fill.invested { background: #9db8a8; }
+.alloc-fill.liquid { background: var(--nw-liquid); }
+.alloc-fill.savings { background: var(--nw-savings); }
+.alloc-fill.invested { background: var(--nw-invested); }
 
 .alloc-legend-row {
   display: flex;

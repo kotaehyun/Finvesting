@@ -29,6 +29,9 @@ type PricesData = {
   regions: { id: string; label: string; group: "summary" | "metro" }[];
   kinds: { id: "sale" | "jeonse" | "rent"; label: string }[];
   kb: PriceSeries[];
+  kbBasePeriod: string | null;
+  kbBaseNote: string;
+  verifiedNote: string | null;
   reb: PriceSeries[];
   rebByKind: {
     sale: PriceSeries[];
@@ -206,6 +209,9 @@ export function RealtyPricesPanel({
 
       <details className="realty-price-kb">
         <summary>참고 · KB 전국·서울 (ECOS 별도 표)</summary>
+        <p className="muted" style={{ margin: "8px 0 0", fontSize: 12 }} title={data.kbBaseNote}>
+          KB 지수 기준시점: {data.kbBasePeriod ? `${data.kbBasePeriod}=100` : "데이터 없음"}
+        </p>
         <div className="realty-price-kpis" style={{ marginTop: 10 }}>
           {data.kb.map((s) => (
             <article key={s.id} className={`realty-price-kpi ${toneClass(s.tone)}`}>
@@ -214,10 +220,13 @@ export function RealtyPricesPanel({
               <div className={`trend ${toneClass(s.tone)}`}>
                 전월 {pct(s.mom)} · {trendWord(s.tone)}
               </div>
-              <div className="sub">전년 동월 {pct(s.yoy)}</div>
+              <div className="sub">전년 동월 {pct(s.yoy)} · 기준월 {s.asOf ? s.asOf.slice(0, 7) : "데이터 없음"}</div>
             </article>
           ))}
         </div>
+        {data.verifiedNote && (
+          <p className="muted" style={{ margin: "8px 0 0", fontSize: 11 }}>확인 근거: {data.verifiedNote}</p>
+        )}
       </details>
 
       {kind === "rent" && data.monthlyRent.status !== "ok" && (

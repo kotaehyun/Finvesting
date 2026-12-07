@@ -7,8 +7,11 @@
     "sourceUrl": "https://ecos.bok.or.kr/",
     "article": null,
     "verifiedBy": "AI:Cursor",
-    "verifiedOn": "2026-11-24"
+    "verifiedOn": "2026-11-24",
+    "verifiedNote": "2026-11-24 ECOS 수집 로그: KB prices upserted=216(코드 6개), 부동산원 rebPrices upserted=1944(코드 72개). docs/verification/2026-11-24-cursor-realty-prices.md"
   },
+  "KB_BASE_PERIOD": null,
+  "KB_BASE_PERIOD_NOTE": "KB 지수(901Y062·063) 기준시점(=100)은 ECOS StatisticItemList UNIT_NAME 확인 전이라 데이터 없음. 2026-12-07 조회 시 ECOS 503.",
   "kind": "config",
   "note": "KB(901Y062·063)는 전국·서울 위주. 광역시도·월세는 한국부동산원 유형별 지수(901Y113·114·115, 기준월 2025.03=100). 시·구 세분은 ECOS에 없음.",
   "ECOS_KB_SALE_STAT": "901Y062",
