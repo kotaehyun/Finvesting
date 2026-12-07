@@ -10,14 +10,14 @@
 - 세션 중 Docker Desktop이 꺼져 있어 다시 켜고 `finvesting-db` 시작
 
 - `fix/net-worth-history` push·dev 머지(`b749565..1bb0a0f`, 사용자 지시)
+- KB 기준시점 2026.01=100(ECOS UNIT_NAME). 맥에 ECOS 수집(KB 144·부동산원 1,872건) 후 `/realty` 데이터 있는 화면 4조합 확인 → K1·K5 완료
 - K6(사용자 선택): dev 위에 `feat/realty-prices`를 만들고 `448a5dc`·`793e91d`·K 커밋만 옮김(`514fde0`은 dev와 차이 없어 뺌). 차트 충돌은 순자산 수정 + 곡선·툴팁으로 합침. 값 없는 달에서 선을 끊음. typecheck 8, core 502·interop 18, 홈 차트 4조합 DOM
 
 **다음 할 일**
 1. `feat/realty-prices` push·dev 머지(사용자 지시 시). `feat/windows-work`는 이걸로 대체(윈도우 PC는 이 브랜치를 받아 이어 작업)
-2. KB 기준시점은 ECOS로 확인해 채움(2026.01=100). `.env` ECOS 키 호출이 HTML 404 — 키 확인 후 집값 지수 수집, `/realty` 데이터 있는 화면 4조합
 
 **막힌 것**
-- `.env` ECOS 키로 API 호출 시 HTML 404(샘플 키는 정상)
+- 없음
 
 ---
 
