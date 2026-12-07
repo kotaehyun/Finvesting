@@ -215,3 +215,83 @@ export function RealtySparkEmpty() {
     </svg>
   );
 }
+
+/** 전월비 등락 막대. 양수=상승(빨강 톤), 음수=하락(파랑 톤). 값은 비율. */
+export function RealtyMomBars({ points, caption }: { points: LoanChartPoint[]; caption: string }) {
+  const w = 320;
+  const h = 120;
+  const padL = 40;
+  const padR = 8;
+  const padT = 12;
+  const padB = 22;
+  if (points.length < 1) {
+    return (
+      <figure className="loan-chart balance">
+        <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={caption}>
+          <line x1={padL} x2={w - padR} y1={h / 2} y2={h / 2} stroke="currentColor" opacity="0.28" />
+          <text x={(padL + w - padR) / 2} y={h / 2 - 8} textAnchor="middle" fontSize="12" fill="currentColor" opacity="0.7">
+            전월비 시계열이 없습니다
+          </text>
+        </svg>
+        <figcaption>{caption}</figcaption>
+      </figure>
+    );
+  }
+  const vals = points.map((p) => p.value * 100);
+  const maxAbs = Math.max(...vals.map((v) => Math.abs(v)), 0.05);
+  const innerW = w - padL - padR;
+  const innerH = h - padT - padB;
+  const mid = padT + innerH / 2;
+  const slot = innerW / points.length;
+  const bw = Math.max(3, Math.min(14, slot * 0.62));
+  const yOf = (pct: number) => mid - (pct / maxAbs) * (innerH / 2);
+  const last = points.length - 1;
+  const step = Math.max(1, Math.round(points.length / 3));
+  const xIdx = [...new Set([0, ...Array.from({ length: points.length }, (_, i) => i).filter((i) => i % step === 0), last])];
+  return (
+    <figure className="loan-chart balance">
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={caption}>
+        <line x1={padL} x2={w - padR} y1={mid} y2={mid} stroke="currentColor" opacity="0.28" />
+        <text x={padL - 4} y={yOf(maxAbs) + 3} textAnchor="end" fontSize="10" fill="currentColor" opacity="0.7">
+          {maxAbs.toFixed(1)}%
+        </text>
+        <text x={padL - 4} y={yOf(-maxAbs) + 3} textAnchor="end" fontSize="10" fill="currentColor" opacity="0.7">
+          -{maxAbs.toFixed(1)}%
+        </text>
+        {points.map((p, i) => {
+          const pct = p.value * 100;
+          const x = padL + i * slot + (slot - bw) / 2;
+          const y = yOf(pct);
+          const top = Math.min(y, mid);
+          const height = Math.max(1.5, Math.abs(y - mid));
+          const up = pct >= 0;
+          return (
+            <rect
+              key={p.date}
+              x={x}
+              y={top}
+              width={bw}
+              height={height}
+              fill={up ? "var(--tone-up)" : "var(--tone-down)"}
+              opacity={i === last ? 0.95 : 0.7}
+            />
+          );
+        })}
+        {xIdx.map((i) => (
+          <text
+            key={points[i]!.date}
+            x={padL + i * slot + slot / 2}
+            y={h - 6}
+            textAnchor={i === 0 ? "start" : i === last ? "end" : "middle"}
+            fontSize="10"
+            fill="currentColor"
+            opacity="0.7"
+          >
+            {monthLabel(points[i]!.date)}
+          </text>
+        ))}
+      </svg>
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}

@@ -37,6 +37,10 @@ export function ComboChart({ title, xLabel, yLabel, points, showTable = true }: 
   const xs = points.map((_, i) => L + gap * i + gap / 2);
   const yOf = (v: number) => T + innerH - (v / yMax) * innerH;
   const line = points.map((p, i) => `${i === 0 ? "M" : "L"} ${xs[i]} ${yOf(p.y)}`).join(" ");
+  const lastX = xs[xs.length - 1] ?? L;
+  const firstX = xs[0] ?? L;
+  const baseY = T + innerH;
+  const area = points.length > 1 ? `${line} L ${lastX} ${baseY} L ${firstX} ${baseY} Z` : "";
 
   return (
     <div className="erp-chart">
@@ -52,6 +56,7 @@ export function ComboChart({ title, xLabel, yLabel, points, showTable = true }: 
         ))}
         <line x1={L} x2={L} y1={T} y2={T + innerH} className="erp-chart-axisline" />
         <line x1={L} x2={W - R} y1={T + innerH} y2={T + innerH} className="erp-chart-axisline" />
+        {area && <path d={area} className="erp-chart-area" />}
         {points.map((p, i) => (
           <rect
             key={`b-${p.x}`}
@@ -59,12 +64,13 @@ export function ComboChart({ title, xLabel, yLabel, points, showTable = true }: 
             y={yOf(p.y)}
             width={barW}
             height={Math.max(0, T + innerH - yOf(p.y))}
+            rx={Math.min(8, barW / 2)}
             className="erp-chart-bar"
           />
         ))}
         {points.length > 1 && <path d={line} className="erp-chart-line" />}
         {points.map((p, i) => (
-          <circle key={`d-${p.x}`} cx={xs[i]} cy={yOf(p.y)} r={3.5} className="erp-chart-dot" />
+          <circle key={`d-${p.x}`} cx={xs[i]} cy={yOf(p.y)} r={3} className="erp-chart-dot" />
         ))}
         {points.map((p, i) => (
           <text key={`x-${p.x}`} x={xs[i]} y={T + innerH + 14} textAnchor="middle" className="erp-chart-tick">{p.x.slice(5)}</text>

@@ -18,7 +18,7 @@ A personal finance work terminal that connects scattered account, card, brokerag
 ## Scope
 ### MVP phase 1 (current)
 - Account + Investment: register accounts, transactions, holdings
-- Home `/`: current net worth, selected-month spending and saving/investing outflows, monthly cash flow, follow-ups, three news items. Past months do not present today’s balances as that month’s net worth. There is no month-end snapshot table. **Unrealized P&L uses a signed `+`/`−` and Korean red-up / blue-down** (same as index cells)
+- Home `/`: current net worth, selected-month spending and saving/investing outflows, monthly cash flow, follow-ups, three news items. Past months do not present today’s balances as that month’s net worth. There is no month-end snapshot table. **Unrealized P&L uses a signed `+`/`−` and Korean red-up / blue-down** (same as index cells). Net-worth chart uses muted blue/gray/sage rounded stacks plus a line (no neon or orange dots); profile 05 ComboChart matches that tone
 - News dashboard at `/news` (KR/global plus economy/finance/realty/markets/crypto/FX/central-bank; title, link, summary only)
 - Opinion/column dashboard at `/opinions` (KR columns, analyst takes, global opinion; title/link/summary only; no sell-side report RSS)
 - Investment dashboard at `/invest` (indices, bitcoin, commodities, FX, KOFIA investor-deposit/credit doughnut — unpaid margin is a slot unless it appears on the main HTML, Yahoo market-cap ranks for collected KR/overseas names with related news headlines, company search that adds a watchlist, holdings; links out to markets)

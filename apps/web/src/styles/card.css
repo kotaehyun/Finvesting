@@ -1,4 +1,19 @@
 /* 카드형 화면. 뉴스·시장·부동산·타임라인·순자산. */
+/* 순자산 차트 색: 막대·범례·배분 막대·꺾은선이 같은 변수를 쓴다. */
+:root {
+  --nw-liquid: #8bb4dc;
+  --nw-savings: #b7c4d6;
+  --nw-invested: #9db8a8;
+  --nw-line: #5b7fa6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --nw-liquid: #6f9fcf;
+    --nw-savings: #8e9bb0;
+    --nw-invested: #7fa391;
+    --nw-line: #a9c8ea;
+  }
+}
 .news-board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .opinion-board { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
 .invest-board { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -1640,7 +1655,7 @@ button.news-stat.on { border-color: var(--accent); }
 }
 
 /* ==========================================================================
-   Net Worth (순자산) Time Series Chart Styling
+   Net Worth (순자산) Time Series Chart Styling — 연한 블루·그레이·세이지 (ADR 차트 톤)
    ========================================================================== */
 .nw-card {
   padding: 20px 24px;
@@ -1676,17 +1691,9 @@ button.news-stat.on { border-color: var(--accent); }
 .nw-title {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
   color: var(--fg);
-}
-
-.nw-tag {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(37, 99, 235, 0.12);
-  color: var(--accent);
+  letter-spacing: -0.02em;
 }
 
 .nw-metric-row {
@@ -1697,9 +1704,9 @@ button.news-stat.on { border-color: var(--accent); }
 }
 
 .nw-big-amount {
-  font-size: 32px;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
@@ -1719,15 +1726,14 @@ button.news-stat.on { border-color: var(--accent); }
   background: color-mix(in srgb, var(--tone-up) 12%, transparent);
   color: var(--tone-up);
 }
+.nw-growth-badge.flat {
+  background: color-mix(in srgb, var(--tone-flat) 12%, transparent);
+  color: var(--tone-flat);
+}
 
 .nw-growth-badge.down {
   background: color-mix(in srgb, var(--tone-down) 12%, transparent);
   color: var(--tone-down);
-}
-
-.nw-growth-badge.flat {
-  background: color-mix(in srgb, var(--tone-flat) 12%, transparent);
-  color: var(--tone-flat);
 }
 
 .nw-growth-sub {
@@ -1774,28 +1780,69 @@ button.news-stat.on { border-color: var(--accent); }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-/* Chart Container & Stacked Bars */
+/* Chart Container & Stacked Bars — 연한 색·둥근 막대·곡선. 대시보드 네온 톤 쓰지 않음 */
 .nw-chart-container {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px 16px 12px;
+  gap: 10px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+  border: 0;
+  border-radius: 16px;
+  padding: 22px 12px 10px;
+}
+
+.nw-chart-plot {
+  position: relative;
+  height: 188px;
+  background:
+    repeating-linear-gradient(
+      to top,
+      transparent 0,
+      transparent calc(25% - 1px),
+      color-mix(in srgb, var(--border) 45%, transparent) calc(25% - 1px),
+      color-mix(in srgb, var(--border) 45%, transparent) 25%
+    );
+  background-size: 100% calc(100% - 26px);
+  background-repeat: no-repeat;
+}
+
+.nw-trend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% - 26px);
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.nw-trend-area {
+  fill: color-mix(in srgb, var(--nw-line) 16%, transparent);
+}
+
+.nw-trend-line {
+  fill: none;
+  stroke: var(--nw-line);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .nw-chart-bars {
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
-  height: 180px;
-  gap: 12px;
+  height: 100%;
+  gap: 18px;
+  padding: 0 8px;
 }
 
 .nw-bar-column {
   flex: 1;
-  max-width: 60px;
+  max-width: 44px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -1803,79 +1850,98 @@ button.news-stat.on { border-color: var(--accent); }
   justify-content: flex-end;
   cursor: pointer;
   position: relative;
-  transition: transform 0.15s ease;
 }
 
-.nw-bar-column:hover {
-  transform: translateY(-2px);
-}
-
-.nw-bar-column.selected .nw-bar-label {
-  color: var(--accent);
-  font-weight: 800;
+.nw-bar-column.selected .nw-bar-label,
+.nw-bar-column.hovered .nw-bar-label {
+  color: var(--fg);
+  font-weight: 650;
 }
 
 .nw-bar-stack {
+  width: 55%;
+  max-width: 22px;
+  height: calc(100% - 26px);
+  position: relative;
+}
+.nw-bar-fill {
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  position: relative;
-  border-radius: 6px;
-  overflow: visible;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 35%, var(--card));
+}
+
+.nw-bar-column.hovered .nw-bar-fill,
+.nw-bar-column.selected .nw-bar-fill {
+  outline: 2px solid color-mix(in srgb, var(--nw-line) 35%, transparent);
+  outline-offset: 2px;
 }
 
 .nw-dot-networth {
   position: absolute;
   left: 50%;
   transform: translate(-50%, 50%);
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #f59e0b;
+  background: var(--nw-line);
   border: 2px solid var(--card);
   z-index: 5;
-  box-shadow: 0 0 4px rgba(245, 158, 11, 0.6);
+  box-shadow: none;
 }
 
 .nw-segment {
   width: 100%;
   min-height: 2px;
-  transition: height 0.3s ease;
+  transition: height 0.35s ease;
 }
 
-.nw-segment.invested {
-  background: #10b981;
-  border-radius: 6px 6px 0 0;
-}
-
-.nw-segment.savings {
-  background: #8b5cf6;
-}
-
-.nw-segment.liquid {
-  background: #3b82f6;
-  border-radius: 0 0 4px 4px;
-}
+.nw-segment.invested { background: var(--nw-invested); }
+.nw-segment.savings { background: var(--nw-savings); }
+.nw-segment.liquid { background: var(--nw-liquid); }
 
 .nw-bar-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
   margin-top: 8px;
   white-space: nowrap;
 }
 
-/* Legend */
+.nw-tip {
+  position: absolute;
+  bottom: calc(100% - 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--nw-liquid));
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11px;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--fg) 8%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.nw-tip strong { font-weight: 650; }
+
 .nw-legend {
   display: flex;
   justify-content: center;
   gap: 16px;
   flex-wrap: wrap;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border);
-  font-size: 11px;
+  padding-top: 4px;
+  border-top: 0;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1886,18 +1952,15 @@ button.news-stat.on { border-color: var(--accent); }
 }
 
 .legend-color {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
 }
 
-.legend-color.liquid { background: #3b82f6; }
-.legend-color.savings { background: #8b5cf6; }
-.legend-color.invested { background: #10b981; }
-.legend-color.networth {
-  background: #f59e0b;
-  border-radius: 50%;
-}
+.legend-color.liquid { background: var(--nw-liquid); }
+.legend-color.savings { background: var(--nw-savings); }
+.legend-color.invested { background: var(--nw-invested); }
+.legend-color.networth { background: var(--nw-line); }
 
 /* Footer Grid & Allocation */
 .nw-footer-grid {
@@ -1914,9 +1977,9 @@ button.news-stat.on { border-color: var(--accent); }
 
 .nw-alloc-card,
 .nw-stats-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+  border: 0;
+  border-radius: 14px;
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
@@ -1933,24 +1996,24 @@ button.news-stat.on { border-color: var(--accent); }
 
 .alloc-debt-tag {
   font-size: 11px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 50%, var(--card));
+  color: var(--muted);
 }
 
 .alloc-bar-track {
   display: flex;
-  height: 10px;
+  height: 8px;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--border);
+  background: color-mix(in srgb, var(--border) 50%, var(--card));
 }
 
-.alloc-fill.liquid { background: #3b82f6; }
-.alloc-fill.savings { background: #8b5cf6; }
-.alloc-fill.invested { background: #10b981; }
+.alloc-fill.liquid { background: var(--nw-liquid); }
+.alloc-fill.savings { background: var(--nw-savings); }
+.alloc-fill.invested { background: var(--nw-invested); }
 
 .alloc-legend-row {
   display: flex;

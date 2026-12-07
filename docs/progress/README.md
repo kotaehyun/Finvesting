@@ -9,13 +9,35 @@
 - 검증 [2026-12-07-cursor](../verification/2026-12-07-cursor.md). 두 브랜치 typecheck·test 통과, 4조합 DOM 확인
 - 세션 중 Docker Desktop이 꺼져 있어 다시 켜고 `finvesting-db` 시작
 
+- `fix/net-worth-history` push·dev 머지(`b749565..1bb0a0f`, 사용자 지시)
+- KB 기준시점 2026.01=100(ECOS UNIT_NAME). 맥에 ECOS 수집(KB 144·부동산원 1,872건) 후 `/realty` 데이터 있는 화면 4조합 확인 → K1·K5 완료
+- K6(사용자 선택): dev 위에 `feat/realty-prices`를 만들고 `448a5dc`·`793e91d`·K 커밋만 옮김(`514fde0`은 dev와 차이 없어 뺌). 차트 충돌은 순자산 수정 + 곡선·툴팁으로 합침. 값 없는 달에서 선을 끊음. typecheck 8, core 502·interop 18, 홈 차트 4조합 DOM
+
 **다음 할 일**
-1. K6: 윈도우 코드 커밋 3개만 새 브랜치로 옮길지 사용자 결정
-2. ECOS가 살아나면 KB 지수 기준시점(`UNIT_NAME`) 확인 → `KB_BASE_PERIOD`, 집값 지수 수집 후 `/realty` 데이터 있는 화면 4조합
-3. 두 브랜치 push·dev 머지(사용자 지시 시). `net-worth-chart.tsx`·`card.css`는 두 브랜치가 모두 고쳐 머지 때 충돌 정리 필요
+1. `feat/realty-prices` push·dev 머지(사용자 지시 시). `feat/windows-work`는 이걸로 대체(윈도우 PC는 이 브랜치를 받아 이어 작업)
 
 **막힌 것**
-- ECOS 503(2026-12-07 조회)
+- 없음
+
+---
+
+## 2026-12-06 — 윈도우에서 맥 origin/dev 당김 (Cursor)
+**한 일**
+- `feat/windows-work`에 `origin/dev` 머지(결산·달력·연말정산 what-if·일반 쉬운 화면·비즈 고밀도·보유 봉차트·비용계정 매핑·리뷰 1206). 코드 충돌 없음, 문서 3개만 정리
+- 리뷰 R2: 집값 ADR을 **0072**로 변경(맥이 0069를 what-if로 사용, 0072는 윈도우 부동산용으로 비워 둠). 파일명·README·data-sources·ui 고침
+- `pnpm db:migrate`(0010 비용계정 매핑·0011 인덱스) 적용, `pnpm typecheck` 8패키지 통과
+
+- 웹 켜서 일반·라이트로 `/settle`·`/calendar`·`/tax` what-if·`/realty` 집값·홈 차트 확인. 검증 `docs/verification/2026-12-06-cursor-mac-pull.md`
+
+**다음 할 일**
+1. 집값 WIP 커밋·push(사용자 지시 시) — 리뷰 R2가 이걸 기다림
+2. `/settle` 연간 제목이 「이번 달 결산」으로 남는 것, 홈 「가진 돈 전부」와 순자산 차트 금액 차이 확인(요청 시)
+3. 비즈니스·다크로 새 화면 열어 보기
+
+**막힌 것**
+- 없음
+
+---
 
 ## 2026-12-06 — 투자봇 AI 성능 측정 (`docs/ai-bench-1206`, Cursor)
 **한 일**
@@ -567,6 +589,19 @@
 
 ---
 
+## 2026-11-30 — 맥 origin/dev 윈도우 화면 확인 (Cursor)
+**한 일**
+- 비즈 `/accounts`·`/holdings` ERP 껍데기, `/tax` 연도(2026·2025), 일반 `/statements` 내비(칩·라벨만 강조) 확인. `pnpm db:migrate`로 `company_overviews` 오류 해소. 검증 `docs/verification/2026-11-30-cursor-mac-pull-check.md`
+
+**다음 할 일**
+1. 집값 WIP 커밋(사용자 지시 시)
+2. 다크 모드 열어 보기(요청 시)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-11-30 — 다가오는 돈 달력 (N3, Cursor)
 **한 일**
 - `feat/money-calendar`: `/calendar` 월 그리드·목록, `calendar.month`
@@ -606,6 +641,19 @@
 **다음 할 일**
 1. N1 월간 결산 / N2 흐름 그림
 2. remote push(요청 시 — 로컬 `dev`에 머지됨 `f3a8536`)
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-11-29 — 윈도우에서 맥 origin/dev 당김 (Cursor)
+**한 일**
+- `feat/windows-work`에 `origin/dev` 머지(재무제표 일반 내비·worker 수집 기록·API 키 setup·B5 계좌·보유 ERP·세금 연도·B1 검증). 로컬 집값 WIP·순자산 차트 CSS 복구는 stash에서 되돌림
+
+**다음 할 일**
+1. `/statements` 일반 내비·계좌·보유·세금 연도 화면 확인
+2. 집값 WIP 커밋(사용자 지시 시)
 
 **막힌 것**
 - 없음
@@ -693,6 +741,46 @@
 
 **막힌 것**
 - 없음(로컬 DB가 꺼져 있으면 tax 탭·fund/statements 목록이 안 떠 재검증 불가)
+
+---
+
+## 2026-11-26 — 홈 순자산 차트 검정 면 복구 (Cursor)
+**한 일**
+- CSS 분리 때 빠진 `.nw-trend-area` 등 softer-charts 톤을 `card.css`에 복구. 검정 채움 → 연한 블루 면·곡선
+
+**다음 할 일**
+1. 집값 WIP 커밋(사용자 지시 시)
+2. 일반·비즈니스 × 라이트·다크 열어 보기
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-11-26 — 세션 시작·서버 기동 (Cursor)
+**한 일**
+- Docker·`finvesting-db`·`pnpm dev:web` 기동. 홈(비즈니스)·`/realty` 집값 광역 패널(서울 등 순위·추이) 브라우저 확인
+
+**다음 할 일**
+1. 집값 WIP 커밋(사용자 지시 시)
+2. 일반·비즈니스 × 라이트·다크 열어 보기
+3. push·`dev` 머지는 사용자 지시 후
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-11-26 — 윈도우에서 맥 origin/dev 당김 (Cursor)
+**한 일**
+- `feat/windows-work`에 `origin/dev` 머지(globals.css 분리·data-cleanup·비즈니스 가로 탭·세금 UI). 로컬 집값 광역 WIP는 stash 복원. ADR 집값 문서는 맥 0068(은행 API)과 겹쳐 **0069**로 번호 조정. `globals` 충돌은 맥 분리 구조 유지 + 집값 CSS는 `card.css`
+
+**다음 할 일**
+1. 집값·전세 광역 변경 커밋(사용자 지시 시)
+2. push·`dev` 머지는 사용자 지시 후
+
+**막힌 것**
+- 없음
 
 ---
 
@@ -838,6 +926,18 @@
 **다음 할 일**
 1. `fix/data-cleanup-rate-period` → `dev` 머지는 사용자 확인 후
 2. 라이트/다크 브라우저 실물 확인
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-11-24 — `/realty` 광역·월세 집값 추이 (Cursor)
+**한 일**
+- ADR 0072(처음 0069로 썼다가 맥 what-if와 겹쳐 2026-12-06 변경): 한국부동산원 ECOS `901Y113`·`114`·`115` 아파트×권역·17시도. 매매/전세/월세 탭·순위표·그래프
+
+**다음 할 일**
+1. 시·구는 국토부 실거래 API(키) 별도
 
 **막힌 것**
 - 없음

@@ -38,7 +38,7 @@
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
 | 리뷰 12-07 N·S (`fix/net-worth-history`) | ✅ typecheck·core 498/interop 18·홈=차트 마지막 점(차이 0)·4모드 홈 차트 DOM·`/settle` 연간 제목. 시세 없는 달 실제 데이터 ❌ | 2026-12-07 | Cursor |
-| 리뷰 12-07 K (`feat/windows-work` 로컬) | ✅ typecheck·core 498/interop 18·4모드 `/realty` 빈 상태·차트 색 변수. 집값 데이터 있는 화면·KB 기준시점 ❌(맥 DB 없음, ECOS 503) | 2026-12-07 | Cursor |
+| 리뷰 12-07 K (`feat/realty-prices` 로컬) | ✅ typecheck·core 502/interop 18·KB 기준시점 2026.01(ECOS)·4모드 `/realty` 데이터 있는 화면(ECOS 수집 후)·차트 색 변수 | 2026-12-07 | Cursor |
 | 리뷰 12-06 W·X (`fix/review-1206` → dev `edaa488`) | ✅ typecheck·core 494/interop 18·4모드 `/accounting` DOM·계산 색·390px·내보내기 경고·보유 CSV·새 0011 migrate. 스크린샷·불일치 E2E ❌ | 2026-12-06 | Cursor |
 | 리뷰 V1~V5 (`fix/review-1204` → `fix/review-1206` 재적용, dev `edaa488`) | ✅ data-table vitest·web/db tsc·`0011_fetched_at_indexes` migrate(예전 손으로 쓴 0011). 보유 CSV 12-06 ✅. 브라우저 홈·타임라인 빈화면 ❌ | 2026-12-04 | Cursor |
 | 내 보유 봉차트 (`feat/holdings-candle-chart`, ADR 0075) | ✅ vitest·tsc·일반×다크 BTC 일봉/주봉·TV·업비트 liveMarks 평가연동. 비즈·미장 틱 ❌ | 2026-12-03 | Cursor |
@@ -57,7 +57,8 @@
 | 결산 `/settle` (N1+N2) | ✅ R3/R4 반영·보존 테스트·연간 합·개발문구 제거. 원장 있는 달·좁은 화면 ❌ | 2026-12-02 | Cursor |
 | 연말정산 바꿔 보면 (N4) | ✅ R1 조문 소득세법·한도 JSON. 사용자 verifiedBy·2025 배너 UI ❌ | 2026-12-02 | Cursor |
 | 비즈니스 화면 안 메뉴 (B1) | ✅ 비즈니스×라이트·다크: profile 13칸·erp·tax 탭·fund 83·statements 국내/해외·accounting 칩 클릭. 일반 profile은 카드형(erp-menu 0). 좁은 화면·엑셀 ❌ | 2026-11-29 | Cursor |
-| B5 계좌·보유 ERP·연도 목록 | ✅ 비즈 accounts/holdings ERP 껍데기×라이트·다크. 일반 카드형. tax/accounting `availableYears`(로컬은 2026만). 이른 해 다건 UI·좁은 화면 ❌ | 2026-11-29 | Cursor |
+| B5 계좌·보유 ERP·연도 목록 | ✅ 맥: 비즈 accounts/holdings ERP×라이트·다크·일반 카드형. 윈도우(2026-11-30): 비즈 ERP·tax 연도 2026·2025 확인. 다크·좁은 화면 ❌ | 2026-11-30 | Cursor |
+| `/statements` 일반 내비 | ✅ 맥 headless + 윈도우: 국내 on 칩만 강조·해외/`folder` 투명(전부 파란 채움 아님). migrate 후 company_overviews 오류 해소 | 2026-11-30 | Cursor |
 | FRED setup 문서 (M7) | ✅ `setup.md`에 FRED·경로·SESSION·ECOS·DART·NAVER·SEC. stash@{0} 삭제. 키 발급은 문서만 | 2026-11-29 | Cursor |
 | worker `run:once` (키 있음) | ✅ rss·naver·ecos·fred·yahoo·dart·edgar·profile·worldbank·bis. kofia skip(parse empty). 화면 재확인 ❌ | 2026-11-29 | Cursor |
 | `/statements` 재무제표 화면 | ✅ 다크 비즈니스. 왼쪽 메뉴·국내 카카오·해외 Apple 제표. 라이트·일반·섹터 편집·읽어주기 ❌ | 2026-11-26 | Grok |
@@ -83,10 +84,11 @@
 | `pnpm db:generate` / `db:migrate` | ✅ 마이그레이션 23개 테이블 전건 적용 | 2026-10-09 | Gemini |
 | seed SQL 적용 (extensions, default user, sample profile, sample tax) | ✅ 000_extensions, 001_default_user, 002_sample_profile, 003_sample_tax 시딩 완료 | 2026-10-10 | Gemini |
 | `pnpm --filter @finvesting/web build` | ✅ Compiled, `/timeline`, `/invest`, `/tax`, `/accounting` 포함 라우트 통과 | 2026-09-25 | Gemini / Cursor |
-| `/accounting` 회계 전표 & 세무 프로그램 연동 | ✅ 4대 바롬메터 KPI(총 24건/60행, 차변 6,230만, 대변 6,230만, 대차평형 차액 0원), 계정코드표 토글, 분개장 카드, 더존 Smart A / 위하고 / 세무사랑 / XLSX 워크북 내보내기 브라우저 실물 확인 | 2026-10-10 | Gemini Browser |
-| `/tax` 세금 & 연말정산 터미널 | ✅ 3대 바롬메터 KPI(해외주식 250만 공제/양도세, 금융소득 2,000만 종합과세 게이지, 연말정산 환급액 예측), 3개 탭 전환, 실시간 10대 공제 시뮬레이터 브라우저 실물 확인 | 2026-10-10 | Gemini Browser |
+| `/accounting` 회계 전표 & 세무 프로그램 연동 | ✅ 숫자 동일(24건/60행, 차·대 6,230만, 차액 0). 2026-10-25 화면 색 정리(테마 변수만, 차변/대변 배지 색 없음) 브라우저 확인 | 2026-10-25 | Cursor |
+| `/tax` 세금 & 연말정산 터미널 | ✅ 일반 모드 카드형(KPI·미터·ye-field-grid·ye-result-hero·사이드 숨김). 양도·배당·연말 탭 브라우저 확인. 비즈니스 ERP는 코드 분기만 | 2026-11-23 | Cursor |
+| `/realty` 집값·전세·월세 광역 | ✅ 부동산원 ECOS 1944건·광역 순위·그래프. KB는 참고. 시·구 ❌ | 2026-11-24 | Cursor |
 | `/timeline` Financial Timeline | ✅ 4대 KPI 요약 바롬터, 월/유형/키워드 필터, 일별 헤더/소계, 이벤트 카드 및 바로가기 링크, 콘솔 에러 0건 확인 | 2026-09-22 | Gemini Playwright |
-| 홈 `/` 순자산 시계열 차트 & 자산 배분 | ✅ 4대 KPI 요약(순자산 5,765만, MoM +327만, Peak/평균, 자산배분 게이지), 6/12개월 모드, 유동/저축/투자 스택바 차트, 월별 호버 툴팁 및 클릭 연동 브라우저 확인 완료 | 2026-10-10 | Gemini Browser |
+| 홈 `/` 순자산 시계열 차트 & 자산 배분 | ✅ 연한 블루·그레이·세이지 둥근 스택+곡선. 10월 57,690,779원 · 전월비 +3,277,000(6.0%). 프로필 05 ComboChart 동일 톤 | 2026-10-25 | Cursor |
 | `/invest` 관심 종목 터미널 (Watchlist Terminal) | ✅ 4대 메트릭 요약 바롬터, 마켓 필터(전체/KRX/US/UPBIT), 프리셋 퀵 추가, 등락률 뱃지, 실시간 고가/저가/거래량, 펀더멘털 스냅샷, 인라인 메모 에디터, 관련 최신 뉴스 아코디언 매핑 브라우저 실물 확인 | 2026-10-09 | Gemini Browser |
 | `/invest` 시가총액 보드 (`market.mcapBoard`) | ✅ tRPC ok·국내/해외 5행·삼성 뉴스 연계. 브라우저 UI 클릭은 ❌ | 2026-11-03 | Cursor |
 | `/fundamentals` Yahoo 펀더멘털 표 | ✅ 4대 KPI 요약 바롬터, 자산군/시장 다중 필터, 전 컬럼 정렬, 저PBR/우량ROE 뱃지, 52주 게이지, 네이버/DART/AI 링크 연동 및 DB 오프라인 방어 폴백 확인 | 2026-09-16 | Gemini |

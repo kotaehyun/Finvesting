@@ -1,0 +1,92 @@
+{
+  "defaults": {
+    "asOf": null,
+    "effectiveFrom": null,
+    "effectiveTo": null,
+    "sourceTitle": "한국은행 ECOS · KB·한국부동산원 주택가격지수",
+    "sourceUrl": "https://ecos.bok.or.kr/",
+    "article": null,
+    "verifiedBy": "AI:Cursor",
+    "verifiedOn": "2026-11-24",
+    "verifiedNote": "2026-11-24 ECOS 수집 로그: KB prices upserted=216(코드 6개), 부동산원 rebPrices upserted=1944(코드 72개). docs/verification/2026-11-24-cursor-realty-prices.md"
+  },
+  "KB_BASE_PERIOD": "2026.01",
+  "KB_BASE_PERIOD_NOTE": "ECOS StatisticItemList 901Y062·901Y063 UNIT_NAME 「2026.01=100」(P63AC·P63ACA·P64AC·P64ACA 포함 항목 전부, 2026-12-07 조회).",
+  "kind": "config",
+  "note": "KB(901Y062·063)는 전국·서울 위주. 광역시도·월세는 한국부동산원 유형별 지수(901Y113·114·115, 기준월 2025.03=100). 시·구 세분은 ECOS에 없음.",
+  "ECOS_KB_SALE_STAT": "901Y062",
+  "ECOS_KB_JEONSE_STAT": "901Y063",
+  "ECOS_KB_PRICE_SPECS": [
+    {
+      "id": "saleAptKr",
+      "code": "ECOS_KB_SALE_APT",
+      "stat": "901Y062",
+      "item": "P63AC",
+      "itemName": "아파트",
+      "kind": "sale",
+      "region": "kr",
+      "label": "아파트 매매 · 전국 (KB)"
+    },
+    {
+      "id": "saleAptSeoul",
+      "code": "ECOS_KB_SALE_APT_SE",
+      "stat": "901Y062",
+      "item": "P63ACA",
+      "itemName": "아파트(서울)",
+      "kind": "sale",
+      "region": "seoul",
+      "label": "아파트 매매 · 서울 (KB)"
+    },
+    {
+      "id": "jeonseAptKr",
+      "code": "ECOS_KB_JEONSE_APT",
+      "stat": "901Y063",
+      "item": "P64AC",
+      "itemName": "아파트",
+      "kind": "jeonse",
+      "region": "kr",
+      "label": "아파트 전세 · 전국 (KB)"
+    },
+    {
+      "id": "jeonseAptSeoul",
+      "code": "ECOS_KB_JEONSE_APT_SE",
+      "stat": "901Y063",
+      "item": "P64ACA",
+      "itemName": "아파트(서울)",
+      "kind": "jeonse",
+      "region": "seoul",
+      "label": "아파트 전세 · 서울 (KB)"
+    }
+  ],
+  "ECOS_REB_SALE_STAT": "901Y113",
+  "ECOS_REB_JEONSE_STAT": "901Y114",
+  "ECOS_REB_RENT_STAT": "901Y115",
+  "ECOS_REB_TYPE_APT": { "item": "H69B", "name": "아파트" },
+  "ECOS_REB_REGIONS": [
+    { "id": "kr", "item": "R70A", "label": "전국", "group": "summary", "suffix": "KR" },
+    { "id": "sudo", "item": "R70B", "label": "수도권", "group": "summary", "suffix": "SUDO" },
+    { "id": "jibang", "item": "R70C", "label": "지방", "group": "summary", "suffix": "JBANG" },
+    { "id": "metro5", "item": "R70D", "label": "5대광역시", "group": "summary", "suffix": "M5" },
+    { "id": "do8", "item": "R70E", "label": "8개도", "group": "summary", "suffix": "D8" },
+    { "id": "metro6", "item": "R70W", "label": "6대광역시", "group": "summary", "suffix": "M6" },
+    { "id": "do9", "item": "R70X", "label": "9개도", "group": "summary", "suffix": "D9" },
+    { "id": "seoul", "item": "R70F", "label": "서울", "group": "metro", "suffix": "SE" },
+    { "id": "gyeonggi", "item": "R70G", "label": "경기", "group": "metro", "suffix": "GG" },
+    { "id": "incheon", "item": "R70H", "label": "인천", "group": "metro", "suffix": "IC" },
+    { "id": "busan", "item": "R70I", "label": "부산", "group": "metro", "suffix": "BS" },
+    { "id": "daegu", "item": "R70J", "label": "대구", "group": "metro", "suffix": "DG" },
+    { "id": "gwangju", "item": "R70K", "label": "광주", "group": "metro", "suffix": "GJ" },
+    { "id": "daejeon", "item": "R70L", "label": "대전", "group": "metro", "suffix": "DJ" },
+    { "id": "ulsan", "item": "R70M", "label": "울산", "group": "metro", "suffix": "US" },
+    { "id": "sejong", "item": "R70N", "label": "세종", "group": "metro", "suffix": "SJ" },
+    { "id": "gangwon", "item": "R70O", "label": "강원", "group": "metro", "suffix": "GW" },
+    { "id": "chungbuk", "item": "R70P", "label": "충북", "group": "metro", "suffix": "CB" },
+    { "id": "chungnam", "item": "R70Q", "label": "충남", "group": "metro", "suffix": "CN" },
+    { "id": "jeonbuk", "item": "R70R", "label": "전북", "group": "metro", "suffix": "JB" },
+    { "id": "jeonnam", "item": "R70S", "label": "전남", "group": "metro", "suffix": "JN" },
+    { "id": "gyeongbuk", "item": "R70T", "label": "경북", "group": "metro", "suffix": "GB" },
+    { "id": "gyeongnam", "item": "R70U", "label": "경남", "group": "metro", "suffix": "GN" },
+    { "id": "jeju", "item": "R70V", "label": "제주", "group": "metro", "suffix": "JJ" }
+  ],
+  "MONTHLY_RENT_NOTE": "월세는 한국부동산원 주택월세통합가격지수(ECOS 901Y115)를 씁니다. KB 표에는 월세가 없습니다."
+}

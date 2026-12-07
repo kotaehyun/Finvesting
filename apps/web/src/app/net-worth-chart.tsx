@@ -39,6 +39,17 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
   const maxScale = Math.max(...history.map((h) => Math.max(h.totalAssets ?? 0, h.netWorth ?? 0, h.liquid + h.savings, 1))) * 1.15;
   const missingQuoteMonths = history.filter((h) => h.missingQuote > 0);
 
+  // 순자산 선: 값이 없는 달에서 끊는다
+  const trendSegments: { x: number; y: number }[][] = [[]];
+  history.forEach((pt, i) => {
+    const h = calculateBarHeights(pt, maxScale).netWorthH;
+    if (h == null) {
+      if (trendSegments[trendSegments.length - 1]!.length) trendSegments.push([]);
+      return;
+    }
+    trendSegments[trendSegments.length - 1]!.push({ x: ((i + 0.5) / history.length) * 100, y: 100 - h });
+  });
+
   const displayPoint = hoveredPoint ?? history.find((h) => h.month === selectedMonth) ?? history[history.length - 1]!;
 
   return (
@@ -47,7 +58,7 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
       <div className="nw-header">
         <div>
           <div className="nw-title-row">
-            <h3 className="nw-title">월별 순자산 추이 & 자산 배분</h3>
+            <h3 className="nw-title">월별 순자산 추이</h3>
             <span className="nw-tag">추정</span>
           </div>
           <p className="muted nw-note">{note}</p>
@@ -99,43 +110,63 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
         </div>
       </div>
 
-      {/* 2. 인터랙티브 스택 바 시계열 차트 */}
       <div className="nw-chart-container">
-        <div className="nw-chart-bars">
-          {history.map((pt) => {
-            const isSelected = pt.month === selectedMonth;
-            const isHovered = hoveredPoint?.month === pt.month;
-            const heights = calculateBarHeights(pt, maxScale);
+        <div className="nw-chart-plot">
+          {trendSegments.some((s) => s.length > 1) && (
+            <svg className="nw-trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+              {trendSegments.filter((s) => s.length > 1).map((seg) => {
+                const line = seg.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(" ");
+                const area = `${line} L ${seg[seg.length - 1]!.x.toFixed(2)} 100 L ${seg[0]!.x.toFixed(2)} 100 Z`;
+                return (
+                  <g key={seg[0]!.x}>
+                    <path className="nw-trend-area" d={area} />
+                    <path className="nw-trend-line" d={line} />
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+          <div className="nw-chart-bars">
+            {history.map((pt) => {
+              const isSelected = pt.month === selectedMonth;
+              const isHovered = hoveredPoint?.month === pt.month;
+              const heights = calculateBarHeights(pt, maxScale);
 
-            return (
-              <div
-                key={pt.month}
-                className={`nw-bar-column ${isSelected ? "selected" : ""} ${isHovered ? "hovered" : ""}`}
-                onMouseEnter={() => setHoveredPoint(pt)}
-                onMouseLeave={() => setHoveredPoint(null)}
-                onClick={() => onSelectMonth?.(pt.month)}
-              >
-                {/* 바 스택 (상단부터 투자, 저축, 유동) */}
-                <div className="nw-bar-stack" title={pt.netWorth == null ? `${pt.month}: 투자자산 시세 없음` : undefined}>
-                  {pt.netWorth != null && heights.netWorthH != null && (
-                    <>
-                      <div
-                        className="nw-dot-networth"
-                        style={{ bottom: `${heights.netWorthH}%` }}
-                        title={`순자산: ${won(pt.netWorth)}`}
-                      ></div>
-                      <div className="nw-segment invested" style={{ height: `${heights.investedH}%` }}></div>
-                      <div className="nw-segment savings" style={{ height: `${heights.savingsH}%` }}></div>
-                      <div className="nw-segment liquid" style={{ height: `${heights.liquidH}%` }}></div>
-                    </>
+              return (
+                <div
+                  key={pt.month}
+                  className={`nw-bar-column${isSelected ? " selected" : ""}${isHovered ? " hovered" : ""}`}
+                  onMouseEnter={() => setHoveredPoint(pt)}
+                  onMouseLeave={() => setHoveredPoint(null)}
+                  onClick={() => onSelectMonth?.(pt.month)}
+                >
+                  <div className="nw-bar-stack" title={pt.netWorth == null ? `${pt.month}: 투자자산 시세 없음` : undefined}>
+                    {pt.netWorth != null && heights.netWorthH != null && (
+                      <>
+                        <div className="nw-bar-fill">
+                          <div className="nw-segment invested" style={{ height: `${heights.investedH}%` }} />
+                          <div className="nw-segment savings" style={{ height: `${heights.savingsH}%` }} />
+                          <div className="nw-segment liquid" style={{ height: `${heights.liquidH}%` }} />
+                        </div>
+                        <span
+                          className="nw-dot-networth"
+                          style={{ bottom: `${heights.netWorthH}%` }}
+                          title={`순자산 ${won(pt.netWorth)}`}
+                        />
+                      </>
+                    )}
+                  </div>
+                  {isHovered && (
+                    <div className="nw-tip">
+                      <strong>{pt.month}</strong>
+                      <span>{pt.netWorth == null ? "데이터 없음" : won(pt.netWorth)}</span>
+                    </div>
                   )}
+                  <span className="nw-bar-label">{pt.month.slice(5)}월</span>
                 </div>
-
-                {/* 하단 월 라벨 */}
-                <span className="nw-bar-label">{pt.month.slice(5)}월</span>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
         {/* 차트 범례 (Legend) */}
@@ -143,7 +174,7 @@ export function NetWorthChart({ selectedMonth, onSelectMonth }: NetWorthChartPro
           <span className="legend-item"><span className="legend-color liquid"></span>유동자산 (현금·입출금)</span>
           <span className="legend-item"><span className="legend-color savings"></span>저축성자산 (예금·적금 계좌)</span>
           <span className="legend-item"><span className="legend-color invested"></span>투자자산 (평가액·예수금)</span>
-          <span className="legend-item"><span className="legend-color networth"></span>순자산 포인트</span>
+          <span className="legend-item"><span className="legend-color networth"></span>순자산</span>
         </div>
       </div>
 
