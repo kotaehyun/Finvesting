@@ -37,7 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
-| `/flows` 돈의 흐름 1차 (ADR 0081) | ✅ typecheck·core531/interop18·4모드 DOM·플래그 off 메뉴·API disabled. 챗 LLM 실측·구성기업 데이터 ❌ | 2026-12-08 | Cursor |
+| `/flows` 돈의 흐름 1차 (ADR 0081) | ✅ typecheck·core531/interop18·4모드·플래그 off 메뉴·API·챗(on: flows 인용 / off: 블록 없음). 구성기업 데이터 ❌. `dev` `2cc1086` | 2026-12-08 | Cursor |
 | `/goals` 모으기·갚기 (N5, ADR 0080) | ✅ goals/ui-mode 테스트·tsc·4조합 DOM(막대·카드 색). 대출 계좌 있는 데이터 ❌ | 2026-12-08 | Cursor |
 | 리뷰 12-08 Y·Z (`fix/review-1208`) | ✅ typecheck·core521/interop18·askStream 첫글자 4문항+Y2·`/accounting` 4조합 패널. Z1 SQL 실행·없는코드 경고 실행 ❌(DB 0행) | 2026-12-08 | Cursor |
 | 챗 속도 (`feat/chat-speed`, ADR 0079) | ✅ 4문항 5~21초(이전 64~88)·CHAT_TIMING. 스트림 첫 글자 ✅([review-yz](./2026-12-08-cursor-review-yz.md)) | 2026-12-08 | Cursor |

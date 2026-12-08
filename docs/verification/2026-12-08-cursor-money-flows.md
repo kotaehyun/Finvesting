@@ -27,8 +27,13 @@
 | 챗 `needs.flows`·프롬프트 한 줄 | 코드·`chat-context-needs` 테스트 |
 | 금지 문구 | `flowsCopyHasBannedPhrase` 테스트(면책의「추천」제외) |
 
+## 챗 실측 (머지 후, `dev` `2cc1086`)
+| 항목 | 방법 | 결과 |
+|---|---|---|
+| 플래그 on `chat.ask` | UTF-8 POST 「반도체 테마 자금 흐름이 어때?」 `CHAT_TIMING=1` | `needs.flows=true` · `assets=false` · contextChars 566 · 답: 「이번 주 기사 0건」「노출 없음」(flows 요약 인용). 사라·팔라 단정 없음 |
+| 플래그 off API | `flows.overview` | `status: disabled` |
+| 플래그 off `chat.ask` | 동일 질문 | `needs.flows=true`(판별은 유지) · contextChars 394(on보다 작음) · 답에 「이번 주 기사」숫자 없음 → flows 블록 미삽입 |
+
 ## 못 함
-- 챗에 테마 질문 넣어 `flows` 컨텍스트 삽입·미삽입을 LLM 응답으로 실측(플래그 on/off)
 - 구성 기업·기간 등락이 채워진 DB 상태
-- push·`dev` 머지(사용자 지시 대기)
-- 커밋(사용자 요청 대기)
+- PowerShell 기본 문자열 바디는 한글이 깨져 `needs.flows=false`가 됨 → UTF-8 바이트로 보내야 함
