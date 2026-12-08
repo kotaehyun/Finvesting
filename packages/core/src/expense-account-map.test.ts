@@ -31,9 +31,29 @@ describe("expense-account-map", () => {
     ];
     expect(matchExpenseAccount("원천세금 납부", maps)).toEqual({
       code: "980",
-      name: "잡손실",
+      name: STANDARD_CHART_OF_ACCOUNTS["980"]!.name,
     });
     expect(matchExpenseAccount("세금", maps)?.code).toBe("817");
+  });
+
+  it("매핑 이름은 코드표에서 다시 읽고 없으면 저장명을 쓴다", () => {
+    const chartMaps = [
+      { matchKey: "접대", accountCode: "813", accountName: "접대비", sort: 1 },
+    ];
+    expect(matchExpenseAccount("접대", chartMaps)).toEqual({
+      code: "813",
+      name: STANDARD_CHART_OF_ACCOUNTS["813"]!.name,
+    });
+    expect(resolveExpenseAccountCode("접대", chartMaps).name).toBe(
+      STANDARD_CHART_OF_ACCOUNTS["813"]!.name,
+    );
+    const unknownMaps = [
+      { matchKey: "접대", accountCode: "X", accountName: "접대 테스트", sort: 1 },
+    ];
+    expect(matchExpenseAccount("접대", unknownMaps)).toEqual({
+      code: "X",
+      name: "접대 테스트",
+    });
   });
 
   it("personal 시드는 비어 있고 하드코드 기본값으로 분개한다", () => {

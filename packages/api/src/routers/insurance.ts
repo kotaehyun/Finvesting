@@ -45,7 +45,7 @@ export const insuranceRouter = router({
       const analysis = input.shape === "hex" ? snap.hex : snap.hept;
       const context = input.shape === "hex" ? snap.contextHex : snap.contextHept;
       const llm = createProvider();
-      const advice = await llm.chat([
+      const { content: advice } = await llm.chat([
         { role: "system", content: INSURANCE_COVERAGE_SYSTEM },
         { role: "system", content: buildContextBlock({ "보장 공백": context }) },
         { role: "user", content: "부족한 보장을 우선순위대로 설명해 주세요. 상품·보험사 이름은 대지 마세요." },

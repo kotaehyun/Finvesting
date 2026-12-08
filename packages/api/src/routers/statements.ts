@@ -34,7 +34,7 @@ export const statementsRouter = router({
       if (!bundle) throw new Error("종목을 찾을 수 없습니다");
       if (!bundle.fiscalYear) throw new Error("수집된 재무제표·감사의견이 없습니다. DART 키와 대상을 넣고 worker를 돌리세요.");
       const llm = createProvider();
-      const reading = await llm.chat([
+      const { content: reading } = await llm.chat([
         { role: "system", content: STATEMENT_READER_SYSTEM },
         { role: "system", content: buildContextBlock({ "재무제표·기업정보": bundle.context }) },
         { role: "user", content: "이 종목의 재무제표·기업개황·주주·배당·감사의견을 읽어 주세요. 컨텍스트에 없는 항목은 없다고 하고, 매수·매도는 단정하지 마세요." },

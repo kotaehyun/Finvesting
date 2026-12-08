@@ -809,7 +809,7 @@ export const marketRouter = router({
       }
       try {
         const llm = createProvider();
-        const reading = await llm.chat([
+        const { content: reading } = await llm.chat([
           { role: "system", content: FUNDAMENTAL_READER_SYSTEM },
           { role: "system", content: buildContextBlock({ "펀더멘털 스냅샷": formatFundamentalsContext(row) }) },
           {

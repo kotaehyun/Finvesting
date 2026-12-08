@@ -40,4 +40,14 @@ describe("chatContextNeeds", () => {
     expect(n.holdings).toBe(false);
     expect(n.statements).toBe(false);
   });
+
+  it("영문 부분 일치는 단어 경계로만 본다", () => {
+    const n = chatContextNeeds("super cycle");
+    expect(n.fundamentals).toBe(false);
+  });
+
+  it("직전 사용자 질문을 합치면 이어지는 보유 질문에도 뉴스가 남는다", () => {
+    const joined = ["삼성전자 뉴스 요약해줘", "그럼 내 보유에 영향 있어?"].join("\n");
+    expect(chatContextNeeds(joined).news).toBe(true);
+  });
 });

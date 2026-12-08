@@ -146,7 +146,36 @@ pnpm build
 
 ---
 
-## 4. Git 브랜치 작업 요약
+## 4. 일회성: expense_account_maps 옛 시드 코드 → KcLep 코드 (Z1)
+
+계정 코드표를 KcLep로 바꾼 뒤, 이미 넣어 둔 `source='seed'` 행의 옛 코드만 새 코드로 옮긴다.
+**사용자·AI 행은 건드리지 않는다.** 실행 전에 SELECT로 대상을 확인한다. (에이전트가 대신 실행하지 않음)
+
+```sql
+-- 1) 대상 확인
+SELECT id, business_role, match_key, account_code, account_name, updated_at
+FROM expense_account_maps
+WHERE source = 'seed'
+  AND updated_at < '2026-12-07 17:56:15+09'
+  AND account_code IN ('813', '814', '815', '816', '819', '824', '831', '990');
+
+-- 2) 확인 후 갱신
+UPDATE expense_account_maps SET account_code = CASE account_code
+  WHEN '813' THEN '814' WHEN '814' THEN '815' WHEN '815' THEN '817' WHEN '816' THEN '819'
+  WHEN '819' THEN '821' WHEN '824' THEN '831' WHEN '831' THEN '826' WHEN '990' THEN '980'
+  ELSE account_code END
+WHERE source = 'seed' AND updated_at < '2026-12-07 17:56:15+09';
+```
+
+예시 (로컬 Docker DB):
+
+```bash
+psql postgresql://finvesting:finvesting@localhost:5432/finvesting -c "SELECT id, match_key, account_code FROM expense_account_maps WHERE source = 'seed' AND updated_at < '2026-12-07 17:56:15+09';"
+```
+
+---
+
+## 5. Git 브랜치 작업 요약
 
 자세한 내용은 [git-workflow.md](./git-workflow.md) 및 [AGENTS.md](../../AGENTS.md)를 준수합니다. (`main`/`dev` 직접 커밋 금지)
 

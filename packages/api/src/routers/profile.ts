@@ -171,7 +171,7 @@ export const profileRouter = router({
   investRecommend: publicProcedure.mutation(async ({ ctx }) => {
     const advice = await loadInvestAdvice(ctx.db, ctx.userId);
     const llm = createProvider();
-    const text = await llm.chat([
+    const { content: text } = await llm.chat([
       { role: "system", content: INVEST_STYLE_SYSTEM },
       { role: "system", content: buildContextBlock({ "투자성향·조언": advice.bullets.map((b) => `- ${b}`).join("\n") }) },
       { role: "user", content: "성향과 보유를 비교해 우선순위로 설명해 주세요. 특정 종목·상품 매수는 단정하지 마세요." },

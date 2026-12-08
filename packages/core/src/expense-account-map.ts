@@ -156,8 +156,13 @@ export function matchExpenseAccount(
     }))
     .filter((m) => m.key.length > 0);
 
+  const label = (code: string, storedName: string) => ({
+    code,
+    name: STANDARD_CHART_OF_ACCOUNTS[code]?.name ?? storedName,
+  });
+
   const exact = normalized.find((m) => m.key === cat);
-  if (exact) return { code: exact.accountCode, name: exact.accountName };
+  if (exact) return label(exact.accountCode, exact.accountName);
 
   const partial = normalized
     .filter((m) => cat.includes(m.key))
@@ -167,7 +172,7 @@ export function matchExpenseAccount(
       return (a.sort ?? 0) - (b.sort ?? 0);
     });
   const hit = partial[0];
-  return hit ? { code: hit.accountCode, name: hit.accountName } : null;
+  return hit ? label(hit.accountCode, hit.accountName) : null;
 }
 
 /** 시드·테스트용: 코드표에 비용 계정이 있는지 */

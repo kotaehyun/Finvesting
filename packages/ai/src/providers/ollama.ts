@@ -1,8 +1,26 @@
-import type { ChatMessage, LlmProvider } from "../provider";
+import type { ChatMessage, ChatResult, ChatStats, ChatStreamChunk, LlmProvider } from "../provider";
 import { ollamaChatDelta } from "../ollama-delta";
 
 function envThinkOn(): boolean {
   return (process.env.OLLAMA_THINK ?? "false").trim().toLowerCase() === "true";
+}
+
+function toStats(json: {
+  prompt_eval_count?: number;
+  eval_count?: number;
+  prompt_eval_duration?: number;
+  eval_duration?: number;
+  total_duration?: number;
+  load_duration?: number;
+}): ChatStats {
+  return {
+    promptEvalCount: json.prompt_eval_count,
+    evalCount: json.eval_count,
+    promptEvalDurationMs: json.prompt_eval_duration != null ? Math.round(json.prompt_eval_duration / 1e6) : undefined,
+    evalDurationMs: json.eval_duration != null ? Math.round(json.eval_duration / 1e6) : undefined,
+    totalDurationMs: json.total_duration != null ? Math.round(json.total_duration / 1e6) : undefined,
+    loadDurationMs: json.load_duration != null ? Math.round(json.load_duration / 1e6) : undefined,
+  };
 }
 
 export class OllamaProvider implements LlmProvider {
@@ -32,17 +50,7 @@ export class OllamaProvider implements LlmProvider {
     });
   }
 
-  /** 직전에 끝난 chat 호출의 Ollama 통계. 측정용. */
-  lastChatStats: {
-    promptEvalCount?: number;
-    evalCount?: number;
-    promptEvalDurationMs?: number;
-    evalDurationMs?: number;
-    totalDurationMs?: number;
-    loadDurationMs?: number;
-  } | null = null;
-
-  async chat(messages: ChatMessage[], opts?: { temperature?: number; maxTokens?: number }) {
+  async chat(messages: ChatMessage[], opts?: { temperature?: number; maxTokens?: number }): Promise<ChatResult> {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -51,6 +59,7 @@ export class OllamaProvider implements LlmProvider {
     if (!res.ok) throw new Error(`ollama chat failed: ${res.status}`);
     const json = (await res.json()) as {
       message: { content: string };
+      done_reason?: string | null;
       prompt_eval_count?: number;
       eval_count?: number;
       prompt_eval_duration?: number;
@@ -58,18 +67,17 @@ export class OllamaProvider implements LlmProvider {
       total_duration?: number;
       load_duration?: number;
     };
-    this.lastChatStats = {
-      promptEvalCount: json.prompt_eval_count,
-      evalCount: json.eval_count,
-      promptEvalDurationMs: json.prompt_eval_duration != null ? Math.round(json.prompt_eval_duration / 1e6) : undefined,
-      evalDurationMs: json.eval_duration != null ? Math.round(json.eval_duration / 1e6) : undefined,
-      totalDurationMs: json.total_duration != null ? Math.round(json.total_duration / 1e6) : undefined,
-      loadDurationMs: json.load_duration != null ? Math.round(json.load_duration / 1e6) : undefined,
+    return {
+      content: json.message.content,
+      doneReason: json.done_reason ?? null,
+      stats: toStats(json),
     };
-    return json.message.content;
   }
 
-  async *chatStream(messages: ChatMessage[], opts?: { temperature?: number; signal?: AbortSignal; maxTokens?: number }) {
+  async *chatStream(
+    messages: ChatMessage[],
+    opts?: { temperature?: number; signal?: AbortSignal; maxTokens?: number },
+  ): AsyncIterable<ChatStreamChunk> {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -83,12 +91,12 @@ export class OllamaProvider implements LlmProvider {
     const take = (block: string, flush: boolean) => {
       const lines = block.split("\n");
       const rest = flush ? "" : (lines.pop() ?? "");
-      const deltas: string[] = [];
+      const chunks: ChatStreamChunk[] = [];
       for (const line of lines) {
-        const content = ollamaChatDelta(line);
-        if (content) deltas.push(content);
+        const parsed = ollamaChatDelta(line);
+        if (parsed.delta || parsed.doneReason != null) chunks.push(parsed);
       }
-      return { deltas, rest };
+      return { chunks, rest };
     };
     try {
       for (;;) {
@@ -97,10 +105,10 @@ export class OllamaProvider implements LlmProvider {
         buf += dec.decode(value, { stream: true });
         const step = take(buf, false);
         buf = step.rest;
-        for (const delta of step.deltas) yield delta;
+        for (const chunk of step.chunks) yield chunk;
       }
       buf += dec.decode();
-      for (const delta of take(buf, true).deltas) yield delta;
+      for (const chunk of take(buf, true).chunks) yield chunk;
     } finally {
       reader.releaseLock();
     }

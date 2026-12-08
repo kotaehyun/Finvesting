@@ -235,7 +235,7 @@ export const expenseMapRouter = router({
             : "법인사업자";
       try {
         const llm = createProvider();
-        const text = await Promise.race([
+        const result = await Promise.race([
           llm.chat([
             { role: "system", content: EXPENSE_MAP_SUGGEST_SYSTEM },
             {
@@ -257,6 +257,7 @@ export const expenseMapRouter = router({
             );
           }),
         ]);
+        const text = result.content;
         const suggestions = parseSuggestJson(text);
         return {
           status: "ok" as const,
