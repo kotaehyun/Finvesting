@@ -2,8 +2,8 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { and, cosineDistance, desc, eq, inArray, isNotNull, notInArray, or, sql } from "drizzle-orm";
 import { news, macroIndicators, quotes, instruments, watchlist, chatSessions, chatMessages, type Db } from "@finvesting/db";
-import { ANALYST_TITLE_RE, allOpinionSources, formatFundamentalsContext, formatInvestStyleContext, formatProactiveAlertsContext, formatRepeatMistakeContext, formatRiskExplainContext, formatSpendAnomalyContext, isNewsEmbedVector, NEWS_EMBED_DIM, NEWS_EMBED_MODEL, newsEmbedInput, newsQuestionKeywords, signedWon, worldIndexByYahoo, worldIndexYahooTickers } from "@finvesting/core";
-import { createProvider, INVEST_ASSISTANT_SYSTEM, buildContextBlock, type LlmProvider } from "@finvesting/ai";
+import { ANALYST_TITLE_RE, allOpinionSources, chatContextNeeds, formatFundamentalsContext, formatInvestStyleContext, formatProactiveAlertsContext, formatRepeatMistakeContext, formatRiskExplainContext, formatSpendAnomalyContext, isNewsEmbedVector, NEWS_EMBED_DIM, NEWS_EMBED_MODEL, newsEmbedInput, newsQuestionKeywords, signedWon, worldIndexByYahoo, worldIndexYahooTickers } from "@finvesting/core";
+import { createProvider, INVEST_ASSISTANT_SYSTEM, buildContextBlock, OllamaProvider, type LlmProvider } from "@finvesting/ai";
 import { router, publicProcedure } from "../trpc";
 import { loadOverview } from "../lib/overview";
 import { loadCoverageSnapshot } from "../lib/insurance-coverage";
@@ -16,8 +16,11 @@ const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 function newsLine(n: { t: string; p: string | null; s: string | null; url?: string | null; publishedAt?: Date | string | null }) {
   const when = n.publishedAt ? String(n.publishedAt).slice(0, 10) : "";
   const link = n.url ? ` ${n.url}` : "";
-  return `- [${n.p ?? ""}] ${when} ${n.t}${n.s ? ` — ${n.s.slice(0, 160)}` : ""}${link}`;
+  return `- [${n.p ?? ""}] ${when} ${n.t}${n.s ? ` — ${n.s.slice(0, 120)}` : ""}${link}`;
 }
+
+/** 답 길이 상한(토큰). 31b에서 장문이 응답 시간을 늘린다. */
+const CHAT_MAX_TOKENS = Number(process.env.CHAT_MAX_TOKENS ?? "512") || 512;
 
 type RelatedNewsRow = {
   t: string;
@@ -57,7 +60,7 @@ async function relatedNewsByKeywords(db: Db, question: string): Promise<{ rows: 
   const rows = await db.select(relatedNewsSelect).from(news)
     .where(and(match, notInArray(news.source, allOpinionSources())))
     .orderBy(sql`${news.publishedAt} DESC NULLS LAST`)
-    .limit(8);
+    .limit(5);
   return rows.length ? { rows, keywords } : null;
 }
 
@@ -67,7 +70,7 @@ async function relatedNewsByEmbed(db: Db, llm: LlmProvider, question: string): P
   const rows = await db.select(relatedNewsSelect).from(news)
     .where(and(isNotNull(news.embedding), notInArray(news.source, allOpinionSources())))
     .orderBy(cosineDistance(news.embedding, vector))
-    .limit(8);
+    .limit(5);
   return rows.length ? rows : null;
 }
 
@@ -146,105 +149,133 @@ async function askMessages(
   ctx: { db: Db; userId: string },
   llm: LlmProvider,
   turns: Array<{ role: "user" | "assistant"; content: string }>,
-) {
+): Promise<{ messages: Array<{ role: "system" | "user" | "assistant"; content: string }>; contextChars: number; needs: ReturnType<typeof chatContextNeeds> }> {
       const overview = await loadOverview(ctx.db, ctx.userId);
-
       const question = [...turns].reverse().find((m) => m.role === "user")?.content ?? "";
-      let newsHeading = "최근 뉴스";
-      let newsBody = "질문 관련 검색 없음. 최근 기사.";
-      try {
-        const related = await relatedNews(ctx.db, llm, question);
-        if (related) {
-          newsHeading = "질문 관련 뉴스";
-          const how = related.via === "keyword"
-            ? `키워드 ${related.keywords?.join("·") ?? ""}`
-            : `임베딩 ${NEWS_EMBED_MODEL} ${NEWS_EMBED_DIM}`;
-          newsBody = `${how}. 제목·요약만. 본문 없음.\n${related.rows.map(newsLine).join("\n")}`;
-        }
-      } catch {
-        newsBody = "질문 관련 검색 실패. 최근 기사.";
-      }
-      if (!newsBody.includes("\n- [")) {
-        const recentNews = await ctx.db
-          .select({ t: news.title, p: news.publisher, s: news.summary, url: news.url, publishedAt: news.publishedAt })
-          .from(news)
-          .where(notInArray(news.source, allOpinionSources()))
-          .orderBy(sql`${news.publishedAt} DESC NULLS LAST`)
-          .limit(15);
-        newsBody = `${newsBody}\n${recentNews.map(newsLine).join("\n")}`;
-      }
-      const recentOpinions = await ctx.db
-        .select({ t: news.title, p: news.publisher, s: news.summary })
-        .from(news)
-        .where(or(inArray(news.source, allOpinionSources()), sql`${news.title} ~ ${ANALYST_TITLE_RE.source}`))
-        .orderBy(sql`${news.publishedAt} DESC NULLS LAST`)
-        .limit(8);
-      const indexInsts = await ctx.db.select({
-        id: instruments.id,
-        symbol: instruments.symbol,
-        name: instruments.name,
-        currency: instruments.currency,
-      }).from(instruments).where(inArray(instruments.symbol, worldIndexYahooTickers()));
-      const indexLines: string[] = [];
-      for (const inst of indexInsts) {
-        const [q] = await ctx.db.select({ date: quotes.date, close: quotes.close })
-          .from(quotes).where(eq(quotes.instrumentId, inst.id)).orderBy(sql`${quotes.date} DESC`).limit(1);
-        if (!q) continue;
-        const meta = worldIndexByYahoo(inst.symbol);
-        indexLines.push(`- ${meta?.label ?? inst.name} ${inst.symbol} ${q.date}: ${q.close} ${inst.currency}`);
-      }
-
-      const latest = ctx.db
-        .select({
-          code: macroIndicators.code,
-          maxDate: sql<string>`max(${macroIndicators.date})`.as("max_date"),
-        })
-        .from(macroIndicators)
-        .groupBy(macroIndicators.code)
-        .as("macro_latest");
-      const macro = await ctx.db
-        .select({
-          code: macroIndicators.code,
-          date: macroIndicators.date,
-          value: macroIndicators.value,
-          unit: macroIndicators.unit,
-        })
-        .from(macroIndicators)
-        .innerJoin(latest, and(eq(macroIndicators.code, latest.code), eq(macroIndicators.date, latest.maxDate)));
-
-      const coverage = await loadCoverageSnapshot(ctx.db, ctx.userId);
-      const investAdvice = await loadInvestAdvice(ctx.db, ctx.userId, Promise.resolve(overview));
+      const needs = chatContextNeeds(question);
       const { assets, cashflow, spendAnomaly, riskExplain, repeatMistake, alerts, txnCount, month, guide, holdings: h, profile, isCurrentMonth, asOf } = overview;
-      const spendText = formatSpendAnomalyContext(spendAnomaly);
-      const spendBlock = isCurrentMonth
-        ? `${spendText}\n조회 월은 아직 끝나지 않았고, 합계는 ${asOf}까지의 거래입니다.`
-        : spendText;
-      const fundBoard = await loadLatestFundamentals(ctx.db);
-      const fundById = new Map((fundBoard.status === "ok" ? fundBoard.items : []).map((r) => [r.instrumentId, r]));
-      const fundBlocks = h.positions
-        .map((p) => fundById.get(p.instrumentId))
-        .filter((r): r is NonNullable<typeof r> => Boolean(r))
-        .slice(0, 5)
-        .map(formatFundamentalsContext);
-      let stmtInsts: Awaited<ReturnType<typeof listStatementInstruments>> = [];
-      try {
-        stmtInsts = await listStatementInstruments(ctx.db);
-      } catch {
-        stmtInsts = [];
+
+      let newsHeading = "최근 뉴스";
+      let newsBody: string | undefined;
+      if (needs.news) {
+        newsBody = "질문 관련 검색 없음. 최근 기사.";
+        try {
+          const related = await relatedNews(ctx.db, llm, question);
+          if (related) {
+            newsHeading = "질문 관련 뉴스";
+            const how = related.via === "keyword"
+              ? `키워드 ${related.keywords?.join("·") ?? ""}`
+              : `임베딩 ${NEWS_EMBED_MODEL} ${NEWS_EMBED_DIM}`;
+            newsBody = `${how}. 제목·요약만. 본문 없음.\n${related.rows.map(newsLine).join("\n")}`;
+          }
+        } catch {
+          newsBody = "질문 관련 검색 실패. 최근 기사.";
+        }
+        if (!newsBody.includes("\n- [")) {
+          const recentNews = await ctx.db
+            .select({ t: news.title, p: news.publisher, s: news.summary, url: news.url, publishedAt: news.publishedAt })
+            .from(news)
+            .where(notInArray(news.source, allOpinionSources()))
+            .orderBy(sql`${news.publishedAt} DESC NULLS LAST`)
+            .limit(8);
+          newsBody = `${newsBody}\n${recentNews.map(newsLine).join("\n")}`;
+        }
       }
-      const holdingIds = new Set(h.positions.map((p) => p.instrumentId));
-      const watchRows = await ctx.db.select({ instrumentId: watchlist.instrumentId })
-        .from(watchlist)
-        .where(eq(watchlist.userId, ctx.userId));
-      const interestedIds = new Set([...holdingIds, ...watchRows.map((r) => r.instrumentId)]);
-      // 보유·관심에 재무 수집분이 있으면 최대 3종. 개황·주주·배당은 bundle.context에 포함.
-      const stmtTargets = stmtInsts.filter((i) => interestedIds.has(i.id)).slice(0, 3);
-      const stmtBlocks: string[] = [];
-      for (const it of stmtTargets) {
-        const b = await loadStatementBundle(ctx.db, it.id);
-        if (b?.context) stmtBlocks.push(b.context);
+
+      let opinionsText: string | undefined;
+      if (needs.opinions) {
+        const recentOpinions = await ctx.db
+          .select({ t: news.title, p: news.publisher, s: news.summary })
+          .from(news)
+          .where(or(inArray(news.source, allOpinionSources()), sql`${news.title} ~ ${ANALYST_TITLE_RE.source}`))
+          .orderBy(sql`${news.publishedAt} DESC NULLS LAST`)
+          .limit(4);
+        opinionsText = recentOpinions.map((n) => `- [${n.p ?? ""}] ${n.t}${n.s ? ` — ${n.s.slice(0, 120)}` : ""}`).join("\n");
       }
-      const holdings = h.positions.length
+
+      let indexLines: string[] = [];
+      if (needs.worldIndex) {
+        const indexInsts = await ctx.db.select({
+          id: instruments.id,
+          symbol: instruments.symbol,
+          name: instruments.name,
+          currency: instruments.currency,
+        }).from(instruments).where(inArray(instruments.symbol, worldIndexYahooTickers()));
+        for (const inst of indexInsts) {
+          const [q] = await ctx.db.select({ date: quotes.date, close: quotes.close })
+            .from(quotes).where(eq(quotes.instrumentId, inst.id)).orderBy(sql`${quotes.date} DESC`).limit(1);
+          if (!q) continue;
+          const meta = worldIndexByYahoo(inst.symbol);
+          indexLines.push(`- ${meta?.label ?? inst.name} ${inst.symbol} ${q.date}: ${q.close} ${inst.currency}`);
+        }
+      }
+
+      let macroText: string | undefined;
+      if (needs.macro) {
+        const latest = ctx.db
+          .select({
+            code: macroIndicators.code,
+            maxDate: sql<string>`max(${macroIndicators.date})`.as("max_date"),
+          })
+          .from(macroIndicators)
+          .groupBy(macroIndicators.code)
+          .as("macro_latest");
+        const macro = await ctx.db
+          .select({
+            code: macroIndicators.code,
+            date: macroIndicators.date,
+            value: macroIndicators.value,
+            unit: macroIndicators.unit,
+          })
+          .from(macroIndicators)
+          .innerJoin(latest, and(eq(macroIndicators.code, latest.code), eq(macroIndicators.date, latest.maxDate)));
+        macroText = macro.map((m) => `- ${m.code} ${m.date}: ${m.value}${m.unit ?? ""}`).join("\n");
+      }
+
+      let coverageText: string | undefined;
+      if (needs.insurance) {
+        const coverage = await loadCoverageSnapshot(ctx.db, ctx.userId);
+        if (coverage.policies.length || coverage.annualIncome > 0) coverageText = coverage.contextHept;
+      }
+
+      let investStyleText: string | undefined;
+      if (needs.investStyle) {
+        const investAdvice = await loadInvestAdvice(ctx.db, ctx.userId, Promise.resolve(overview));
+        investStyleText = formatInvestStyleContext(investAdvice);
+      }
+
+      let fundBlocks: string[] = [];
+      if (needs.fundamentals) {
+        const fundBoard = await loadLatestFundamentals(ctx.db);
+        const fundById = new Map((fundBoard.status === "ok" ? fundBoard.items : []).map((r) => [r.instrumentId, r]));
+        fundBlocks = h.positions
+          .map((p) => fundById.get(p.instrumentId))
+          .filter((r): r is NonNullable<typeof r> => Boolean(r))
+          .slice(0, 2)
+          .map(formatFundamentalsContext);
+      }
+
+      let stmtBlocks: string[] = [];
+      if (needs.statements) {
+        let stmtInsts: Awaited<ReturnType<typeof listStatementInstruments>> = [];
+        try {
+          stmtInsts = await listStatementInstruments(ctx.db);
+        } catch {
+          stmtInsts = [];
+        }
+        const holdingIds = new Set(h.positions.map((p) => p.instrumentId));
+        const watchRows = await ctx.db.select({ instrumentId: watchlist.instrumentId })
+          .from(watchlist)
+          .where(eq(watchlist.userId, ctx.userId));
+        const interestedIds = new Set([...holdingIds, ...watchRows.map((r) => r.instrumentId)]);
+        const stmtTargets = stmtInsts.filter((i) => interestedIds.has(i.id)).slice(0, 2);
+        for (const it of stmtTargets) {
+          const b = await loadStatementBundle(ctx.db, it.id);
+          if (b?.context) stmtBlocks.push(b.context);
+        }
+      }
+
+      const holdings = needs.holdings && h.positions.length
         ? h.positions.map((p) => {
           const px = p.lastPrice != null ? ` 현재 ${p.lastPrice}` : " 시세 없음";
           const pnl = p.pnlKrw != null ? ` 평가손익 ${signedWon(p.pnlKrw)}` : "";
@@ -252,41 +283,46 @@ async function askMessages(
           return `- ${acct}${p.symbol} ${p.name}: ${p.quantity} ${p.currency} 평단 ${p.avgCost}${px}${pnl}`;
         }).join("\n")
         : undefined;
+
+      const spendText = formatSpendAnomalyContext(spendAnomaly);
+      const spendBlock = isCurrentMonth
+        ? `${spendText}\n조회 월은 아직 끝나지 않았고, 합계는 ${asOf}까지의 거래입니다.`
+        : spendText;
+
       const context = buildContextBlock({
-        "자산 현황": assets.accountCount
+        "자산 현황": needs.assets && assets.accountCount
           ? `${month} 순자산 ${won(assets.net)} (유동 ${won(assets.liquid)} · 투자 ${won(assets.invested)}=보유평가+예수금 · 부채 ${won(assets.debt)})`
           : undefined,
-        "이번 달 현금흐름": txnCount
+        "이번 달 현금흐름": needs.cashflow && txnCount
           ? `수입 ${won(cashflow.income)} · 고정 ${won(cashflow.fixedCost)} · 변동 ${won(cashflow.variableCost)} · 저축·투자 ${won(cashflow.savingAndInvest)}`
           : undefined,
-        "이상 지출": spendBlock,
-        "리스크": formatRiskExplainContext(riskExplain),
-        "반복 패턴": formatRepeatMistakeContext(repeatMistake),
-        "확인할 일": formatProactiveAlertsContext(alerts),
-        "월 배분 가이드": guide
+        "이상 지출": needs.spend ? spendBlock : undefined,
+        "리스크": needs.risk ? formatRiskExplainContext(riskExplain) : undefined,
+        "반복 패턴": needs.repeat ? formatRepeatMistakeContext(repeatMistake) : undefined,
+        "확인할 일": needs.alerts ? formatProactiveAlertsContext(alerts) : undefined,
+        "월 배분 가이드": needs.guide && guide
           ? `필수 ${won(guide.needs)} · 여가 ${won(guide.wants)} · 저축·투자 ${won(guide.saveAndInvest)} (예적금 ${won(guide.ofWhichDeposit)} / 투자 ${won(guide.ofWhichInvest)})`
           : undefined,
-        "공제·고정비": profile && (profile.monthlyIncomeTax > 0 || profile.monthlyHealthInsurance > 0 || profile.recurringSum > 0)
+        "공제·고정비": needs.profileDeduction && profile && (profile.monthlyIncomeTax > 0 || profile.monthlyHealthInsurance > 0 || profile.recurringSum > 0)
           ? `근로소득세 ${won(profile.monthlyIncomeTax)} · 건보료 ${won(profile.monthlyHealthInsurance)} · 고정 세부 ${won(profile.recurringSum)}`
           : undefined,
         "보유 종목": holdings,
-        "보험 보장": coverage.policies.length || coverage.annualIncome > 0
-          ? coverage.contextHept
-          : undefined,
-        "투자성향·조언": formatInvestStyleContext(investAdvice),
+        "보험 보장": coverageText,
+        "투자성향·조언": investStyleText,
         "재무제표·기업정보": stmtBlocks.length ? stmtBlocks.join("\n\n") : undefined,
         "펀더멘털": fundBlocks.length ? fundBlocks.join("\n\n") : undefined,
         [newsHeading]: newsBody,
-        "오피니언·칼럼": recentOpinions.map((n) => `- [${n.p ?? ""}] ${n.t}${n.s ? ` — ${n.s.slice(0, 160)}` : ""}`).join("\n"),
+        "오피니언·칼럼": opinionsText,
         "세계 지수": indexLines.length ? indexLines.join("\n") : undefined,
-        "거시지표": macro.map((m) => `- ${m.code} ${m.date}: ${m.value}${m.unit ?? ""}`).join("\n"),
+        "거시지표": macroText,
       });
 
-      return [
+      const messages = [
         { role: "system" as const, content: INVEST_ASSISTANT_SYSTEM },
         { role: "system" as const, content: context },
         ...turns,
       ];
+      return { messages, contextChars: context.length, needs };
 }
 
 export const chatRouter = router({
@@ -294,9 +330,29 @@ export const chatRouter = router({
     .input(askInput)
     .mutation(async ({ ctx, input }) => {
       const llm = createProvider();
-      const messages = await askMessages(ctx, llm, input.messages);
-      const answer = await llm.chat(messages);
-      return { answer, provider: llm.name };
+      const t0 = Date.now();
+      const { messages, contextChars, needs } = await askMessages(ctx, llm, input.messages);
+      const tCtx = Date.now();
+      const answer = await llm.chat(messages, { maxTokens: CHAT_MAX_TOKENS });
+      const tEnd = Date.now();
+      const timingOn = (process.env.CHAT_TIMING ?? "").trim() === "1";
+      const ollamaStats = llm instanceof OllamaProvider ? llm.lastChatStats : null;
+      return {
+        answer,
+        provider: llm.name,
+        ...(timingOn
+          ? {
+              timing: {
+                contextMs: tCtx - t0,
+                chatMs: tEnd - tCtx,
+                totalMs: tEnd - t0,
+                contextChars,
+                needs,
+                ollama: ollamaStats,
+              },
+            }
+          : {}),
+      };
     }),
   sessions: publicProcedure.query(async ({ ctx }) => {
     return ctx.db.select({
@@ -334,13 +390,13 @@ export const chatRouter = router({
       try {
         yield { delta: "", sessionId };
         const llm = createProvider();
-        const messages = await askMessages(ctx, llm, turns);
+        const { messages } = await askMessages(ctx, llm, turns);
         if (!llm.chatStream) {
-          acc = await llm.chat(messages);
+          acc = await llm.chat(messages, { maxTokens: CHAT_MAX_TOKENS });
           yield { delta: acc, sessionId };
           return;
         }
-        for await (const delta of llm.chatStream(messages, { signal })) {
+        for await (const delta of llm.chatStream(messages, { signal, maxTokens: CHAT_MAX_TOKENS })) {
           if (!delta) continue;
           acc += delta;
           yield { delta, sessionId };

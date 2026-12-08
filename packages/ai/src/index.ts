@@ -3,6 +3,7 @@ import { OllamaProvider } from "./providers/ollama";
 
 export * from "./provider";
 export * from "./prompts";
+export { OllamaProvider };
 
 export function createProvider(): LlmProvider {
   const kind = process.env.AI_PROVIDER ?? "ollama";
