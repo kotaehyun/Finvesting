@@ -2223,3 +2223,21 @@ button.news-stat.on { border-color: var(--accent); }
 tr.hold-row-on { outline: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); }
 table tbody tr[role="button"] { cursor: pointer; }
 table tbody tr[role="button"]:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+/* goals (N5) */
+.goals-page { display: flex; flex-direction: column; gap: 20px; padding: 16px 0 40px; }
+.goals-header h1 { margin: 0 0 6px; font-size: 22px; }
+.goals-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.goals-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--card); }
+.goals-card h2 { margin: 0 0 8px; font-size: 16px; }
+.goals-bar { height: 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; margin: 10px 0; }
+.goals-bar-fill { height: 100%; min-height: 10px; background: var(--accent); border-radius: 999px; }
+.erp.wehago .goals-bar { height: 10px; background: var(--erp-panel, var(--bg)); border-color: var(--erp-border, var(--border)); }
+.erp.wehago .goals-bar-fill { background: var(--erp-accent, var(--accent)); }
+.erp.wehago .goals-card { background: var(--erp-panel, var(--card)); border-color: var(--erp-border, var(--border)); }
+.goals-stats { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.goals-debt-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.goals-debt-list li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.goals-debt-list li span:last-child { grid-column: 1 / -1; font-size: 12px; }
+.goals-links { margin: 12px 0 0; font-size: 13px; }
+.goals-links a { color: var(--accent); }

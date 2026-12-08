@@ -17,6 +17,7 @@ export * from "./holdings-summary";
 export * from "./quote-targets";
 export * from "./invested";
 export * from "./trends";
+export * from "./goals";
 export * from "./insurance-coverage";
 export * from "./news-category";
 export * from "./opinion-category";

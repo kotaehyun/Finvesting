@@ -119,7 +119,7 @@
 | N2 | 1 | 돈의 흐름 한 장 그림(세전부터) | Monarch | |
 | N3 | 1 | 다가오는 돈 달력(세금 일정 포함) | Monarch | |
 | N4 | 1 | 연말정산 바꿔 보면·한도 진행 | 삼쩜삼 | ✅ `feat/year-end-what-if` |
-| N5 | 2 | 목표(모으기·갚기) | Monarch | |
+| N5 | 2 | 목표(모으기·갚기) | Monarch | ✅ `feat/goals-n5`(ADR 0080) |
 | N6 | 2 | 분류별 예산 | 뱅크샐러드, Monarch | |
 | N7 | 2 | 조건 검색·관심 목록 열 | Koyfin | |
 | N8 | 2 | 보유 vs 기준 지수 | Koyfin | |

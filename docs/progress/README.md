@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-08 — 목표 N5 (`feat/goals-n5`, Cursor)
+**한 일**
+- 기존 `feat/goals-progress`를 최신 dev에 이식. ADR 번호는 부동산 0072와 겹쳐 **0080**으로
+- `/goals` 비상금(프로필 개월×고정비 vs 유동)·대출 갚기(loan 잔액). ETA=원장 3개월 속도, 수익 가정 없음
+- 일반 「내 돈」·비즈 「장부」 메뉴. 진행률 99% 표시(남은 금액 있을 때 100%로 반올림하지 않음)
+- typecheck·goals/ui-mode 테스트, `/goals` 4조합 DOM 확인. 검증 [2026-12-08-cursor-goals](../verification/2026-12-08-cursor-goals.md)
+
+**다음 할 일**
+1. `feat/goals-n5` push·dev 머지(사용자 지시 시)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-08 — 챗 속도 (`feat/chat-speed`, Cursor)
 **한 일**
 - 측정: 컨텍스트 조립 20~50ms, 시간은 Ollama 입력·생성. 원인=질문 무관 블록 전부 주입

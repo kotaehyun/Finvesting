@@ -82,3 +82,4 @@
 | 0077 | [비용계정 매핑 CRUD·AI 예시](./0077-expense-account-map.md) | 채택 |
 | 0078 | [AI 비서: 31b·생각 끄기·뉴스 키워드](./0078-ai-assistant-improve.md) | 채택 |
 | 0079 | [챗 컨텍스트를 질문별로](./0079-chat-context-by-question.md) | 채택 |
+| 0080 | [목표 비상금·대출 갚기](./0080-goals.md) | 채택 |

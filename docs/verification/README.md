@@ -37,6 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
+| `/goals` 모으기·갚기 (N5, ADR 0080) | ✅ goals/ui-mode 테스트·tsc·4조합 DOM(막대·카드 색). 대출 계좌 있는 데이터 ❌ | 2026-12-08 | Cursor |
 | 챗 속도 (`feat/chat-speed`, ADR 0079) | ✅ 4문항 5~21초(이전 64~88)·CHAT_TIMING 분리 측정·정직성 유지. 스트림 첫 글자 ❌ | 2026-12-08 | Cursor |
 | AI 비서 개선 (`feat/ai-assistant-improve`, ADR 0078) | ✅ typecheck·core 506/interop 18·`chat.ask` 4문항·삼성전자 뉴스 키워드 검색 성공·think 끔 eval_count 2. 스트림 첫 글자 ❌ | 2026-12-08 | Cursor |
 | 리뷰 12-07 N·S (`fix/net-worth-history`) | ✅ typecheck·core 498/interop 18·홈=차트 마지막 점(차이 0)·4모드 홈 차트 DOM·`/settle` 연간 제목. 시세 없는 달 실제 데이터 ❌ | 2026-12-07 | Cursor |
