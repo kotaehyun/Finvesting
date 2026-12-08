@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { and, cosineDistance, desc, eq, inArray, isNotNull, notInArray, or, sql } from "drizzle-orm";
 import { news, macroIndicators, quotes, instruments, watchlist, chatSessions, chatMessages, type Db } from "@finvesting/db";
 import { ANALYST_TITLE_RE, allOpinionSources, chatContextNeeds, formatFundamentalsContext, formatInvestStyleContext, formatProactiveAlertsContext, formatRepeatMistakeContext, formatRiskExplainContext, formatSpendAnomalyContext, isNewsEmbedVector, NEWS_EMBED_DIM, NEWS_EMBED_MODEL, newsEmbedInput, newsQuestionKeywords, signedWon, worldIndexByYahoo, worldIndexYahooTickers } from "@finvesting/core";
-import { createProvider, INVEST_ASSISTANT_SYSTEM, buildContextBlock, OllamaProvider, type LlmProvider } from "@finvesting/ai";
+import { createProvider, INVEST_ASSISTANT_SYSTEM, buildContextBlock, type LlmProvider } from "@finvesting/ai";
 import { router, publicProcedure } from "../trpc";
 import { loadOverview } from "../lib/overview";
 import { loadCoverageSnapshot } from "../lib/insurance-coverage";
@@ -22,6 +22,14 @@ function newsLine(n: { t: string; p: string | null; s: string | null; url?: stri
 /** 답 길이 상한(토큰). 31b에서 장문이 응답 시간을 늘린다. */
 const CHAT_MAX_TOKENS = Number(process.env.CHAT_MAX_TOKENS ?? "512") || 512;
 
+/** done_reason=length 일 때 사용자에게 붙이는 안내. */
+const CHAT_LENGTH_NOTE = "\n\n(답이 길어 여기서 끊겼습니다. 이어서 물어보세요.)";
+
+function applyDoneReason(content: string, doneReason?: string | null): string {
+  if (doneReason !== "length") return content;
+  return content.endsWith(CHAT_LENGTH_NOTE) ? content : content + CHAT_LENGTH_NOTE;
+}
+
 type RelatedNewsRow = {
   t: string;
   p: string | null;
@@ -38,6 +46,12 @@ function titleOrSummaryContains(column: typeof news.title | typeof news.summary,
   return sql`${column} ILIKE ${`%${escapeIlike(value)}%`} ESCAPE '\\'`;
 }
 
+/** 제목·요약에 키워드가 있으면 1, 없으면 0. */
+function keywordHitScore(value: string) {
+  const pat = `%${escapeIlike(value)}%`;
+  return sql`(CASE WHEN ${news.title} ILIKE ${pat} ESCAPE '\\' OR ${news.summary} ILIKE ${pat} ESCAPE '\\' THEN 1 ELSE 0 END)`;
+}
+
 const relatedNewsSelect = {
   t: news.title,
   p: news.publisher,
@@ -46,7 +60,7 @@ const relatedNewsSelect = {
   publishedAt: news.publishedAt,
 };
 
-/** 질문 키워드가 제목·요약에 있으면 그 글을 최신순으로. 임베딩보다 먼저. */
+/** 질문 키워드가 제목·요약에 있으면 점수(맞은 수 + 가장 긴 키워드 가산) 후 최신순. 임베딩보다 먼저. */
 async function relatedNewsByKeywords(db: Db, question: string): Promise<{ rows: RelatedNewsRow[]; keywords: string[] } | null> {
   const keywords = newsQuestionKeywords(question);
   if (!keywords.length) return null;
@@ -57,9 +71,12 @@ async function relatedNewsByKeywords(db: Db, question: string): Promise<{ rows: 
     ]),
   );
   if (!match) return null;
+  const longest = keywords[0]!;
+  const hitSum = sql.join(keywords.map((k) => keywordHitScore(k)), sql` + `);
+  const scoreExpr = sql`(${hitSum}) + (${keywordHitScore(longest)} * ${keywords.length})`;
   const rows = await db.select(relatedNewsSelect).from(news)
     .where(and(match, notInArray(news.source, allOpinionSources())))
-    .orderBy(sql`${news.publishedAt} DESC NULLS LAST`)
+    .orderBy(sql`${scoreExpr} DESC`, sql`${news.publishedAt} DESC NULLS LAST`)
     .limit(5);
   return rows.length ? { rows, keywords } : null;
 }
@@ -151,8 +168,10 @@ async function askMessages(
   turns: Array<{ role: "user" | "assistant"; content: string }>,
 ): Promise<{ messages: Array<{ role: "system" | "user" | "assistant"; content: string }>; contextChars: number; needs: ReturnType<typeof chatContextNeeds> }> {
       const overview = await loadOverview(ctx.db, ctx.userId);
-      const question = [...turns].reverse().find((m) => m.role === "user")?.content ?? "";
-      const needs = chatContextNeeds(question);
+      const userQs = turns.filter((m) => m.role === "user").map((m) => m.content);
+      const question = userQs[userQs.length - 1] ?? "";
+      const priorUser = userQs[userQs.length - 2];
+      const needs = chatContextNeeds(priorUser ? `${priorUser}\n${question}` : question);
       const { assets, cashflow, spendAnomaly, riskExplain, repeatMistake, alerts, txnCount, month, guide, holdings: h, profile, isCurrentMonth, asOf } = overview;
 
       let newsHeading = "최근 뉴스";
@@ -333,10 +352,10 @@ export const chatRouter = router({
       const t0 = Date.now();
       const { messages, contextChars, needs } = await askMessages(ctx, llm, input.messages);
       const tCtx = Date.now();
-      const answer = await llm.chat(messages, { maxTokens: CHAT_MAX_TOKENS });
+      const result = await llm.chat(messages, { maxTokens: CHAT_MAX_TOKENS });
+      const answer = applyDoneReason(result.content, result.doneReason);
       const tEnd = Date.now();
       const timingOn = (process.env.CHAT_TIMING ?? "").trim() === "1";
-      const ollamaStats = llm instanceof OllamaProvider ? llm.lastChatStats : null;
       return {
         answer,
         provider: llm.name,
@@ -348,7 +367,7 @@ export const chatRouter = router({
                 totalMs: tEnd - t0,
                 contextChars,
                 needs,
-                ollama: ollamaStats,
+                ollama: result.stats ?? null,
               },
             }
           : {}),
@@ -392,14 +411,24 @@ export const chatRouter = router({
         const llm = createProvider();
         const { messages } = await askMessages(ctx, llm, turns);
         if (!llm.chatStream) {
-          acc = await llm.chat(messages, { maxTokens: CHAT_MAX_TOKENS });
+          const result = await llm.chat(messages, { maxTokens: CHAT_MAX_TOKENS });
+          acc = applyDoneReason(result.content, result.doneReason);
           yield { delta: acc, sessionId };
           return;
         }
-        for await (const delta of llm.chatStream(messages, { signal, maxTokens: CHAT_MAX_TOKENS })) {
-          if (!delta) continue;
-          acc += delta;
-          yield { delta, sessionId };
+        let doneReason: string | null | undefined;
+        for await (const chunk of llm.chatStream(messages, { signal, maxTokens: CHAT_MAX_TOKENS })) {
+          if (chunk.doneReason != null) doneReason = chunk.doneReason;
+          if (!chunk.delta) continue;
+          acc += chunk.delta;
+          yield { delta: chunk.delta, sessionId };
+        }
+        if (doneReason === "length") {
+          const note = CHAT_LENGTH_NOTE;
+          if (!acc.endsWith(note)) {
+            acc += note;
+            yield { delta: note, sessionId };
+          }
         }
       } finally {
         await saveAssistant(ctx, sessionId, acc);

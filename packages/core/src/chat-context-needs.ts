@@ -55,17 +55,17 @@ export function chatContextNeeds(question: string): ChatContextNeeds {
   const q = question.normalize("NFC").trim();
   if (!q) return { ...ALL };
 
-  const newsQ = has(q, /뉴스|기사|소식|헤드라인|headline|news/i);
+  const newsQ = has(q, /뉴스|기사|소식|헤드라인|\bheadline\b|\bnews\b/i);
   const opinionQ = has(q, /오피니언|칼럼|애널리스트|증권사\s*리포트/);
   const stmtQ = has(q, /재무제표|감사의견|손익계산|재무상태|현금흐름표|공시/);
-  const fundQ = has(q, /펀더멘털|per|pbr|roe|시총|배당성향|실적/i);
-  const macroQ = has(q, /금리|환율|물가|cpi|기준금리|국채|거시/i);
-  const indexQ = has(q, /지수|코스피|코스닥|나스닥|s&p|다우|세계\s*지수/i);
+  const fundQ = has(q, /펀더멘털|\bper\b|\bpbr\b|\broe\b|시총|배당성향|실적/i);
+  const macroQ = has(q, /금리|환율|물가|\bcpi\b|기준금리|국채|거시/i);
+  const indexQ = has(q, /지수|코스피|코스닥|나스닥|\bs&p\b|다우|세계\s*지수/i);
   const insureQ = has(q, /보험|보장|보장공백/);
   const spendQ = has(q, /지출|소비|이상\s*지출|카드값/);
   const cashQ = has(q, /현금흐름|수입|저축|배분|고정비|변동비/);
   const taxQ = has(q, /연말정산|환급|세금|양도세|배당소득/);
-  const portQ = has(q, /순자산|자산|보유|포트폴리오|비중|비트코인|btc|매수|매도|투자/i);
+  const portQ = has(q, /순자산|자산|보유|포트폴리오|비중|비트코인|\bbtc\b|매수|매도|투자/i);
   const riskQ = has(q, /리스크|위험|집중|비상금/);
   const styleQ = has(q, /성향|투자성향|적합성/);
 

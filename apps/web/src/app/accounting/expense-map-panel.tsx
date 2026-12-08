@@ -214,6 +214,7 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
             <tbody>
               {list.data.items.map((row) => {
                 const editing = editingId === row.id;
+                const knownCode = Boolean(STANDARD_CHART_OF_ACCOUNTS[row.accountCode]);
                 return (
                   <tr key={row.id}>
                     <td className="ro">
@@ -233,7 +234,15 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
                           ))}
                         </select>
                       ) : (
-                        `${row.accountCode} ${row.accountName}`
+                        <>
+                          {row.accountCode} {row.accountName}
+                          {!knownCode && (
+                            <span className="erp-hint warn" role="status">
+                              {" "}
+                              코드표에 없는 코드
+                            </span>
+                          )}
+                        </>
                       )}
                     </td>
                     <td className="ro">{expenseMapSourceLabel(row.source)}</td>

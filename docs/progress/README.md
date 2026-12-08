@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-08 — 리뷰 Y·Z (`fix/review-1208`, Cursor)
+**한 일**
+- Claude 리뷰 `docs/review/2026-12-08-claude.md` 커밋 후 Y1~Y6·Z1·Z2 반영
+- Y1 뉴스 불용어·키워드 점수 SQL, Y2 직전 질문 합쳐 needs, Y3/Y5 `chat()`→`{content,doneReason,stats}`·length 안내, Y4 `\b` 경계, Y6 스트림 첫 글자 측정
+- Z1 commands.md 일회 SQL + 패널 「코드표에 없는 코드」, Z2 매핑 이름을 코드표에서 읽기
+- typecheck 8, core 521·interop 18. 검증 [2026-12-08-cursor-review-yz](../verification/2026-12-08-cursor-review-yz.md)
+
+**다음 할 일**
+1. `fix/review-1208` push·dev 머지(사용자 지시 시)
+2. Z1 SQL은 사용자가 DB에서 직접 실행
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-08 — 목표 N5 (`feat/goals-n5`, Cursor)
 **한 일**
 - 기존 `feat/goals-progress`를 최신 dev에 이식. ADR 번호는 부동산 0072와 겹쳐 **0080**으로
