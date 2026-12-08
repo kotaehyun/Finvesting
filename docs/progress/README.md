@@ -11,9 +11,20 @@
 - typecheck·core/interop 테스트·4모드·플래그 off 확인. 검증 `docs/verification/2026-12-08-cursor-money-flows.md`
 
 **다음 할 일**
-1. 커밋·push·`dev` 머지(사용자 지시 후)
-2. 챗 테마 질문 LLM 실측(플래그 on/off)
-3. `verifiedBy` 사용자 기입
+1. `verifiedBy` 사용자 기입
+2. 구성 기업·등락이 있는 DB에서 화면 재확인
+
+**막힌 것**
+- 없음
+
+## 2026-12-08 — 「돈의 흐름」dev 머지·챗 실측 (Cursor)
+**한 일**
+- `feat/money-flows` → `dev` 머지·push (`2cc1086`), 원격 기능 브랜치 삭제
+- `chat.ask` 실측: 플래그 on이면 flows 요약 인용, off면 API disabled·컨텍스트 블록 없음
+
+**다음 할 일**
+1. `verifiedBy` 기입
+2. 구성 기업 데이터 있는 환경 재확인
 
 **막힌 것**
 - 없음
