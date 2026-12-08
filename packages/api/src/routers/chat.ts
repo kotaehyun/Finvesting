@@ -2,7 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { and, cosineDistance, desc, eq, inArray, isNotNull, notInArray, or, sql } from "drizzle-orm";
 import { news, macroIndicators, quotes, instruments, watchlist, chatSessions, chatMessages, type Db } from "@finvesting/db";
-import { ANALYST_TITLE_RE, allOpinionSources, formatFundamentalsContext, formatInvestStyleContext, formatProactiveAlertsContext, formatRepeatMistakeContext, formatRiskExplainContext, formatSpendAnomalyContext, isNewsEmbedVector, NEWS_EMBED_DIM, NEWS_EMBED_MODEL, newsEmbedInput, signedWon, worldIndexByYahoo, worldIndexYahooTickers } from "@finvesting/core";
+import { ANALYST_TITLE_RE, allOpinionSources, formatFundamentalsContext, formatInvestStyleContext, formatProactiveAlertsContext, formatRepeatMistakeContext, formatRiskExplainContext, formatSpendAnomalyContext, isNewsEmbedVector, NEWS_EMBED_DIM, NEWS_EMBED_MODEL, newsEmbedInput, newsQuestionKeywords, signedWon, worldIndexByYahoo, worldIndexYahooTickers } from "@finvesting/core";
 import { createProvider, INVEST_ASSISTANT_SYSTEM, buildContextBlock, type LlmProvider } from "@finvesting/ai";
 import { router, publicProcedure } from "../trpc";
 import { loadOverview } from "../lib/overview";
@@ -19,20 +19,67 @@ function newsLine(n: { t: string; p: string | null; s: string | null; url?: stri
   return `- [${n.p ?? ""}] ${when} ${n.t}${n.s ? ` — ${n.s.slice(0, 160)}` : ""}${link}`;
 }
 
-async function relatedNews(db: Db, llm: LlmProvider, question: string) {
+type RelatedNewsRow = {
+  t: string;
+  p: string | null;
+  s: string | null;
+  url: string | null;
+  publishedAt: Date | string | null;
+};
+
+function escapeIlike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
+}
+
+function titleOrSummaryContains(column: typeof news.title | typeof news.summary, value: string) {
+  return sql`${column} ILIKE ${`%${escapeIlike(value)}%`} ESCAPE '\\'`;
+}
+
+const relatedNewsSelect = {
+  t: news.title,
+  p: news.publisher,
+  s: news.summary,
+  url: news.url,
+  publishedAt: news.publishedAt,
+};
+
+/** 질문 키워드가 제목·요약에 있으면 그 글을 최신순으로. 임베딩보다 먼저. */
+async function relatedNewsByKeywords(db: Db, question: string): Promise<{ rows: RelatedNewsRow[]; keywords: string[] } | null> {
+  const keywords = newsQuestionKeywords(question);
+  if (!keywords.length) return null;
+  const match = or(
+    ...keywords.flatMap((k) => [
+      titleOrSummaryContains(news.title, k),
+      titleOrSummaryContains(news.summary, k),
+    ]),
+  );
+  if (!match) return null;
+  const rows = await db.select(relatedNewsSelect).from(news)
+    .where(and(match, notInArray(news.source, allOpinionSources())))
+    .orderBy(sql`${news.publishedAt} DESC NULLS LAST`)
+    .limit(8);
+  return rows.length ? { rows, keywords } : null;
+}
+
+async function relatedNewsByEmbed(db: Db, llm: LlmProvider, question: string): Promise<RelatedNewsRow[] | null> {
   const [vector] = await llm.embed([newsEmbedInput(question)]);
   if (!isNewsEmbedVector(vector)) return null;
-  const rows = await db.select({
-    t: news.title,
-    p: news.publisher,
-    s: news.summary,
-    url: news.url,
-    publishedAt: news.publishedAt,
-  }).from(news)
+  const rows = await db.select(relatedNewsSelect).from(news)
     .where(and(isNotNull(news.embedding), notInArray(news.source, allOpinionSources())))
     .orderBy(cosineDistance(news.embedding, vector))
     .limit(8);
   return rows.length ? rows : null;
+}
+
+async function relatedNews(db: Db, llm: LlmProvider, question: string): Promise<{
+  rows: RelatedNewsRow[];
+  via: "keyword" | "embed";
+  keywords?: string[];
+} | null> {
+  const keyed = await relatedNewsByKeywords(db, question);
+  if (keyed) return { rows: keyed.rows, via: "keyword", keywords: keyed.keywords };
+  const embedded = await relatedNewsByEmbed(db, llm, question);
+  return embedded ? { rows: embedded, via: "embed" } : null;
 }
 
 const MAX_CHAT_MESSAGES = 40;
@@ -104,15 +151,18 @@ async function askMessages(
 
       const question = [...turns].reverse().find((m) => m.role === "user")?.content ?? "";
       let newsHeading = "최근 뉴스";
-      let newsBody = "질문 임베딩 검색 없음. 최근 기사.";
+      let newsBody = "질문 관련 검색 없음. 최근 기사.";
       try {
         const related = await relatedNews(ctx.db, llm, question);
         if (related) {
           newsHeading = "질문 관련 뉴스";
-          newsBody = `임베딩 ${NEWS_EMBED_MODEL} ${NEWS_EMBED_DIM}. 제목·요약만. 본문 없음.\n${related.map(newsLine).join("\n")}`;
+          const how = related.via === "keyword"
+            ? `키워드 ${related.keywords?.join("·") ?? ""}`
+            : `임베딩 ${NEWS_EMBED_MODEL} ${NEWS_EMBED_DIM}`;
+          newsBody = `${how}. 제목·요약만. 본문 없음.\n${related.rows.map(newsLine).join("\n")}`;
         }
       } catch {
-        newsBody = "질문 임베딩 검색 실패. 최근 기사.";
+        newsBody = "질문 관련 검색 실패. 최근 기사.";
       }
       if (!newsBody.includes("\n- [")) {
         const recentNews = await ctx.db

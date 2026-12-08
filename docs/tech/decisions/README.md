@@ -80,3 +80,4 @@
 | 0075 | [내 보유에 수집 일봉·주봉 차트](./0075-holdings-candle-chart.md) | 채택 |
 | 0076 | [일반 모드 거래 흐름은 단식부기 장부](./0076-timeline-single-entry.md) | 채택 |
 | 0077 | [비용계정 매핑 CRUD·AI 예시](./0077-expense-account-map.md) | 채택 |
+| 0078 | [AI 비서: 31b·생각 끄기·뉴스 키워드](./0078-ai-assistant-improve.md) | 채택 |
