@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-08 — AI 비서 개선 (`feat/ai-assistant-improve`, Cursor)
+**한 일**
+- `fix/douzone-chart-codes` → `dev` 머지·push(`dc79120`)
+- 기본 모델 `gemma4:31b`, Ollama `think` 기본 끔(`OLLAMA_THINK`). ADR 0078
+- 챗 뉴스: `newsQuestionKeywords`로 제목·요약 ILIKE를 임베딩보다 먼저. 매칭 없으면 기존 임베딩
+- typecheck 8, core 506(+4)·interop 18
+- `chat.ask` 재측정: 삼성전자 뉴스 요약 성공(12-06 실패→성공). 순자산·연말정산 정직. 비트코인 단정 없음. 응답 63~84초(31b·긴 컨텍스트). 검증 [2026-12-08-cursor-ai-bench](../verification/2026-12-08-cursor-ai-bench.md)
+
+**다음 할 일**
+1. `feat/ai-assistant-improve` push·dev 머지(사용자 지시 시)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-07 — M1 더존 코드표: 전산회계 표준 코드 (`fix/douzone-chart-codes`, Cursor)
 **한 일**
 - 사용자 더존 파일 없음 → 사용자 지시로 교재 표준 코드 채택. 출처 한국세무사회 KcLep 교재 PDF(`chart-douzone.json` source·checkedAt·verifiedBy)

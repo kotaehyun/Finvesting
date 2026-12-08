@@ -29,6 +29,7 @@ export * from "./statement-collect";
 export * from "./company-profile";
 export * from "./statement-mcap";
 export * from "./news-embed";
+export * from "./news-search";
 export * from "./naver-news";
 export * from "./dart-accounts";
 export * from "./instrument-market-repair";

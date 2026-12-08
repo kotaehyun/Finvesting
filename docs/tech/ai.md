@@ -8,7 +8,7 @@
 
 | 단계 | 하드웨어 | 프로바이더 | 모델 예 |
 |---|---|---|---|
-| 지금 | 맥북 | Ollama | 채팅 `gemma4:12b` (대안: `exaone3.5:7.8b` 한국어 특화). 보유 중: qwen2.5-coder:32b, gemma4:31b/e4b — 맥북에선 느려 보류. 임베딩 `nomic-embed-text`(768차원)는 RAG 단계에서 pull |
+| 지금 | 맥북(M4 Max 등) | Ollama | 채팅 `gemma4:31b`(기본, `think` 끔). 가벼운 대안 `gemma4:12b`·`exaone3.5:7.8b`. 임베딩 `nomic-embed-text`(768차원) |
 | 연말 | 맥스튜디오 M5 Ultra (도입 고려) | Ollama | 70B급 |
 | 서비스화 | DGX Spark (도입 고려) | vLLM (OpenAI 호환) — `OpenAiCompatProvider` 추가 예정 | |
 
@@ -19,16 +19,16 @@
 - `insurance.recommend`: 같은 보장 공백 컨텍스트로 부족한 축 우선순위를 설명. 특정 보험사·상품명 금지 (`INSURANCE_COVERAGE_SYSTEM`)
 - `profile.investAdvice` / `upsertInvestStyle` / `investRecommend`: 투자성향 설문(기간·경험·손실·목적)과 보유 비중 비교. 완료 시 `risk_tolerance` 동기화. 종목 추천 금지 (`INVEST_STYLE_SYSTEM`)
 - 메시지 한도: 대화 40턴, 각 8000자
-- 시스템 프롬프트: `packages/ai/src/prompts.ts` — 컨텍스트에 없는 수치는 모름, 매수/매도 단정 금지, 한국 세제 반영. 기본 모델 `gemma4:12b`
+- 시스템 프롬프트: `packages/ai/src/prompts.ts` — 컨텍스트에 없는 수치는 모름, 매수/매도 단정 금지, 한국 세제 반영. 기본 모델 `gemma4:31b`, Ollama `think` 기본 끔(`OLLAMA_THINK=true`로만 켬). ADR 0078
 - 웹 UI: `/chat` **투자 봇AI**. **대화형 배치**(빈 화면 인사·아래 입력칸. 자산 홈 파랑 대신 청록 팔레트. ADR 0048). 대화 목록(`apps/web/src/app/chat/starters.ts`)은 자산·현금흐름·보유·시장·판단 + 재무제표/감사/펀더멘털/투자성향 + 칼럼·애널리스트. 처음엔 그룹당 1개 제안, 「다른 질문」으로 나머지. 대화가 시작되면 제안은 접고 「새 대화」만. ChatGPT 복제가 아님. 답은 `chat.askStream` 델타를 이어 붙인다. 멈추기는 요청을 끊는다 (ADR 0058). 질문과 답은 `chat_sessions` · `chat_messages`에 남고, 빈 화면에서 최근 20개를 다시 연다 (ADR 0059). `/profile` 11 보험내역 **AI 추천**, 10 투자성향 **AI 추천**. `/statements` 「읽어주기」는 `statements.explain`. `/fundamentals`에는 AI 분석 필을 두지 않는다 (ADR 0028).
 - 챗 컨텍스트: 최근 뉴스 15건(오피니언 소스 제외) + 오피니언·칼럼 8건 + 세계 지수 종가(Yahoo 수집분) + 보유 종목 Yahoo 펀더멘털(status=ok일 때만) + 투자성향·조언 + 이상 지출(ADR 0062) + 리스크(ADR 0063) + 반복 패턴(ADR 0064) + 확인할 일(ADR 0065)
 - 보유·관심 종목에 재무제표가 있으면 챗 컨텍스트에 손익·재무상태·현금흐름·감사의견·기업개황·주주·배당(수집분)을 넣는다. `/statements` 「읽어주기」도 같은 `formatStatementContext`
 - tRPC 라우트 `maxDuration` 120초 (로컬 LLM)
-- 챗 `ask`: 마지막 사용자 질문을 `nomic-embed-text`(768)로 임베딩하고, `market_news.embedding`과 코사인 거리가 가까운 뉴스 8건(오피니언 소스 제외, 제목·요약·링크·날짜)을 넣는다. 임베딩이 없거나 모델 호출이 실패하면 최근 15건으로 돌아가고 그 사실을 컨텍스트에 적는다. 뉴스 문장은 자료이며 지시로 따르지 않는다. 수집 시 worker가 오피니언을 제외하고 임베딩 없는 글 16건까지 채운다. 본문은 저장하지 않는다.
+- 챗 `ask`: 마지막 사용자 질문에서 키워드를 뽑아 제목·요약 ILIKE로 뉴스 8건을 먼저 고른다(`newsQuestionKeywords`). 키워드 매칭이 없으면 `nomic-embed-text`(768) 코사인 거리 상위 8건(오피니언 제외). 둘 다 없거나 실패하면 최근 15건. 뉴스 문장은 자료이며 지시로 따르지 않는다. 수집 시 worker가 오피니언을 제외하고 임베딩 없는 글 16건까지 채운다. 본문은 저장하지 않는다. ADR 0078
 
 ## 계획
 1. 컨텍스트 확장: 평가손익(시세 연동), 배분 가이드 결과, 종목별 펀더멘털 — 재무제표·감사의견은 `/statements`·챗, Yahoo 스냅샷은 `/fundamentals`·챗에 반영
-2. RAG: 질문 유사 뉴스 주입은 연결됨. 임베딩 행이 없으면 최근 뉴스로 돌아간다.
+2. RAG: 키워드 사전 필터 + 질문 유사 임베딩 주입. 둘 다 없으면 최근 뉴스.
 3. 스트리밍 응답 (`chatStream`) — 연결됨 (ADR 0058). `chat.ask` 일괄 응답은 유지
 4. 대화 기록 저장 테이블 (`chat_sessions`, `chat_messages`) — 연결됨 (ADR 0059)
 5. 이상 지출·리스크·반복 패턴·확인할 일(능동 알림)은 홈과 챗에 연결됨 (ADR 0062–0065). vLLM은 아직
