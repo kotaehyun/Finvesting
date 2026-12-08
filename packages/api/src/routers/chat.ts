@@ -2,7 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { and, cosineDistance, desc, eq, inArray, isNotNull, notInArray, or, sql } from "drizzle-orm";
 import { news, macroIndicators, quotes, instruments, watchlist, chatSessions, chatMessages, type Db } from "@finvesting/db";
-import { ANALYST_TITLE_RE, allOpinionSources, chatContextNeeds, formatFundamentalsContext, formatInvestStyleContext, formatProactiveAlertsContext, formatRepeatMistakeContext, formatRiskExplainContext, formatSpendAnomalyContext, isNewsEmbedVector, NEWS_EMBED_DIM, NEWS_EMBED_MODEL, newsEmbedInput, newsQuestionKeywords, signedWon, worldIndexByYahoo, worldIndexYahooTickers } from "@finvesting/core";
+import { ANALYST_TITLE_RE, allOpinionSources, chatContextNeeds, formatFundamentalsContext, formatInvestStyleContext, formatProactiveAlertsContext, formatRepeatMistakeContext, formatRiskExplainContext, formatSpendAnomalyContext, isNewsEmbedVector, moneyFlowsEnabled, NEWS_EMBED_DIM, NEWS_EMBED_MODEL, newsEmbedInput, newsQuestionKeywords, signedWon, worldIndexByYahoo, worldIndexYahooTickers } from "@finvesting/core";
 import { createProvider, INVEST_ASSISTANT_SYSTEM, buildContextBlock, type LlmProvider } from "@finvesting/ai";
 import { router, publicProcedure } from "../trpc";
 import { loadOverview } from "../lib/overview";
@@ -10,6 +10,7 @@ import { loadCoverageSnapshot } from "../lib/insurance-coverage";
 import { loadLatestFundamentals } from "../lib/fundamentals";
 import { loadInvestAdvice } from "../lib/invest-advice";
 import { listStatementInstruments, loadStatementBundle } from "../lib/statements";
+import { formatFlowsContext, loadFlowsOverview } from "../lib/flows";
 
 const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 
@@ -294,6 +295,16 @@ async function askMessages(
         }
       }
 
+      let flowsText: string | undefined;
+      if (needs.flows && moneyFlowsEnabled()) {
+        try {
+          const flows = await loadFlowsOverview(ctx.db, ctx.userId, { period: "1m", weeks: 4 });
+          if (flows.status === "ok") flowsText = formatFlowsContext(flows);
+        } catch {
+          flowsText = undefined;
+        }
+      }
+
       const holdings = needs.holdings && h.positions.length
         ? h.positions.map((p) => {
           const px = p.lastPrice != null ? ` 현재 ${p.lastPrice}` : " 시세 없음";
@@ -330,6 +341,7 @@ async function askMessages(
         "투자성향·조언": investStyleText,
         "재무제표·기업정보": stmtBlocks.length ? stmtBlocks.join("\n\n") : undefined,
         "펀더멘털": fundBlocks.length ? fundBlocks.join("\n\n") : undefined,
+        "돈의 흐름(테마)": flowsText,
         [newsHeading]: newsBody,
         "오피니언·칼럼": opinionsText,
         "세계 지수": indexLines.length ? indexLines.join("\n") : undefined,

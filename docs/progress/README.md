@@ -2,6 +2,24 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-08 — 「돈의 흐름」1차 (`feat/money-flows`, Cursor)
+**한 일**
+- `origin/dev`(530a5d1)에서 `feat/money-flows` 생성. ADR **0081**. 로컬 `dev`는 옛 커밋과 갈라져 `reset --hard origin/dev`
+- Z1 SELECT(옛 seed 비용코드): **0행**. UPDATE 안 함
+- 테마 JSON(KSIC 261·281/283/351·411/412)·`themes.ts`·`flows.overview`·`/flows`·챗 flows·`FEATURE_MONEY_FLOWS`
+- 클라이언트 메뉴 플래그: Next는 `process.env.NEXT_PUBLIC_*` 정적 참조만 인라인 → `app-shell`/`flows`에서 명시 전달
+- typecheck·core/interop 테스트·4모드·플래그 off 확인. 검증 `docs/verification/2026-12-08-cursor-money-flows.md`
+
+**다음 할 일**
+1. 커밋·push·`dev` 머지(사용자 지시 후)
+2. 챗 테마 질문 LLM 실측(플래그 on/off)
+3. `verifiedBy` 사용자 기입
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-08 — 리뷰 Y·Z (`fix/review-1208`, Cursor)
 **한 일**
 - Claude 리뷰 `docs/review/2026-12-08-claude.md` 커밋 후 Y1~Y6·Z1·Z2 반영

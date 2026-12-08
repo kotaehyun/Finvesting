@@ -20,5 +20,9 @@ if (existsSync(rootEnv)) {
 
 const config: NextConfig = {
   transpilePackages: ["@finvesting/api", "@finvesting/core", "@finvesting/db", "@finvesting/ai", "@finvesting/interop"],
+  // 클라이언트 메뉴용. 서버 FEATURE_MONEY_FLOWS와 맞춘다 (ADR 0081).
+  env: {
+    NEXT_PUBLIC_FEATURE_MONEY_FLOWS: process.env.FEATURE_MONEY_FLOWS ?? process.env.NEXT_PUBLIC_FEATURE_MONEY_FLOWS ?? "on",
+  },
 };
 export default config;
