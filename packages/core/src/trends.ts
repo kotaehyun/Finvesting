@@ -28,6 +28,18 @@ export function listMonths(through: string, count: number): string[] {
 }
 
 /**
+ * throughMonth의 **전달까지** 끝난 달만 count개월.
+ * 예: 2026-12 기준 3 → 2026-09, 2026-10, 2026-11 (이번 달 제외).
+ */
+export function listCompletedMonths(through: string, count: number): string[] {
+  const [y0, m0] = through.split("-").map(Number);
+  if (!y0 || !m0 || count < 1) return [];
+  const prev = new Date(y0, m0 - 2, 1); // 전달 1일
+  const prevMonth = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}`;
+  return listMonths(prevMonth, count);
+}
+
+/**
  * 월별 세액·소비·저축·투자.
  * 세액은 거래 `income_tax`와 수동 입력을 합친다(같은 달은 수동 우선).
  * 소비는 이체·저축·투자·근로소득세를 뺀 출금.

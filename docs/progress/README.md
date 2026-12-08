@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-08 — 오후 재검토 Q·G (`fix/review-1208-pm`, Cursor)
+**한 일**
+- Q1 commands.md UPDATE에 `updated_at=now()`·코드 IN 조건(두 번 실행 0건). SQL 미실행
+- Q2 저장명≠코드표 경고(`expenseAccountNameMismatch`)
+- G1 완료된 3개월·G2 계좌별 `counterAccountId` 속도·G3 목표0 empty·G4 이자 안내·G5 환율 null·G6 저축만
+- 데모 시드에 대출 2개+상환. typecheck·core 524. 검증 [2026-12-08-cursor-review-pm](../verification/2026-12-08-cursor-review-pm.md)
+
+**다음 할 일**
+1. `fix/review-1208-pm` push·dev 머지(사용자 지시 시)
+2. Q1 SQL은 사용자가 실행
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-08 — 리뷰 Y·Z (`fix/review-1208`, Cursor)
 **한 일**
 - Claude 리뷰 `docs/review/2026-12-08-claude.md` 커밋 후 Y1~Y6·Z1·Z2 반영

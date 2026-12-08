@@ -26,14 +26,31 @@ function etaText(months: number | null) {
   return `지금 속도면 약 ${months}개월`;
 }
 
+function emergencyEta(
+  status: "ok" | "empty" | undefined,
+  months: number | null | undefined,
+) {
+  if (status === "empty") return "프로필에서 비상금 목표를 정하세요";
+  return etaText(months ?? null);
+}
+
+function debtRowEta(d: {
+  fxMissing: boolean;
+  linkedRepay: boolean;
+  progress: { monthsToHit: number | null };
+}) {
+  if (d.fxMissing) return "환율 없음";
+  if (!d.linkedRepay) return "계좌별 상환 기록 없음";
+  return etaText(d.progress.monthsToHit);
+}
+
 export default function GoalsPage() {
   const mode = useUiMode();
   const business = mode === "business";
   const { data, isLoading, error } = trpc.goals.overview.useQuery();
 
   const emergency = data?.emergency;
-  const barWidth =
-    barPct(emergency?.ratio ?? null);
+  const barWidth = barPct(emergency?.ratio ?? null);
 
   return (
     <div className={business ? "erp wehago goals-page" : "card-page goals-page"}>
@@ -42,7 +59,7 @@ export default function GoalsPage() {
           <h1>{business ? "목표" : "모으기·갚기 목표"}</h1>
           <p className="muted">
             비상금은 프로필 개월×고정비, 갚기는 대출 계좌 잔액입니다. 도달 시기는 원장 최근{" "}
-            {data?.paceMonths ?? 3}개월 속도만 쓰고 수익률은 가정하지 않습니다.
+            {data?.paceMonths ?? 3}개월(완료된 달) 속도만 쓰고 수익률은 가정하지 않습니다.
           </p>
         </div>
       </header>
@@ -58,7 +75,13 @@ export default function GoalsPage() {
               목표 {emergency?.emergencyFundMonths ?? "—"}개월 × 고정비{" "}
               {won(emergency?.monthlyFixedCost ?? 0)} = {won(emergency?.targetAmount ?? 0)}
             </p>
-            <div className="goals-bar" role="progressbar" aria-valuenow={Math.round((emergency?.ratio ?? 0) * 100)} aria-valuemin={0} aria-valuemax={100}>
+            <div
+              className="goals-bar"
+              role="progressbar"
+              aria-valuenow={Math.round((emergency?.ratio ?? 0) * 100)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <div className="goals-bar-fill" style={{ width: barWidth }} />
             </div>
             <ul className="goals-stats">
@@ -66,7 +89,8 @@ export default function GoalsPage() {
               <li>진행 {pct(emergency?.ratio ?? null)}</li>
               <li>남은 금액 {won(emergency?.remaining ?? 0)}</li>
               <li>
-                저축·투자 월평균 {won(data.savePace)} · {etaText(emergency?.monthsToHit ?? null)}
+                저축 월평균 {won(data.savePace)} ·{" "}
+                {emergencyEta(emergency?.status, emergency?.monthsToHit)}
               </li>
             </ul>
             <p className="goals-links">
@@ -88,11 +112,14 @@ export default function GoalsPage() {
                   {data.debts.map((d) => (
                     <li key={d.accountId}>
                       <strong>{d.name}</strong>
-                      <span>{won(d.progress.currentAmount)}</span>
-                      <span className="muted">{etaText(d.progress.monthsToHit)}</span>
+                      <span>{d.fxMissing ? "—" : won(d.progress.currentAmount)}</span>
+                      <span className="muted">{debtRowEta(d)}</span>
                     </li>
                   ))}
                 </ul>
+                <p className="muted">
+                  상환액에 이자가 들어 있으면 실제 기간은 더 깁니다.
+                </p>
               </>
             )}
             <p className="goals-links">

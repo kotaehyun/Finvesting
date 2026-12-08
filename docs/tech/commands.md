@@ -146,10 +146,12 @@ pnpm build
 
 ---
 
-## 4. 일회성: expense_account_maps 옛 시드 코드 → KcLep 코드 (Z1)
+## 4. 일회성: expense_account_maps 옛 시드 코드 → KcLep 코드 (Z1 / Q1)
 
 계정 코드표를 KcLep로 바꾼 뒤, 이미 넣어 둔 `source='seed'` 행의 옛 코드만 새 코드로 옮긴다.
-**사용자·AI 행은 건드리지 않는다.** 실행 전에 SELECT로 대상을 확인한다. (에이전트가 대신 실행하지 않음)
+**사용자·AI 행은 건드리지 않는다.** 실행 전에 SELECT로 대상을 확인한다. **실행은 사용자.**
+
+`updated_at = now()`를 같이 써서, **같은 UPDATE를 두 번 실행해도 두 번째는 0건**이다(조건의 `updated_at` 컷오프를 벗어남).
 
 ```sql
 -- 1) 대상 확인
@@ -159,18 +161,21 @@ WHERE source = 'seed'
   AND updated_at < '2026-12-07 17:56:15+09'
   AND account_code IN ('813', '814', '815', '816', '819', '824', '831', '990');
 
--- 2) 확인 후 갱신
-UPDATE expense_account_maps SET account_code = CASE account_code
-  WHEN '813' THEN '814' WHEN '814' THEN '815' WHEN '815' THEN '817' WHEN '816' THEN '819'
-  WHEN '819' THEN '821' WHEN '824' THEN '831' WHEN '831' THEN '826' WHEN '990' THEN '980'
-  ELSE account_code END
-WHERE source = 'seed' AND updated_at < '2026-12-07 17:56:15+09';
+-- 2) 확인 후 갱신 (두 번 실행해도 0건)
+UPDATE expense_account_maps SET
+  account_code = CASE account_code
+    WHEN '813' THEN '814' WHEN '814' THEN '815' WHEN '815' THEN '817' WHEN '816' THEN '819'
+    WHEN '819' THEN '821' WHEN '824' THEN '831' WHEN '831' THEN '826' WHEN '990' THEN '980'
+    ELSE account_code END,
+  updated_at = now()
+WHERE source = 'seed' AND updated_at < '2026-12-07 17:56:15+09'
+  AND account_code IN ('813','814','815','816','819','824','831','990');
 ```
 
 예시 (로컬 Docker DB):
 
 ```bash
-psql postgresql://finvesting:finvesting@localhost:5432/finvesting -c "SELECT id, match_key, account_code FROM expense_account_maps WHERE source = 'seed' AND updated_at < '2026-12-07 17:56:15+09';"
+psql postgresql://finvesting:finvesting@localhost:5432/finvesting -c "SELECT id, match_key, account_code FROM expense_account_maps WHERE source = 'seed' AND updated_at < '2026-12-07 17:56:15+09' AND account_code IN ('813','814','815','816','819','824','831','990');"
 ```
 
 ---
