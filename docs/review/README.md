@@ -24,13 +24,14 @@ AI 도구가 리뷰하면 반드시 여기에 남기고, 반영 여부를 표시
 ## 목록
 | 날짜 | 대상 | 리뷰어 | 반영 |
 |---|---|---|---|
-| 2026-12-07 | [윈도우 집값 브랜치(ADR 0072)·순자산 추이 계산](./2026-12-07-claude.md) | Claude | 반영 (N1~N4·S1 dev, K1~K6 `feat/realty-prices` 미머지) |
+| 2026-12-08 | [순자산·집값·계정 코드표·AI 비서 ADR 0078·0079](./2026-12-08-claude.md) | Claude | 미반영 (Y1~Y3·Z1 중간) |
+| 2026-12-07 | [윈도우 집값 브랜치(ADR 0072)·순자산 추이 계산](./2026-12-07-claude.md) | Claude | 반영 (N1~N4·S1 dev, K1~K6 `feat/realty-prices` → dev `be03234`) |
 | 2026-12-06 | [0077 머지분·미머지 브랜치(V·J) 충돌](./2026-12-06-claude.md) | Claude | W1~W6·X1~X4 ✅ (`edaa488`, X3·X4는 대화 기록으로 확인) |
 | 2026-12-04 | [V·J·M: CSV·전표·비용매핑](./2026-12-04-claude.md) | Claude | M은 dev. V·J·M3은 `fix/review-1206`에 재적용해 dev 머지(`edaa488`, 원래 브랜치는 `archive/`). 더존 코드표는 사용자 확인 대기 |
 | 2026-12-03 | [오후 dev 머지분: ADR 0073~0076·statements toast](./2026-12-03-claude-2.md) | Claude | 코드 반영 완료(`chore/p10-dedupe-forms`). B5 잔여·브라우저 실측 남음 |
 | 2026-12-03 | [일반 모드 단순화 ADR 0074: P1~P11](./2026-12-03-claude.md) | Claude | P1~P10 반영. 잔여 A1~A4는 claude-2 |
 | 2026-12-02 | [연말정산 what-if·결산·달력: R1~R6](./2026-12-02-claude.md) | Claude | R1·R3~R6 반영. R2는 ADR 번호 규칙(AGENTS.md 10) |
-| 2026-11-30 | [유사 서비스 비교 N1~N12](./2026-11-30-benchmark-claude.md) | Claude | N3(달력) 반영. N5(목표)는 브랜치만 |
+| 2026-11-30 | [유사 서비스 비교 N1~N12](./2026-11-30-benchmark-claude.md) | Claude | N3·N4·N5(`feat/goals-n5`, ADR 0080) 반영 |
 | 2026-11-26 | [맥 작업 B1~B5](./2026-11-26-mac-claude.md) | Claude | B1 반영 |
 | 2026-11-23 | [UI/UX 통합 U1~U11](./2026-11-23-uiux-claude.md) | Claude | 일반·비즈 분리(ADR 0067)로 이어짐 |
 | 2026-11-22 | [세션 A·B 반영 검토: N1~N6](./2026-11-22-claude.md) | Claude | N1-b·N2·N3·N4 세션 C 반영. N1 재수집·N5는 남음 |
