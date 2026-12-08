@@ -12,16 +12,16 @@ describe("accounting-journal", () => {
     expect(STANDARD_CHART_OF_ACCOUNTS["103"]!.name).toBe("보통예금");
     expect(STANDARD_CHART_OF_ACCOUNTS["253"]!.name).toBe("미지급금(카드)");
     expect(STANDARD_CHART_OF_ACCOUNTS["811"]!.name).toBe("복리후생비");
-    expect(STANDARD_CHART_OF_ACCOUNTS["904"]!.name).toBe("배당금수익");
+    expect(STANDARD_CHART_OF_ACCOUNTS["903"]!.name).toBe("배당금수익");
   });
 
   it("지출 카테고리 및 결제수단에 따라 올바른 계정코드를 반환한다", () => {
     expect(resolveExpenseAccountCode("식비").code).toBe("811");
     expect(resolveExpenseAccountCode("대중교통").code).toBe("812");
-    expect(resolveExpenseAccountCode("통신비").code).toBe("813");
-    expect(resolveExpenseAccountCode("관리비").code).toBe("814");
-    expect(resolveExpenseAccountCode("월세").code).toBe("816");
-    expect(resolveExpenseAccountCode("알수없는지출").code).toBe("990");
+    expect(resolveExpenseAccountCode("통신비").code).toBe("814");
+    expect(resolveExpenseAccountCode("관리비").code).toBe("815");
+    expect(resolveExpenseAccountCode("월세").code).toBe("819");
+    expect(resolveExpenseAccountCode("알수없는지출").code).toBe("980");
 
     expect(resolveCounterAccountCode("credit_card").code).toBe("253");
     expect(resolveCounterAccountCode("loan").code).toBe("260");
@@ -95,7 +95,7 @@ describe("accounting-journal", () => {
     expect(depositLine.counterparty).toBe("키움증권");
     expect(depositLine.amount).toBe(84600);
     expect(lines.find((l) => l.accountCode === "136")?.counterparty).toBe("국세청(원천:키움증권)");
-    expect(lines.find((l) => l.accountCode === "904")?.counterparty).toBe("삼성전자");
+    expect(lines.find((l) => l.accountCode === "903")?.counterparty).toBe("삼성전자");
   });
 
   it("주식 매도 시 실현이익이 있는 경우 대변에 원가와 처분이익을 분개한다", () => {

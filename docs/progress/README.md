@@ -2,6 +2,23 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-07 — M1 더존 코드표: 전산회계 표준 코드 (`fix/douzone-chart-codes`, Cursor)
+**한 일**
+- 사용자 더존 파일 없음 → 사용자 지시로 교재 표준 코드 채택. 출처 한국세무사회 KcLep 교재 PDF(`chart-douzone.json` source·checkedAt·verifiedBy)
+- 기존 표가 판관비 한 칸씩 밀려 있었음. 813 통신비 → 통신비 814, 813은 기업업무추진비. 수도광열비 815·세금과공과 817·지급임차료 819·보험료 821·지급수수료 831·도서인쇄비 826, 이자비용 951·처분손실 958·잡손실 980, 이자수익 901·배당금수익 903
+- 분개 fallback·시드(core·SQL)·테스트 갱신, 「접대」→813 시드 추가. `/accounting` 계정 이름표는 코드표에서 읽게 바꿈. 경고는 「전산회계 표준 계정코드」 안내로
+- 실제 DB `expense_account_maps` 0행이라 옮길 데이터 없음. seed/004는 실행 안 함
+- ADR 0077 변경 메모. 검증 [2026-12-07-cursor](../verification/2026-12-07-cursor.md)
+
+**다음 할 일**
+1. `fix/douzone-chart-codes` push·dev 머지(사용자 지시 시)
+2. AI 비서 개선(gemma4:31b·think 끄기·뉴스 키워드 사전 필터)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-07 — 리뷰 12-07 N·K·S (`fix/net-worth-history`, `feat/windows-work`, Cursor)
 **한 일**
 - `fix/net-worth-history`: 순자산 추이에서 시세 50,000원 대체·유동 100만 하한·적금 납입 누적 더하기 삭제. overview와 같은 계좌 분류, 현재 달은 홈 순자산과 같음(맥 데이터 차이 0). 그달 말 종가, 전부 없으면 점 생략, `missingQuote`, `basis: "estimated"`·`note`. 순수 계산은 core `estimateMonthlyBreakdowns`. `/settle` 연간 제목 「YYYY년 결산」

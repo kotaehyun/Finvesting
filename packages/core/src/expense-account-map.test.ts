@@ -26,14 +26,14 @@ describe("expense-account-map", () => {
 
   it("정확 일치 후 긴 키 부분 일치를 우선한다", () => {
     const maps = [
-      { matchKey: "세금", accountCode: "815", accountName: "세금과공과", sort: 1 },
-      { matchKey: "원천세금", accountCode: "990", accountName: "잡손실", sort: 9 },
+      { matchKey: "세금", accountCode: "817", accountName: "세금과공과", sort: 1 },
+      { matchKey: "원천세금", accountCode: "980", accountName: "잡손실", sort: 9 },
     ];
     expect(matchExpenseAccount("원천세금 납부", maps)).toEqual({
-      code: "990",
+      code: "980",
       name: "잡손실",
     });
-    expect(matchExpenseAccount("세금", maps)?.code).toBe("815");
+    expect(matchExpenseAccount("세금", maps)?.code).toBe("817");
   });
 
   it("personal 시드는 비어 있고 하드코드 기본값으로 분개한다", () => {
@@ -53,15 +53,17 @@ describe("expense-account-map", () => {
     }
     expect(EXPENSE_MAP_SEEDS.business.some((r) => r.matchKey === "카페")).toBe(false);
     expect(EXPENSE_MAP_SEEDS.business.some((r) => r.matchKey === "식비" || r.matchKey === "외식")).toBe(false);
-    expect(EXPENSE_MAP_SEEDS.business.find((r) => r.matchKey === "구독")?.accountCode).toBe("824");
-    expect(EXPENSE_MAP_SEEDS.business.find((r) => r.matchKey === "클라우드")?.accountCode).toBe("824");
+    expect(EXPENSE_MAP_SEEDS.business.find((r) => r.matchKey === "구독")?.accountCode).toBe("831");
+    expect(EXPENSE_MAP_SEEDS.business.find((r) => r.matchKey === "클라우드")?.accountCode).toBe("831");
     expect(EXPENSE_MAP_SEEDS.corporation.some((r) => r.accountCode === "801")).toBe(true);
-    expect(EXPENSE_MAP_SEEDS.corporation.some((r) => r.matchKey === "접대")).toBe(false);
+    expect(EXPENSE_MAP_SEEDS.corporation.find((r) => r.matchKey === "접대")?.accountCode).toBe("813");
+    expect(STANDARD_CHART_OF_ACCOUNTS["813"]!.name).toBe("기업업무추진비");
+    expect(STANDARD_CHART_OF_ACCOUNTS["814"]!.name).toBe("통신비");
   });
 
   it("영문 분류는 한글 시드 키로 연결된다", () => {
     expect(txnCategoryKo("subscription")).toBe("구독");
-    expect(resolveExpenseAccountCode("subscription", EXPENSE_MAP_SEEDS.business).code).toBe("824");
+    expect(resolveExpenseAccountCode("subscription", EXPENSE_MAP_SEEDS.business).code).toBe("831");
   });
 
   it("적요가 분류보다 먼저 매칭된다", () => {
@@ -75,9 +77,9 @@ describe("expense-account-map", () => {
   it("가맹점이 분류보다 먼저 매칭된다", () => {
     const maps = [
       { matchKey: "쇼핑", accountCode: "830", accountName: "소모품비", sort: 1 },
-      { matchKey: "클라우드", accountCode: "824", accountName: "지급수수료", sort: 2 },
+      { matchKey: "클라우드", accountCode: "831", accountName: "지급수수료", sort: 2 },
     ];
-    expect(resolveExpenseAccountCode("shopping", maps, { merchant: "AWS 클라우드" }).code).toBe("824");
+    expect(resolveExpenseAccountCode("shopping", maps, { merchant: "AWS 클라우드" }).code).toBe("831");
   });
 
   it("출처·가맹점 힌트 표기", () => {
@@ -85,13 +87,13 @@ describe("expense-account-map", () => {
     expect(expenseMapSourceLabel("user")).toBe("직접");
     const maps = EXPENSE_MAP_SEEDS.business;
     expect(resolveExpenseAccountCode("uncategorized", maps, { merchant: "AWS 클라우드" })).toEqual({
-      code: "824",
-      name: STANDARD_CHART_OF_ACCOUNTS["824"]!.name,
+      code: "831",
+      name: STANDARD_CHART_OF_ACCOUNTS["831"]!.name,
     });
   });
 
   it("EXPENSE_CODES_PROMPT는 코드표 expense에서 만든다", () => {
     expect(EXPENSE_CODES_PROMPT).toContain("811 복리후생비");
-    expect(EXPENSE_CODES_PROMPT).toContain("824 지급수수료");
+    expect(EXPENSE_CODES_PROMPT).toContain("831 지급수수료");
   });
 });

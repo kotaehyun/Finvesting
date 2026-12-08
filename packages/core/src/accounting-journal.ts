@@ -37,33 +37,33 @@ export function resolveExpenseAccountCode(
     return expenseFromChart("812");
   }
   if (cat.includes("통신") || cat.includes("인터넷") || cat.includes("휴대폰") || cat === "telecom") {
-    return expenseFromChart("813");
-  }
-  if (cat.includes("관리비") || cat.includes("수도") || cat.includes("전기") || cat.includes("가스") || cat === "utility") {
     return expenseFromChart("814");
   }
-  if (cat.includes("세금") || cat.includes("과태료") || cat.includes("공과금") || cat === "tax") {
+  if (cat.includes("관리비") || cat.includes("수도") || cat.includes("전기") || cat.includes("가스") || cat === "utility") {
     return expenseFromChart("815");
   }
-  if (cat.includes("월세") || cat.includes("임차") || cat === "rent" || cat === "housing") {
-    return expenseFromChart("816");
+  if (cat.includes("세금") || cat.includes("과태료") || cat.includes("공과금") || cat === "tax") {
+    return expenseFromChart("817");
   }
-  if (cat.includes("보험") || cat === "insurance") {
+  if (cat.includes("월세") || cat.includes("임차") || cat === "rent" || cat === "housing") {
     return expenseFromChart("819");
   }
-  if (cat.includes("수수료") || cat === "fee") {
-    return expenseFromChart("824");
+  if (cat.includes("보험") || cat === "insurance") {
+    return expenseFromChart("821");
   }
-  if (cat.includes("도서") || cat.includes("교육") || cat.includes("학원") || cat === "education") {
+  if (cat.includes("수수료") || cat === "fee") {
     return expenseFromChart("831");
   }
+  if (cat.includes("도서") || cat.includes("교육") || cat.includes("학원") || cat === "education") {
+    return expenseFromChart("826");
+  }
   if (cat.includes("이자") || cat === "interest") {
-    return expenseFromChart("931");
+    return expenseFromChart("951");
   }
   if (cat.includes("쇼핑") || cat.includes("마트") || cat.includes("생활") || cat === "shopping" || cat === "living") {
     return expenseFromChart("830");
   }
-  return expenseFromChart("990");
+  return expenseFromChart("980");
 }
 
 /** 결제 계좌/수단 및 금융기관별 반대계정 코드 및 세부계정명 판별 */
@@ -316,7 +316,7 @@ export function buildJournalEntries(params: BuildJournalParams): JournalSummary 
       const lines: JournalEntryLine[] = [];
       const isDiv = inc.incomeType === "dividend";
       const title = inc.name || inc.ticker || (isDiv ? "배당소득" : "이자소득");
-      const revCode = isDiv ? "904" : "903";
+      const revCode = isDiv ? "903" : "901";
       const revName = isDiv ? "배당금수익" : "이자수익";
       const bankOrBroker = inc.institution || inc.accountName || (isDiv ? "키움증권" : "토스뱅크");
       const depositAccName = `보통예금(${bankOrBroker})`;
@@ -442,7 +442,7 @@ export function buildJournalEntries(params: BuildJournalParams): JournalSummary 
             lineNo: 2,
             date: trade.date,
             side: "debit",
-            accountCode: "960",
+            accountCode: "958",
             accountName: "유가증권처분손실",
             counterparty: stockName,
             amount: Math.abs(pnl),

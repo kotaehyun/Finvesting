@@ -5,6 +5,7 @@ import {
   buildYearChoices,
   CHART_OF_ACCOUNTS_META,
   seoulTodayYear,
+  STANDARD_CHART_OF_ACCOUNTS,
   type ExpenseMapRole,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
@@ -37,6 +38,12 @@ const EXPORT_FORMATS: Array<{ id: ExportFormat; label: string; usesChartCodes: b
 ];
 
 const CHART_CODES_UNVERIFIED = !CHART_OF_ACCOUNTS_META.verifiedBy.trim();
+
+const chartItems = (codes: string[]): Array<[string, string]> =>
+  codes.flatMap((c) => {
+    const a = STANDARD_CHART_OF_ACCOUNTS[c];
+    return a ? [[a.code, a.name] as [string, string]] : [];
+  });
 
 export default function AccountingPage() {
   const mode = useUiMode();
@@ -221,12 +228,16 @@ export default function AccountingPage() {
         </label>
         <button type="button" onClick={() => refetch()}>새로고침</button>
         <div className="journal-export" role="group" aria-label="내보내기">
-          {CHART_CODES_UNVERIFIED &&
-            EXPORT_FORMATS.find((f) => f.id === exportFormat)?.usesChartCodes && (
+          {EXPORT_FORMATS.find((f) => f.id === exportFormat)?.usesChartCodes &&
+            (CHART_CODES_UNVERIFIED ? (
               <p className="journal-export-warn" role="note">
                 계정 코드가 아직 확인되지 않았습니다. 받는 프로그램의 계정과목과 대조하세요.
               </p>
-            )}
+            ) : (
+              <p className="erp-hint" role="note">
+                전산회계 표준 계정코드입니다. 회사에서 계정코드를 바꿨다면 그 코드표가 우선입니다.
+              </p>
+            ))}
           <span className="erp-hint">이 달 전체 파일</span>
           <select
             value={exportFormat}
@@ -308,10 +319,10 @@ export default function AccountingPage() {
           {showChartGuide && (
             <div className="erp-panel" style={{ paddingBottom: 0 }}>
               <div className="statements-erp-grids">
-                <AccountGuide title="100 자산" items={[["101", "현금"], ["103", "보통예금"], ["104", "정기예적금"], ["107", "유가증권"], ["136", "선납세금"]]} />
-                <AccountGuide title="200 부채" items={[["251", "외상매입금"], ["253", "미지급금"], ["254", "예수금"], ["260", "단기차입금"]]} />
-                <AccountGuide title="수익" items={[["401", "매출"], ["501", "급여수익"], ["903", "이자수익"], ["904", "배당금수익"], ["906", "유가증권처분이익"]]} />
-                <AccountGuide title="비용" items={[["811", "복리후생비"], ["812", "여비교통비"], ["813", "통신비"], ["814", "수도광열비"], ["816", "지급임차료"], ["819", "보험료"], ["931", "이자비용"]]} />
+                <AccountGuide title="100 자산" items={chartItems(["101", "103", "104", "107", "136"])} />
+                <AccountGuide title="200 부채" items={chartItems(["251", "253", "254", "260"])} />
+                <AccountGuide title="수익" items={chartItems(["401", "501", "901", "903", "906"])} />
+                <AccountGuide title="비용" items={chartItems(["811", "812", "813", "814", "815", "819", "821", "951"])} />
               </div>
             </div>
           )}
