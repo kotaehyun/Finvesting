@@ -16,6 +16,7 @@ import { expenseMapRouter } from "./routers/expense-map";
 import { settleRouter } from "./routers/settle";
 import { calendarRouter } from "./routers/calendar";
 import { goalsRouter } from "./routers/goals";
+import { flowsRouter } from "./routers/flows";
 import { systemRouter } from "./routers/system";
 
 export const appRouter = router({
@@ -36,6 +37,7 @@ export const appRouter = router({
   settle: settleRouter,
   calendar: calendarRouter,
   goals: goalsRouter,
+  flows: flowsRouter,
   system: systemRouter,
 });
 export type AppRouter = typeof appRouter;

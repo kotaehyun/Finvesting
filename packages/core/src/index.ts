@@ -31,6 +31,8 @@ export * from "./company-profile";
 export * from "./statement-mcap";
 export * from "./news-embed";
 export * from "./news-search";
+export * from "./themes";
+export * from "./feature-flags";
 export * from "./chat-context-needs";
 export * from "./naver-news";
 export * from "./dart-accounts";

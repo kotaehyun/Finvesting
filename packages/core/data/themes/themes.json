@@ -1,0 +1,41 @@
+{
+  "defaults": {
+    "sourceTitle": "통계청 한국표준산업분류(KSIC) 제11차",
+    "sourceUrl": "https://kssc.kostat.go.kr:8443/ksscNew_web/index.jsp",
+    "asOf": "2026-12-08",
+    "effectiveFrom": null,
+    "effectiveTo": null,
+    "article": null,
+    "verifiedBy": "미검증",
+    "verifiedOn": null,
+    "source": "통계청 KSIC 제11차 개정(통계청 고시 제2024-2호)",
+    "checkedAt": "2026-12-08"
+  },
+  "kind": "config",
+  "themes": [
+    {
+      "id": "semiconductor",
+      "label": "반도체",
+      "ksicPrefixes": ["261"],
+      "newsKeywords": ["반도체", "HBM", "파운드리", "메모리"],
+      "segmentKeywords": ["반도체", "메모리", "파운드리", "HBM"],
+      "note": "KSIC 261 반도체 제조업(2611 전자집적회로·2612 반도체소자). 확인: 통계분류포털·KSIC 11차 항목표, 2026-12-08. https://kssc.kostat.go.kr:8443/ksscNew_web/index.jsp · https://indicode.jp/explanation/industry/11/261"
+    },
+    {
+      "id": "power",
+      "label": "전력·전기장비",
+      "ksicPrefixes": ["281", "283", "351"],
+      "newsKeywords": ["전력망", "변압기", "송전", "전선", "원전"],
+      "segmentKeywords": ["전력", "변압기", "송전", "전선", "케이블", "발전"],
+      "note": "KSIC 281 전동기·발전기·전기 변환·공급·제어(28112 변압기 포함), 283 절연선·케이블, 351 전기업(발전·송전·배전). 확인: KSIC 11차 항목표, 2026-12-08. https://kssc.kostat.go.kr:8443/ksscNew_web/index.jsp"
+    },
+    {
+      "id": "infra",
+      "label": "인프라·건설",
+      "ksicPrefixes": ["411", "412"],
+      "newsKeywords": ["SOC", "건설", "인프라", "데이터센터 건설"],
+      "segmentKeywords": ["건설", "토목", "인프라", "SOC"],
+      "note": "KSIC 411 건물 건설업, 412 토목 건설업(대분류 F 건설업 41). 확인: KSIC 11차 항목표, 2026-12-08. https://kssc.kostat.go.kr:8443/ksscNew_web/index.jsp"
+    }
+  ]
+}

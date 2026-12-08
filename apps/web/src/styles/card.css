@@ -2241,3 +2241,13 @@ table tbody tr[role="button"]:hover td { background: color-mix(in srgb, var(--ac
 .goals-debt-list li span:last-child { grid-column: 1 / -1; font-size: 12px; }
 .goals-links { margin: 12px 0 0; font-size: 13px; }
 .goals-links a { color: var(--accent); }
+
+/* flows — 돈의 흐름 (ADR 0081) */
+.flows-page { display: flex; flex-direction: column; gap: 16px; padding: 16px 0 40px; }
+.flows-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end; }
+.flows-header h1 { margin: 0 0 6px; font-size: 22px; }
+.flows-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.flows-card h2 { margin: 0 0 6px; font-size: 16px; }
+.flows-big { margin: 0; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.flows-company-list, .flows-article-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.flows-disclaimer { margin-top: 8px; font-size: 13px; }

@@ -8,6 +8,7 @@ import {
   UI_MODE_COOKIE,
   UI_MODE_LABEL,
   activeNav,
+  moneyFlowsEnabled,
   navFor,
   uiModeHome,
   type NavGroup,
@@ -16,6 +17,16 @@ import {
 import { UiModeProvider } from "@/lib/ui-mode";
 import { BusinessStatusBar } from "./business-status-bar";
 import { CommandPalette } from "./command-palette";
+
+function navFlags() {
+  // Next는 process.env.NEXT_PUBLIC_* 정적 참조만 클라이언트에 넣는다.
+  return {
+    moneyFlows: moneyFlowsEnabled({
+      FEATURE_MONEY_FLOWS: process.env.FEATURE_MONEY_FLOWS,
+      NEXT_PUBLIC_FEATURE_MONEY_FLOWS: process.env.NEXT_PUBLIC_FEATURE_MONEY_FLOWS,
+    }),
+  };
+}
 
 function ModeSwitch({ mode }: { mode: UiMode }) {
   const change = (next: UiMode) => {
@@ -50,9 +61,13 @@ function Logout() {
 
 function PersonalShell({ children, showLogout }: { children: React.ReactNode; showLogout: boolean }) {
   const pathname = usePathname() || "/";
+  const flags = navFlags();
+  const groups = navFor("personal", flags);
   const active = activeNav("personal", pathname);
-  const groups = navFor("personal");
-  const sub = active && active.group.items.length > 1 ? active.group : null;
+  const sub =
+    active && active.group.items.length > 1
+      ? { ...active.group, items: groups.find((g) => g.id === active.group.id)?.items ?? active.group.items }
+      : null;
   return (
     <div className="pshell">
       <header className="pshell-top">
@@ -99,6 +114,8 @@ function SubNav({ group, current }: { group: NavGroup; current: string }) {
 
 function BusinessShell({ children, showLogout }: { children: React.ReactNode; showLogout: boolean }) {
   const pathname = usePathname() || "/";
+  const flags = navFlags();
+  const groups = navFor("business", flags);
   const active = activeNav("business", pathname);
   return (
     <div className="bshell">
@@ -114,7 +131,7 @@ function BusinessShell({ children, showLogout }: { children: React.ReactNode; sh
       </header>
       <div className="bshell-body">
         <nav className="bshell-tree" aria-label="업무 메뉴">
-          {navFor("business").map((g) => (
+          {groups.map((g) => (
             <div key={g.id} className={`bshell-group${active?.group.id === g.id ? " open" : ""}`}>
               <div className="bshell-group-title">{g.label}</div>
               {g.items.map((i) =>
