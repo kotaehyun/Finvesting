@@ -14,32 +14,66 @@ export class OllamaProvider implements LlmProvider {
     private think = envThinkOn(),
   ) {}
 
-  private chatBody(messages: ChatMessage[], stream: boolean, temperature?: number) {
+  private chatBody(
+    messages: ChatMessage[],
+    stream: boolean,
+    opts?: { temperature?: number; maxTokens?: number },
+  ) {
+    const options: Record<string, number> = { temperature: opts?.temperature ?? 0.2 };
+    if (opts?.maxTokens != null && opts.maxTokens > 0) {
+      options.num_predict = opts.maxTokens;
+    }
     return JSON.stringify({
       model: this.model,
       messages,
       stream,
       think: this.think,
-      options: { temperature: temperature ?? 0.2 },
+      options,
     });
   }
 
-  async chat(messages: ChatMessage[], opts?: { temperature?: number }) {
+  /** 직전에 끝난 chat 호출의 Ollama 통계. 측정용. */
+  lastChatStats: {
+    promptEvalCount?: number;
+    evalCount?: number;
+    promptEvalDurationMs?: number;
+    evalDurationMs?: number;
+    totalDurationMs?: number;
+    loadDurationMs?: number;
+  } | null = null;
+
+  async chat(messages: ChatMessage[], opts?: { temperature?: number; maxTokens?: number }) {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: this.chatBody(messages, false, opts?.temperature),
+      body: this.chatBody(messages, false, opts),
     });
     if (!res.ok) throw new Error(`ollama chat failed: ${res.status}`);
-    const json = (await res.json()) as { message: { content: string } };
+    const json = (await res.json()) as {
+      message: { content: string };
+      prompt_eval_count?: number;
+      eval_count?: number;
+      prompt_eval_duration?: number;
+      eval_duration?: number;
+      total_duration?: number;
+      load_duration?: number;
+    };
+    this.lastChatStats = {
+      promptEvalCount: json.prompt_eval_count,
+      evalCount: json.eval_count,
+      promptEvalDurationMs: json.prompt_eval_duration != null ? Math.round(json.prompt_eval_duration / 1e6) : undefined,
+      evalDurationMs: json.eval_duration != null ? Math.round(json.eval_duration / 1e6) : undefined,
+      totalDurationMs: json.total_duration != null ? Math.round(json.total_duration / 1e6) : undefined,
+      loadDurationMs: json.load_duration != null ? Math.round(json.load_duration / 1e6) : undefined,
+    };
     return json.message.content;
   }
 
-  async *chatStream(messages: ChatMessage[], opts?: { temperature?: number; signal?: AbortSignal }) {
+  async *chatStream(messages: ChatMessage[], opts?: { temperature?: number; signal?: AbortSignal; maxTokens?: number }) {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: this.chatBody(messages, true, opts?.temperature),
+      body: this.chatBody(messages, true, opts),
       signal: opts?.signal,
     });
     if (!res.ok || !res.body) throw new Error(`ollama stream failed: ${res.status}`);

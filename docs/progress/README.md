@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-08 — 챗 속도 (`feat/chat-speed`, Cursor)
+**한 일**
+- 측정: 컨텍스트 조립 20~50ms, 시간은 Ollama 입력·생성. 원인=질문 무관 블록 전부 주입
+- `chatContextNeeds`로 블록 on/off(ADR 0079). 뉴스 5건·답 `num_predict` 512. `CHAT_TIMING`
+- 4문항 5.2·12.9·21.3·3.4초(이전 64·77·88·75). 검증 [2026-12-08-cursor-chat-speed](../verification/2026-12-08-cursor-chat-speed.md)
+
+**다음 할 일**
+1. `feat/chat-speed` push·dev 머지(사용자 지시 시)
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-08 — AI 비서 개선 (`feat/ai-assistant-improve`, Cursor)
 **한 일**
 - `fix/douzone-chart-codes` → `dev` 머지·push(`dc79120`)

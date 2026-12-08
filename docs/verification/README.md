@@ -37,6 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
+| 챗 속도 (`feat/chat-speed`, ADR 0079) | ✅ 4문항 5~21초(이전 64~88)·CHAT_TIMING 분리 측정·정직성 유지. 스트림 첫 글자 ❌ | 2026-12-08 | Cursor |
 | AI 비서 개선 (`feat/ai-assistant-improve`, ADR 0078) | ✅ typecheck·core 506/interop 18·`chat.ask` 4문항·삼성전자 뉴스 키워드 검색 성공·think 끔 eval_count 2. 스트림 첫 글자 ❌ | 2026-12-08 | Cursor |
 | 리뷰 12-07 N·S (`fix/net-worth-history`) | ✅ typecheck·core 498/interop 18·홈=차트 마지막 점(차이 0)·4모드 홈 차트 DOM·`/settle` 연간 제목. 시세 없는 달 실제 데이터 ❌ | 2026-12-07 | Cursor |
 | 리뷰 12-07 K (`feat/realty-prices` 로컬) | ✅ typecheck·core 502/interop 18·KB 기준시점 2026.01(ECOS)·4모드 `/realty` 데이터 있는 화면(ECOS 수집 후)·차트 색 변수 | 2026-12-07 | Cursor |
@@ -120,7 +121,7 @@
 | `/opinions` 오피니언·칼럼 | ✅ 143=66/32/45. RSS 5피드 수집. 3열·애널리스트 필터 브라우저 | 2026-09-13 | Grok Chrome |
 | `/statements` 재무제표·감사 | ✅ `?q=AAPL` EDGAR만. `?q=005930` DART·국내 해설. 09-18 DB 꺼짐 `unavailable`+「DB 연결 불가」(500 아님). 목록 종목 선택·3표 실데이터 미실행 | 2026-09-18 | Grok Chrome |
 | `/profile` CSV·엑셀·워드 변환 + 통장내역 + 추이 그래프 | ✅ previewFile csv/xlsx/docx, trends 12개월, listAll 6건. 브라우저 클릭은 미실행 | 2026-09-12 | Grok tRPC |
-| `/chat` 렌더 + Ollama 질의 응답 | ✅ `gemma4:31b`·`think` 끔·키워드 뉴스 필터(ADR 0078). `chat.ask` 4문항 63~84초·숫자 지어내기 없음·「삼성전자」 뉴스 요약 성공([기록](./2026-12-08-cursor-ai-bench.md)). 화면 스트림 첫 글자 ❌ | 2026-12-08 | Cursor |
+| `/chat` 렌더 + Ollama 질의 응답 | ✅ `gemma4:31b`·think 끔·키워드·**질문별 컨텍스트**(ADR 0079). `chat.ask` 4문항 5~21초([속도](./2026-12-08-cursor-chat-speed.md)). 스트림 첫 글자 ❌ | 2026-12-08 | Cursor |
 | `/chat` 대화 목록 12문항 | ✅ 5그룹 버튼. 「순자산 구성」 클릭 후 순자산 3,749,802·투자 104,802 인용 | 2026-09-13 | Grok Chrome |
 | worker — RSS 국내 (한경·매경·연합) | ✅ 한경·연합 수집. 2026-09-14 mk `ENOTFOUND www.mk.co.kr` | 2026-09-14 | Grok collectRssNews |
 | worker — NAVER API HUB 뉴스 검색 | ✅ `collectNaverNews` 검색 4·저장 39·오류 0. 삼성전자·삼성SDI·펄어비스 10, 에코프로비엠 9. 임베딩 16 | 2026-11-12 | Cursor |
