@@ -159,7 +159,7 @@ export const THEME_GROUP_LABEL: Record<ThemeGroup, string> = {
 
 export const THEME_GROUP_HINT: Record<ThemeGroup, string> = {
   leaders: "시총·업종을 말할 때 자주 묶는 축입니다.",
-  crowded: "이슈·수급이 몰릴 때 기사·거래가 몰리는 축입니다. 순위·종목 고르기가 아닙니다.",
+  crowded: "이슈·수급이 몰릴 때 기사·거래가 몰리는 축입니다. 집 화면의 급등·대표는 저장된 시세·시총으로 계산합니다.",
 };
 
 function normalizeCode(code: string | null | undefined): string {
@@ -417,8 +417,106 @@ export function mentionDelta(weeks: WeekMentionBucket[]): {
 /** 화면 하단 고정 문구(ADR 0081). 「추천」이 들어가지만 부정 문구라 허용. */
 export const FLOWS_DISCLAIMER = "기사 수와 시세를 모은 화면입니다. 종목 추천이 아닙니다.";
 
-/** 화면·테스트용 금지 문구. */
-export const FLOWS_BANNED_PHRASES = ["추천", "유망", "주목", "매수", "매도", "목표가", "급등"] as const;
+/** 집 사용 한정 안내(ADR 0081 2026-12-09). 「급등」「대표」 라벨은 허용. */
+export const FLOWS_HOME_NOTE = "저장된 시세·시가총액으로 계산한 목록입니다. 집에서만 쓰는 화면입니다.";
+
+/** 화면·테스트용 금지 문구. 「급등」「대표」는 허용(집 사용 계산 칸). */
+export const FLOWS_BANNED_PHRASES = ["추천", "유망", "주목", "매수", "매도", "목표가"] as const;
+
+export type ThemeRankCompany = {
+  instrumentId: string;
+  symbol: string;
+  name: string;
+  reason?: string;
+  marketCap: number | null;
+  marketCapAsOf?: string | null;
+  periodReturn: number | null;
+  quoteAsOf?: string | null;
+};
+
+export type ThemeLeaderRow = {
+  instrumentId: string;
+  symbol: string;
+  name: string;
+  reason: string;
+  marketCap: number;
+  marketCapAsOf: string | null;
+  periodReturn: number | null;
+};
+
+export type ThemeSurgingRow = {
+  instrumentId: string;
+  symbol: string;
+  name: string;
+  reason: string;
+  periodReturn: number;
+  quoteAsOf: string | null;
+};
+
+/** 구성 기업 중 시가총액 상위. 시총 없는 기업 제외. */
+export function rankThemeLeaders(
+  companies: readonly ThemeRankCompany[],
+  limit = 5,
+): { rows: ThemeLeaderRow[]; marketCapAsOf: string | null } {
+  const n = Math.max(0, Math.floor(limit));
+  const rows = companies
+    .filter((c) => c.marketCap != null && Number.isFinite(c.marketCap) && (c.marketCap as number) > 0)
+    .slice()
+    .sort((a, b) => (b.marketCap as number) - (a.marketCap as number))
+    .slice(0, n)
+    .map((c) => ({
+      instrumentId: c.instrumentId,
+      symbol: c.symbol,
+      name: c.name,
+      reason: c.reason ?? "",
+      marketCap: c.marketCap as number,
+      marketCapAsOf: c.marketCapAsOf ?? null,
+      periodReturn: c.periodReturn,
+    }));
+  const marketCapAsOf =
+    rows
+      .map((r) => r.marketCapAsOf)
+      .filter((d): d is string => !!d)
+      .sort()
+      .at(-1) ?? null;
+  return { rows, marketCapAsOf };
+}
+
+/**
+ * 구성 기업 중 기간 상승률 상위.
+ * 시세 없음·등락 null·상승률≤0 제외. 오른 종목 없으면 빈 배열.
+ */
+export function rankThemeSurging(
+  companies: readonly ThemeRankCompany[],
+  limit = 5,
+): { rows: ThemeSurgingRow[]; quoteAsOf: string | null } {
+  const n = Math.max(0, Math.floor(limit));
+  const rows = companies
+    .filter(
+      (c) =>
+        c.periodReturn != null &&
+        Number.isFinite(c.periodReturn) &&
+        (c.periodReturn as number) > 0,
+    )
+    .slice()
+    .sort((a, b) => (b.periodReturn as number) - (a.periodReturn as number))
+    .slice(0, n)
+    .map((c) => ({
+      instrumentId: c.instrumentId,
+      symbol: c.symbol,
+      name: c.name,
+      reason: c.reason ?? "",
+      periodReturn: c.periodReturn as number,
+      quoteAsOf: c.quoteAsOf ?? null,
+    }));
+  const quoteAsOf =
+    rows
+      .map((r) => r.quoteAsOf)
+      .filter((d): d is string => !!d)
+      .sort()
+      .at(-1) ?? null;
+  return { rows, quoteAsOf };
+}
 
 /** 고정 면책 문구를 뺀 뒤 금지 단어가 있으면 그 단어를 돌려준다. */
 export function flowsCopyHasBannedPhrase(text: string): string | null {

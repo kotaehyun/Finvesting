@@ -1,15 +1,22 @@
 import { z } from "zod";
 import { router, publicProcedure } from "../trpc";
-import { addUserFlowTheme, loadFlowsOverview, removeUserFlowTheme } from "../lib/flows";
+import {
+  addThemePick,
+  addUserFlowTheme,
+  loadFlowsOverview,
+  removeThemePick,
+  removeUserFlowTheme,
+} from "../lib/flows";
 
 export const flowsRouter = router({
-  /** 테마별 기사·구성 기업·내 노출. FEATURE_MONEY_FLOWS=off면 disabled. */
+  /** 테마별 기사·구성 기업·급등·대표·내 노출. FEATURE_MONEY_FLOWS=off면 disabled. */
   overview: publicProcedure
     .input(
       z
         .object({
           weeks: z.number().int().min(1).max(16).optional(),
           period: z.enum(["1m", "3m"]).optional(),
+          surgingPeriod: z.enum(["1w", "1m"]).optional(),
         })
         .optional(),
     )
@@ -32,4 +39,24 @@ export const flowsRouter = router({
   removeTheme: publicProcedure
     .input(z.object({ id: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => removeUserFlowTheme(ctx.db, ctx.userId, input.id)),
+
+  /** 테마에 「내가 고른 대표」추가(DB instruments 심볼). */
+  addPick: publicProcedure
+    .input(
+      z.object({
+        themeId: z.string().min(1).max(80),
+        symbol: z.string().min(1).max(32),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => addThemePick(ctx.db, ctx.userId, input)),
+
+  /** 「내가 고른 대표」삭제. */
+  removePick: publicProcedure
+    .input(
+      z.object({
+        themeId: z.string().min(1).max(80),
+        symbol: z.string().min(1).max(32),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => removeThemePick(ctx.db, ctx.userId, input)),
 });

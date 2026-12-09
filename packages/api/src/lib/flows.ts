@@ -13,6 +13,8 @@ import {
   mentionDelta,
   moneyFlowsEnabled,
   normalizeThemeGroup,
+  rankThemeLeaders,
+  rankThemeSurging,
   themeExposure,
   validateUserThemeInput,
   type ThemeDef,
@@ -25,6 +27,7 @@ import {
   instruments,
   news,
   quotes,
+  userFlowThemePicks,
   userFlowThemes,
   type Db,
 } from "@finvesting/db";
@@ -94,18 +97,77 @@ export async function removeUserFlowTheme(db: Db, userId: string, id: string) {
     .where(and(eq(userFlowThemes.id, id), eq(userFlowThemes.userId, userId)))
     .returning({ id: userFlowThemes.id });
   if (!deleted.length) return { status: "error" as const, error: "내 테마를 찾지 못했습니다." };
+  await db
+    .delete(userFlowThemePicks)
+    .where(and(eq(userFlowThemePicks.userId, userId), eq(userFlowThemePicks.themeId, id)));
+  return { status: "ok" as const };
+}
+
+export async function addThemePick(db: Db, userId: string, input: { themeId: string; symbol: string }) {
+  if (!moneyFlowsEnabled()) return { status: "disabled" as const };
+  const themeId = input.themeId.trim();
+  const symbol = input.symbol.trim().toUpperCase();
+  if (!themeId || !symbol) return { status: "error" as const, error: "테마와 종목코드를 적어 주세요." };
+  const catalog = mergeThemeCatalog(listThemes(), await loadUserFlowThemes(db, userId));
+  if (!catalog.some((t) => t.id === themeId)) {
+    return { status: "error" as const, error: "테마를 찾지 못했습니다." };
+  }
+  const [inst] = await db
+    .select({ id: instruments.id, symbol: instruments.symbol })
+    .from(instruments)
+    .where(eq(instruments.symbol, symbol))
+    .limit(1);
+  if (!inst) return { status: "error" as const, error: "DB에 없는 종목입니다. 관심·수집 대상에 먼저 넣으세요." };
+  try {
+    await db.insert(userFlowThemePicks).values({ userId, themeId, symbol: inst.symbol });
+    return { status: "ok" as const, symbol: inst.symbol };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (msg.includes("user_flow_theme_picks_uidx") || msg.includes("unique")) {
+      return { status: "error" as const, error: "이미 고른 종목입니다." };
+    }
+    throw e;
+  }
+}
+
+export async function removeThemePick(db: Db, userId: string, input: { themeId: string; symbol: string }) {
+  if (!moneyFlowsEnabled()) return { status: "disabled" as const };
+  const themeId = input.themeId.trim();
+  const symbol = input.symbol.trim().toUpperCase();
+  const deleted = await db
+    .delete(userFlowThemePicks)
+    .where(
+      and(
+        eq(userFlowThemePicks.userId, userId),
+        eq(userFlowThemePicks.themeId, themeId),
+        eq(userFlowThemePicks.symbol, symbol),
+      ),
+    )
+    .returning({ id: userFlowThemePicks.id });
+  if (!deleted.length) return { status: "error" as const, error: "고른 종목을 찾지 못했습니다." };
   return { status: "ok" as const };
 }
 
 export type FlowsPeriod = "1m" | "3m";
+export type SurgingPeriod = "1w" | "1m";
 
 function periodDays(period: FlowsPeriod): number {
   return period === "3m" ? 92 : 31;
 }
 
+function surgingDays(period: SurgingPeriod): number {
+  return period === "1w" ? 7 : 31;
+}
+
 function periodStartDate(period: FlowsPeriod, now = new Date()): string {
   const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   d.setUTCDate(d.getUTCDate() - periodDays(period));
+  return d.toISOString().slice(0, 10);
+}
+
+function surgingStartDate(period: SurgingPeriod, now = new Date()): string {
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  d.setUTCDate(d.getUTCDate() - surgingDays(period));
   return d.toISOString().slice(0, 10);
 }
 
@@ -134,15 +196,17 @@ function segmentNames(items: unknown): string[] {
 export async function loadFlowsOverview(
   db: Db,
   userId: string,
-  input?: { weeks?: number; period?: FlowsPeriod },
+  input?: { weeks?: number; period?: FlowsPeriod; surgingPeriod?: SurgingPeriod },
 ) {
   if (!moneyFlowsEnabled()) {
     return { status: "disabled" as const };
   }
 
   const period: FlowsPeriod = input?.period === "3m" ? "3m" : "1m";
+  const surgingPeriod: SurgingPeriod = input?.surgingPeriod === "1w" ? "1w" : "1m";
   const weeks = input?.weeks && input.weeks > 0 ? Math.min(16, Math.floor(input.weeks)) : weeksForPeriod(period);
   const since = periodStartDate(period);
+  const surgingSince = surgingStartDate(surgingPeriod);
   const custom = await loadUserFlowThemes(db, userId);
   const themes = mergeThemeCatalog(listThemes(), custom);
 
@@ -254,6 +318,7 @@ export async function loadFlowsOverview(
     marketCap: number | null;
     marketCapAsOf: string | null;
     periodReturn: number | null;
+    quoteAsOf: string | null;
   };
 
   const companiesByTheme = new Map<ThemeId, CompanyHit[]>();
@@ -281,16 +346,18 @@ export async function loadFlowsOverview(
       marketCap: marketCapById.get(o.instrumentId) ?? null,
       marketCapAsOf: marketCapDateById.get(o.instrumentId) ?? null,
       periodReturn: null,
+      quoteAsOf: null,
     };
     for (const themeId of matched.themeIds) {
       companiesByTheme.get(themeId)?.push({ ...hit });
     }
   }
 
-  // 기간 등락: 시작일 이후 첫 종가 vs 최근 종가 (구성 기업)
+  // 급등용 기간 등락: surgingSince 이후 첫 종가 vs 최근 종가 (구성 기업)
   const uniqueIds = [...new Set(companyInstrumentIds)];
   const first = new Map<string, number>();
   const last = new Map<string, number>();
+  const lastQuoteDate = new Map<string, string>();
   if (uniqueIds.length) {
     const qRows = await db
       .select({
@@ -299,7 +366,7 @@ export async function loadFlowsOverview(
         close: quotes.close,
       })
       .from(quotes)
-      .where(and(inArray(quotes.instrumentId, uniqueIds), gte(quotes.date, since)))
+      .where(and(inArray(quotes.instrumentId, uniqueIds), gte(quotes.date, surgingSince)))
       .orderBy(quotes.date);
 
     for (const q of qRows) {
@@ -307,14 +374,67 @@ export async function loadFlowsOverview(
       if (c == null || c <= 0) continue;
       if (!first.has(q.instrumentId)) first.set(q.instrumentId, c);
       last.set(q.instrumentId, c);
+      lastQuoteDate.set(q.instrumentId, q.date);
     }
     for (const [, list] of companiesByTheme) {
       for (const c of list) {
         const a = first.get(c.instrumentId);
         const b = last.get(c.instrumentId);
         c.periodReturn = a != null && b != null && a > 0 ? (b - a) / a : null;
+        c.quoteAsOf = lastQuoteDate.get(c.instrumentId) ?? null;
       }
     }
+  }
+
+  const pickRows = await db
+    .select({
+      themeId: userFlowThemePicks.themeId,
+      symbol: userFlowThemePicks.symbol,
+    })
+    .from(userFlowThemePicks)
+    .where(eq(userFlowThemePicks.userId, userId));
+  const pickSymbols = [...new Set(pickRows.map((p) => p.symbol))];
+  const pickInstRows = pickSymbols.length
+    ? await db
+        .select({ id: instruments.id, symbol: instruments.symbol, name: instruments.name })
+        .from(instruments)
+        .where(inArray(instruments.symbol, pickSymbols))
+    : [];
+  const pickInstBySymbol = new Map(pickInstRows.map((r) => [r.symbol, r]));
+  const pickQuoteFirst = new Map<string, number>();
+  const pickQuoteLast = new Map<string, number>();
+  const pickQuoteAsOf = new Map<string, string>();
+  if (pickInstRows.length) {
+    const pq = await db
+      .select({
+        instrumentId: quotes.instrumentId,
+        date: quotes.date,
+        close: quotes.close,
+      })
+      .from(quotes)
+      .where(
+        and(
+          inArray(
+            quotes.instrumentId,
+            pickInstRows.map((r) => r.id),
+          ),
+          gte(quotes.date, surgingSince),
+        ),
+      )
+      .orderBy(quotes.date);
+    for (const q of pq) {
+      const c = num(q.close);
+      if (c == null || c <= 0) continue;
+      if (!pickQuoteFirst.has(q.instrumentId)) pickQuoteFirst.set(q.instrumentId, c);
+      pickQuoteLast.set(q.instrumentId, c);
+      pickQuoteAsOf.set(q.instrumentId, q.date);
+    }
+  }
+  const picksByTheme = new Map<string, typeof pickRows>();
+  for (const p of pickRows) {
+    const list = picksByTheme.get(p.themeId) ?? [];
+    list.push(p);
+    picksByTheme.set(p.themeId, list);
   }
 
   for (const [, list] of companiesByTheme) {
@@ -411,21 +531,23 @@ export async function loadFlowsOverview(
       marketCap: c.marketCap,
       marketCapAsOf: c.marketCapAsOf,
       periodReturn: c.periodReturn,
+      quoteAsOf: c.quoteAsOf,
     }));
-    const topByMarketCap = allCompanies
-      .filter((c) => c.marketCap != null && c.marketCap > 0)
-      .slice(0, 3)
-      .map((c) => ({
-        instrumentId: c.instrumentId,
-        symbol: c.symbol,
-        name: c.name,
-        reason: c.reason,
-        marketCap: c.marketCap as number,
-        marketCapAsOf: c.marketCapAsOf,
-        periodReturn: c.periodReturn,
-      }));
-    const marketCapAsOf =
-      topByMarketCap.map((c) => c.marketCapAsOf).filter((d): d is string => !!d).sort().at(-1) ?? null;
+    const leadersRank = rankThemeLeaders(allCompanies, 5);
+    const surgingRank = rankThemeSurging(allCompanies, 5);
+    const myPicks = (picksByTheme.get(theme.id) ?? []).map((p) => {
+      const inst = pickInstBySymbol.get(p.symbol);
+      const a = inst ? pickQuoteFirst.get(inst.id) : undefined;
+      const b = inst ? pickQuoteLast.get(inst.id) : undefined;
+      return {
+        symbol: p.symbol,
+        name: inst?.name ?? p.symbol,
+        instrumentId: inst?.id ?? null,
+        periodReturn: a != null && b != null && a > 0 ? (b - a) / a : null,
+        quoteAsOf: inst ? pickQuoteAsOf.get(inst.id) ?? null : null,
+        inDb: !!inst,
+      };
+    });
 
     let sentence: string;
     if (delta.delta > 0) {
@@ -450,8 +572,11 @@ export async function loadFlowsOverview(
       articles,
       opinions,
       companies,
-      topByMarketCap,
-      marketCapAsOf,
+      leaders: leadersRank.rows,
+      marketCapAsOf: leadersRank.marketCapAsOf,
+      surging: surgingRank.rows,
+      surgingAsOf: surgingRank.quoteAsOf,
+      myPicks,
       exposure: {
         marketValue: exp.marketValue,
         weight: exp.weight,
@@ -465,6 +590,8 @@ export async function loadFlowsOverview(
   return {
     status: "ok" as const,
     period,
+    surgingPeriod,
+    surgingSince,
     weeks,
     since,
     hasOverlap: exposure.hasOverlap,
@@ -479,19 +606,18 @@ export function formatFlowsContext(
   const lines = data.themes.map((t) => {
     const g = t.group === "leaders" ? "대표" : "수급";
     const w = t.exposure.weight != null ? `${(t.exposure.weight * 100).toFixed(1)}%` : "—";
-    const tops = (t.topByMarketCap ?? [])
+    const tops = (t.leaders ?? [])
       .slice(0, 3)
       .map((c) => c.name)
       .join("·");
-    const ret = (t.topByMarketCap ?? [])
-      .filter((c) => c.periodReturn != null)
+    const surge = (t.surging ?? [])
       .slice(0, 2)
       .map((c) => `${c.symbol} ${((c.periodReturn ?? 0) * 100).toFixed(1)}%`)
       .join(", ");
-    return `- [${g}] ${t.label}${tops ? `(시총상위 ${tops})` : ""}: 이번 주 기사 ${t.thisWeekMentions}건(지난주 대비 ${t.mentionDelta >= 0 ? "+" : ""}${t.mentionDelta}), 내 노출 ${w}${ret ? `, 기간 등락 ${ret}` : ""}`;
+    return `- [${g}] ${t.label}${tops ? `(대표 ${tops})` : ""}: 이번 주 기사 ${t.thisWeekMentions}건(지난주 대비 ${t.mentionDelta >= 0 ? "+" : ""}${t.mentionDelta}), 내 노출 ${w}${surge ? `, 급등 ${surge}` : ""}`;
   });
   return [
-    "테마 데이터는 설명만. 특정 종목을 고르거나 사라·팔라고 하지 않는다. 구성 기업은 업종 코드·사업부문 매칭과 저장된 시가총액만 쓴다.",
+    "테마 데이터는 설명만. 특정 종목을 사라·팔라고 하지 않는다. 급등·대표는 저장된 시세·시가총액 계산이며 집 사용 한정이다.",
     ...lines,
     data.hasOverlap ? "한 종목이 여러 테마에 겹칠 수 있어 노출 합이 100%를 넘을 수 있다." : "",
   ]

@@ -2399,6 +2399,7 @@ table tbody tr[role="button"]:hover td { background: color-mix(in srgb, var(--ac
 }
 .flows-delta { margin: 0; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .flows-sentence { margin: 2px 0 4px; font-size: 14px; line-height: 1.45; }
+.flows-period-wrap { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
 .flows-names { margin-top: 6px; }
 .flows-names-label {
   margin: 0 0 2px;
@@ -2410,6 +2411,36 @@ table tbody tr[role="button"]:hover td { background: color-mix(in srgb, var(--ac
   margin: 4px 0 0;
   font-size: 11px;
   line-height: 1.35;
+}
+.flows-pick-form { margin-top: 6px; }
+.flows-pick-form input[type="search"] {
+  width: 100%;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.flows-pick-hits {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.flows-pick-hits button {
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+}
+.flows-pick-msg { margin: 2px 0 0; font-size: 11px; }
+.flows-pick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .flows-reps {
   list-style: none;

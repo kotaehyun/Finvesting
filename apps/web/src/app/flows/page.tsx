@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   FLOWS_DISCLAIMER,
+  FLOWS_HOME_NOTE,
   THEME_GROUP_HINT,
   THEME_GROUP_LABEL,
   flowsCopyHasBannedPhrase,
@@ -55,7 +56,73 @@ function themeClass(id: string): string {
   }
 }
 
+function surgingPeriodLabel(p: "1w" | "1m") {
+  return p === "1w" ? "1주" : "1개월";
+}
+
+function mcapLabel(n: number) {
+  if (n >= 1e12) return `${(n / 1e12).toFixed(1)}조`;
+  if (n >= 1e8) return `${Math.round(n / 1e8)}억`;
+  return won(n);
+}
+
 type WeekPoint = { weekStart: string; count: number; inProgress?: boolean };
+
+function ThemePickForm({ themeId, onChanged }: { themeId: string; onChanged: () => void }) {
+  const [q, setQ] = useState("");
+  const [debounced, setDebounced] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebounced(q.trim()), 350);
+    return () => window.clearTimeout(t);
+  }, [q]);
+  const enabled = debounced.length >= 2;
+  const res = trpc.market.searchSymbols.useQuery({ q: debounced }, { enabled });
+  const add = trpc.flows.addPick.useMutation({
+    onSuccess: (r) => {
+      if (r.status === "ok") {
+        setQ("");
+        setDebounced("");
+        setMsg(null);
+        onChanged();
+        return;
+      }
+      if (r.status === "disabled") setMsg("기능이 꺼져 있습니다.");
+      else setMsg(r.error);
+    },
+    onError: (e) => setMsg(e.message),
+  });
+
+  return (
+    <div className="flows-pick-form">
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="종목코드·영문 검색"
+        aria-label="내가 고른 대표 추가"
+        autoComplete="off"
+      />
+      {msg && <p className="muted flows-pick-msg">{msg}</p>}
+      {enabled && res.isLoading && <p className="muted flows-pick-msg">찾는 중…</p>}
+      {enabled && (res.data?.items?.length ?? 0) > 0 && (
+        <ul className="flows-pick-hits">
+          {res.data!.items.slice(0, 5).map((h) => (
+            <li key={h.symbol}>
+              <button
+                type="button"
+                disabled={add.isPending}
+                onClick={() => add.mutate({ themeId, symbol: h.symbol })}
+              >
+                {h.symbol} · {h.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function ThemeAddForm({
   group,
@@ -198,20 +265,25 @@ export default function FlowsPage() {
     NEXT_PUBLIC_FEATURE_MONEY_FLOWS: process.env.NEXT_PUBLIC_FEATURE_MONEY_FLOWS,
   });
   const [period, setPeriod] = useState<"1m" | "3m">("1m");
+  const [surgingPeriod, setSurgingPeriod] = useState<"1w" | "1m">("1m");
   const utils = trpc.useUtils();
-  const q = trpc.flows.overview.useQuery({ period }, { enabled });
+  const q = trpc.flows.overview.useQuery({ period, surgingPeriod }, { enabled });
   const removeTheme = trpc.flows.removeTheme.useMutation({
+    onSuccess: () => utils.flows.overview.invalidate(),
+  });
+  const removePick = trpc.flows.removePick.useMutation({
     onSuccess: () => utils.flows.overview.invalidate(),
   });
 
   const screenCopy = useMemo(() => {
     if (!q.data || q.data.status !== "ok") {
-      return `돈의 흐름\n${FLOWS_DISCLAIMER}`;
+      return `돈의 흐름\n${FLOWS_DISCLAIMER}\n${FLOWS_HOME_NOTE}`;
     }
     const parts = [
       "돈의 흐름",
       ...q.data.themes.map((t) => `${t.label} ${t.sentence} 이번 주 ${t.thisWeekMentions}건`),
       FLOWS_DISCLAIMER,
+      FLOWS_HOME_NOTE,
     ];
     return parts.join("\n");
   }, [q.data]);
@@ -315,27 +387,73 @@ export default function FlowsPage() {
           {t.mentionDelta}건
         </p>
         <p className="flows-sentence">{t.sentence}</p>
-        {(t.topByMarketCap?.length ?? 0) > 0 && (
+        {(t.surging?.length ?? 0) > 0 && (
           <div className="flows-names">
-            <p className="flows-names-label muted">구성 기업 시가총액 상위</p>
+            <p className="flows-names-label muted">
+              급등 ({surgingPeriodLabel(surgingPeriod)}
+              {t.surgingAsOf ? `, 기준 ${t.surgingAsOf}` : ""})
+            </p>
             <ul className="flows-reps">
-              {t.topByMarketCap.map((r) => (
+              {t.surging.map((r) => (
                 <li key={r.symbol}>
                   <span className="flows-reps-name">
                     {r.name} <span className="muted">{r.symbol}</span>
                     <span className="flows-reps-reason muted"> · {r.reason}</span>
                   </span>
-                  <span className={r.periodReturn == null ? "flat" : r.periodReturn > 0 ? "up" : r.periodReturn < 0 ? "down" : "flat"}>
-                    {signedPct(r.periodReturn)}
+                  <span className="up">{signedPct(r.periodReturn)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {(t.leaders?.length ?? 0) > 0 && (
+          <div className="flows-names">
+            <p className="flows-names-label muted">
+              대표 (시가총액 기준{t.marketCapAsOf ? ` ${t.marketCapAsOf}` : ""})
+            </p>
+            <ul className="flows-reps">
+              {t.leaders.map((r) => (
+                <li key={r.symbol}>
+                  <span className="flows-reps-name">
+                    {r.name} <span className="muted">{r.symbol}</span>
+                    <span className="flows-reps-reason muted"> · {r.reason}</span>
+                  </span>
+                  <span className="muted">{mcapLabel(r.marketCap)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="flows-names">
+          <p className="flows-names-label muted">내가 고른 대표</p>
+          {(t.myPicks?.length ?? 0) > 0 ? (
+            <ul className="flows-reps">
+              {t.myPicks.map((r) => (
+                <li key={r.symbol}>
+                  <span className="flows-reps-name">
+                    {r.name} <span className="muted">{r.symbol}</span>
+                  </span>
+                  <span className="flows-pick-actions">
+                    <span className={r.periodReturn == null ? "flat" : r.periodReturn > 0 ? "up" : r.periodReturn < 0 ? "down" : "flat"}>
+                      {signedPct(r.periodReturn)}
+                    </span>
+                    <button
+                      type="button"
+                      className="flows-remove"
+                      disabled={removePick.isPending}
+                      onClick={() => removePick.mutate({ themeId: t.id, symbol: r.symbol })}
+                    >
+                      삭제
+                    </button>
                   </span>
                 </li>
               ))}
             </ul>
-            {t.marketCapAsOf && (
-              <p className="flows-names-note muted">시가총액 기준 {t.marketCapAsOf}</p>
-            )}
-          </div>
-        )}
+          ) : (
+            <p className="muted flows-names-note">아직 고른 종목이 없습니다.</p>
+          )}
+          <ThemePickForm themeId={t.id} onChanged={() => utils.flows.overview.invalidate()} />
+        </div>
         <div className="flows-exposure">
           <div className="flows-exposure-row">
             <span>내 노출</span>
@@ -425,18 +543,38 @@ export default function FlowsPage() {
           <p className="flows-kicker">시장 · 테마</p>
           <h1>돈의 흐름</h1>
           <p className="flows-lead muted">
-            「업종 대표」와 「테마·수급」으로 나눕니다. 기사 수·저장된 시세·내 노출만 모으며, 순위·종목 고르기가 아닙니다.
+            「업종 대표」와 「테마·수급」으로 나눕니다. 기사 수·저장된 시세·시가총액·내 노출을 모읍니다.
             구성 기업은 DART 수집 대상 회사만 표시합니다.
             {data.hasOverlap ? " 한 종목이 여러 테마면 각 테마에 전액으로 잡혀 「겹침」이 표시됩니다." : ""}
           </p>
         </div>
-        <div className="flows-period" role="group" aria-label="조회 기간">
-          <button type="button" className={period === "1m" ? "on" : ""} onClick={() => setPeriod("1m")} aria-pressed={period === "1m"}>
-            1개월
-          </button>
-          <button type="button" className={period === "3m" ? "on" : ""} onClick={() => setPeriod("3m")} aria-pressed={period === "3m"}>
-            3개월
-          </button>
+        <div className="flows-period-wrap">
+          <div className="flows-period" role="group" aria-label="기사 조회 기간">
+            <button type="button" className={period === "1m" ? "on" : ""} onClick={() => setPeriod("1m")} aria-pressed={period === "1m"}>
+              기사 1개월
+            </button>
+            <button type="button" className={period === "3m" ? "on" : ""} onClick={() => setPeriod("3m")} aria-pressed={period === "3m"}>
+              기사 3개월
+            </button>
+          </div>
+          <div className="flows-period" role="group" aria-label="급등 기간">
+            <button
+              type="button"
+              className={surgingPeriod === "1w" ? "on" : ""}
+              onClick={() => setSurgingPeriod("1w")}
+              aria-pressed={surgingPeriod === "1w"}
+            >
+              급등 1주
+            </button>
+            <button
+              type="button"
+              className={surgingPeriod === "1m" ? "on" : ""}
+              onClick={() => setSurgingPeriod("1m")}
+              aria-pressed={surgingPeriod === "1m"}
+            >
+              급등 1개월
+            </button>
+          </div>
         </div>
       </header>
 
@@ -519,22 +657,30 @@ export default function FlowsPage() {
                         {t.mentionDelta}
                       </span>
                     </p>
-                    {(t.topByMarketCap?.length ?? 0) > 0 && (
+                    {(t.surging?.length ?? 0) > 0 && (
                       <ul className="flows-reps compact">
-                        {t.topByMarketCap.map((r) => (
-                          <li key={r.symbol}>
+                        {t.surging.slice(0, 3).map((r) => (
+                          <li key={`s-${r.symbol}`}>
                             <span>
                               {r.name} <span className="muted">{r.symbol}</span>
-                              <span className="muted"> · {r.reason}</span>
                             </span>
-                            <span className={r.periodReturn == null ? "flat" : r.periodReturn > 0 ? "up" : r.periodReturn < 0 ? "down" : "flat"}>
-                              {signedPct(r.periodReturn)}
-                            </span>
+                            <span className="up">{signedPct(r.periodReturn)}</span>
                           </li>
                         ))}
                       </ul>
                     )}
-                    {t.marketCapAsOf && <p className="muted">시가총액 기준 {t.marketCapAsOf}</p>}
+                    {(t.leaders?.length ?? 0) > 0 && (
+                      <ul className="flows-reps compact">
+                        {t.leaders.slice(0, 3).map((r) => (
+                          <li key={`l-${r.symbol}`}>
+                            <span>
+                              {r.name} <span className="muted">{r.symbol}</span>
+                            </span>
+                            <span className="muted">{mcapLabel(r.marketCap)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <p className="muted">노출 {pct(t.exposure.weight)}</p>
                   </section>
                 ))}
@@ -635,6 +781,7 @@ export default function FlowsPage() {
       </DetailsMore>
 
       <p className="flows-disclaimer muted">{FLOWS_DISCLAIMER}</p>
+      <p className="flows-disclaimer muted">{FLOWS_HOME_NOTE}</p>
     </div>
   );
 }

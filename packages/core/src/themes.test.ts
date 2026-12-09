@@ -8,6 +8,8 @@ import {
   mentionDelta,
   mergeThemeCatalog,
   parseThemeKeywords,
+  rankThemeLeaders,
+  rankThemeSurging,
   themeExposure,
   validateUserThemeInput,
   weekStartKst,
@@ -180,14 +182,77 @@ describe("themeExposure", () => {
   });
 });
 
+describe("rankThemeLeaders / rankThemeSurging", () => {
+  const sample = [
+    {
+      instrumentId: "a",
+      symbol: "1",
+      name: "시총대",
+      reason: "업종",
+      marketCap: 300,
+      marketCapAsOf: "2026-12-01",
+      periodReturn: 0.1,
+      quoteAsOf: "2026-12-08",
+    },
+    {
+      instrumentId: "b",
+      symbol: "2",
+      name: "시세없음",
+      reason: "업종",
+      marketCap: 200,
+      marketCapAsOf: "2026-12-01",
+      periodReturn: null,
+      quoteAsOf: null,
+    },
+    {
+      instrumentId: "c",
+      symbol: "3",
+      name: "하락",
+      reason: "업종",
+      marketCap: null,
+      marketCapAsOf: null,
+      periodReturn: -0.2,
+      quoteAsOf: "2026-12-08",
+    },
+    {
+      instrumentId: "d",
+      symbol: "4",
+      name: "상승소",
+      reason: "업종",
+      marketCap: 100,
+      marketCapAsOf: "2026-11-30",
+      periodReturn: 0.05,
+      quoteAsOf: "2026-12-07",
+    },
+  ];
+
+  it("시총 없으면 leaders에서 제외", () => {
+    const { rows, marketCapAsOf } = rankThemeLeaders(sample, 5);
+    expect(rows.map((r) => r.symbol)).toEqual(["1", "2", "4"]);
+    expect(marketCapAsOf).toBe("2026-12-01");
+  });
+
+  it("시세 없는 기업·하락만 있으면 surging 빈 배열", () => {
+    expect(rankThemeSurging([{ ...sample[1]! }, { ...sample[2]! }], 5).rows).toEqual([]);
+  });
+
+  it("surging은 상승률 상위만, 시세 없음 제외", () => {
+    const { rows, quoteAsOf } = rankThemeSurging(sample, 5);
+    expect(rows.map((r) => r.symbol)).toEqual(["1", "4"]);
+    expect(rows[0]?.periodReturn).toBe(0.1);
+    expect(quoteAsOf).toBe("2026-12-08");
+  });
+});
+
 describe("flowsCopyHasBannedPhrase", () => {
-  it("면책 문구의 「추천」은 허용하고, 그 밖의 추천·매수·급등 등은 잡는다", () => {
+  it("면책 문구의 「추천」은 허용하고, 추천·매수는 잡는다. 급등·대표는 허용", () => {
     expect(flowsCopyHasBannedPhrase("기사 수와 시세를 모은 화면입니다. 종목 추천이 아닙니다.")).toBeNull();
     expect(flowsCopyHasBannedPhrase("반도체는 유망합니다. 기사 수와 시세를 모은 화면입니다. 종목 추천이 아닙니다.")).toBe(
       "유망",
     );
     expect(flowsCopyHasBannedPhrase("매수 타이밍")).toBe("매수");
-    expect(flowsCopyHasBannedPhrase("수급·급등 예시")).toBe("급등");
+    expect(flowsCopyHasBannedPhrase("급등 (1개월)")).toBeNull();
+    expect(flowsCopyHasBannedPhrase("대표 (시가총액 기준)")).toBeNull();
   });
   it("테마 정의·라벨에 금지 문구가 없다", () => {
     for (const t of THEMES) {

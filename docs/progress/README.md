@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-09 — 급등·대표·내가 고른 대표 (`feat/flows-ui-polish`, Cursor)
+**한 일**
+- ADR 0081 사용자 결정: 집 한정 「급등」「대표」계산 칸. `rankThemeSurging`/`rankThemeLeaders`, `user_flow_theme_picks`(0013)
+- `/flows` 카드·급등 기간 칩·픽 검색 추가삭제. 금지어에서 「급등」제외. ADR 0082 myPicks 기록
+
+**다음 할 일**
+1. push·머지(사용자 지시)
+2. 수집 DB(맥)에서 급등·대표·픽 UI 확인
+
+**막힌 것**
+- 윈도우 DB 구성 기업·KRX 시세 부족 → 화면 실측은 맥 원칙
+
+---
+
 ## 2026-12-09 — 리뷰 H1~H7 반영 (`feat/flows-ui-polish`, Cursor)
 **한 일**
 - H1: `representatives`/`hotNames` 삭제. 카드는 구성 기업 시총 상위 3(근거·기준일). 금지어에 「급등」
