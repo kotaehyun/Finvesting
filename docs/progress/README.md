@@ -2,6 +2,64 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-09 — 급등·대표·내가 고른 대표 (`feat/flows-ui-polish`, Cursor)
+**한 일**
+- ADR 0081 사용자 결정: 집 한정 「급등」「대표」계산 칸. `rankThemeSurging`/`rankThemeLeaders`, `user_flow_theme_picks`(0013)
+- `/flows` 카드·급등 기간 칩·픽 검색 추가삭제. 금지어에서 「급등」제외. ADR 0082 myPicks 기록
+
+**다음 할 일**
+1. push·머지(사용자 지시)
+2. 수집 DB(맥)에서 급등·대표·픽 UI 확인
+
+**막힌 것**
+- 윈도우 DB 구성 기업·KRX 시세 부족 → 화면 실측은 맥 원칙
+
+---
+
+## 2026-12-09 — 리뷰 H1~H7 반영 (`feat/flows-ui-polish`, Cursor)
+**한 일**
+- H1: `representatives`/`hotNames` 삭제. 카드는 구성 기업 시총 상위 3(근거·기준일). 금지어에 「급등」
+- H2: 윈도우 DB 개황·세그먼트 **0행** → ksic 접두어 미변경. 화면에 DART 수집 대상만 표시 문구
+- H4: 0012 `drizzle-kit generate` 재생성(+snapshot)
+- H5: `weekStartKst`. H6: `excludeKeywords`
+- typecheck·`pnpm -r --if-present test` 통과. 검증 `docs/verification/2026-12-09-cursor.md`
+
+**다음 할 일**
+1. push·`dev` 머지(사용자 지시)
+2. 맥(수집 DB)에서 `/flows` 4모드·ksicPrefixes 재조정(H2·H7)
+
+**막힌 것**
+- 윈도우 `company_overviews`/`segment` 0행·뉴스 오래됨 → 화면 실측·접두어 보정 불가
+
+---
+
+## 2026-12-09 — 테마·수급에 급등 예시 (`feat/flows-ui-polish`, Cursor) — **리뷰로 철회**
+**한 일**
+- (철회) `hotNames` 추가했다가 H1에서 삭제
+
+**다음 할 일**
+- 위 리뷰 반영 항목 참고
+
+**막힌 것**
+- 없음
+
+---
+
+## 2026-12-08 — 「돈의 흐름」UI 다듬기 (`feat/flows-ui-polish`, Cursor)
+**한 일**
+- `/flows` 요약 칸·기간 칩·테마 카드(스파크·노출 막대·문장)·비즈 스트립/패널·기사 카드·빈 상태 문구·면책 상자 (`card.css` `.flows-*`)
+- 테마를 「업종 대표」4 + 「테마·수급」5로 나눔(반도체·자동차·인터넷·금융 / 2차전지·바이오·조선방산·전력·건설). 급등 순위 아님
+- 사용자 테마 추가/삭제(`user_flow_themes`, ADR **0082**). 그룹별 폼·키워드 매칭
+
+**다음 할 일**
+1. migrate 0012·커밋·push·`dev` 머지(사용자 지시)
+2. 브라우저에서 테마 추가 스모크
+
+**막힌 것**
+- 없음
+
+---
+
 ## 2026-12-08 — 「돈의 흐름」1차 (`feat/money-flows`, Cursor)
 **한 일**
 - `origin/dev`(530a5d1)에서 `feat/money-flows` 생성. ADR **0081**. 로컬 `dev`는 옛 커밋과 갈라져 `reset --hard origin/dev`
