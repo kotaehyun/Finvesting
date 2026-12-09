@@ -1,6 +1,7 @@
 /**
  * 「돈의 흐름」테마 매칭·언급 수·내 노출 (ADR 0081).
  * 업종은 KSIC 앞자리, 뉴스는 키워드(영문 단어 경계).
+ * 테마에 종목 이름을 직접 넣지 않는다. 구성 기업은 업종 코드·사업부문 매칭으로만(ADR 0082).
  */
 import dataFile from "../data/themes/themes.json";
 import { assertDefaults } from "./load-data";
@@ -9,13 +10,21 @@ assertDefaults(dataFile, "themes/themes.json");
 
 export type ThemeId = string;
 
+/** leaders=업종 대표 축, crowded=테마·수급이 몰릴 때 기사·거래가 몰리는 축(등락·종목 고르기 아님). */
+export type ThemeGroup = "leaders" | "crowded";
+
 export type ThemeDef = {
   id: ThemeId;
   label: string;
+  group: ThemeGroup;
   ksicPrefixes: string[];
   newsKeywords: string[];
+  /** 뉴스 키워드가 맞아도 본문에 있으면 그 테마 매칭을 무시 */
+  excludeKeywords?: string[];
   segmentKeywords: string[];
   note: string;
+  /** builtin=기본 JSON, user=사용자가 추가 */
+  kind?: "builtin" | "user";
 };
 
 export type ThemeMatchReason =
@@ -72,15 +81,86 @@ export type ThemeExposureRow = {
 const PARTICLE_TAIL = /(을|를|이|가|은|는|의|에|로|와|과|도|만|부터|까지|에서|으로)$/u;
 
 export const THEME_DEFAULTS = dataFile.defaults;
-export const THEMES = dataFile.themes as readonly ThemeDef[];
+export const THEMES: readonly ThemeDef[] = (dataFile.themes as ThemeDef[]).map((t) => ({
+  ...t,
+  kind: t.kind ?? "builtin",
+  excludeKeywords: t.excludeKeywords ?? [],
+}));
 
-export function themeById(id: ThemeId): ThemeDef | undefined {
-  return THEMES.find((t) => t.id === id);
+export function themeById(id: ThemeId, catalog: readonly ThemeDef[] = THEMES): ThemeDef | undefined {
+  return catalog.find((t) => t.id === id);
 }
 
 export function listThemes(): readonly ThemeDef[] {
   return THEMES;
 }
+
+export function listThemesByGroup(group: ThemeGroup, catalog: readonly ThemeDef[] = THEMES): readonly ThemeDef[] {
+  return catalog.filter((t) => t.group === group);
+}
+
+/** 기본 테마 + 사용자 테마. 같은 id면 사용자 쪽이 이김(거의 없음). */
+export function mergeThemeCatalog(
+  builtin: readonly ThemeDef[] = THEMES,
+  custom: readonly ThemeDef[] = [],
+): ThemeDef[] {
+  const map = new Map<string, ThemeDef>();
+  for (const t of builtin) map.set(t.id, { ...t, kind: t.kind ?? "builtin" });
+  for (const t of custom) map.set(t.id, { ...t, kind: "user" });
+  return [...map.values()];
+}
+
+/** 쉼표·줄바꿈으로 나눈 키워드. 빈 값·중복 제거. */
+export function parseThemeKeywords(raw: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const part of raw.split(/[,，\n]/u)) {
+    const k = part.trim();
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(k);
+  }
+  return out;
+}
+
+export function normalizeThemeGroup(v: string): ThemeGroup | null {
+  if (v === "leaders" || v === "crowded") return v;
+  return null;
+}
+
+/** 사용자 추가 테마 입력 검사. 금지 문구·빈 라벨 거부. */
+export function validateUserThemeInput(input: {
+  label: string;
+  group: string;
+  newsKeywords: string[];
+  segmentKeywords?: string[];
+  ksicPrefixes?: string[];
+}): { ok: true; group: ThemeGroup; label: string; newsKeywords: string[]; segmentKeywords: string[]; ksicPrefixes: string[] } | { ok: false; error: string } {
+  const label = input.label.trim();
+  if (!label) return { ok: false, error: "이름을 적어 주세요." };
+  if (label.length > 40) return { ok: false, error: "이름은 40자 이내로." };
+  const group = normalizeThemeGroup(input.group);
+  if (!group) return { ok: false, error: "구분은 업종 대표 또는 테마·수급만." };
+  const newsKeywords = input.newsKeywords.map((k) => k.trim()).filter(Boolean);
+  if (newsKeywords.length === 0) return { ok: false, error: "뉴스 키워드를 하나 이상 적어 주세요." };
+  const segmentKeywords = (input.segmentKeywords ?? []).map((k) => k.trim()).filter(Boolean);
+  const ksicPrefixes = (input.ksicPrefixes ?? [])
+    .map((k) => k.replace(/\D/g, "").trim())
+    .filter((k) => k.length >= 2 && k.length <= 5);
+  const banned = flowsCopyHasBannedPhrase([label, ...newsKeywords, ...segmentKeywords].join(" "));
+  if (banned) return { ok: false, error: `「${banned}」는 쓸 수 없습니다.` };
+  return { ok: true, group, label, newsKeywords, segmentKeywords, ksicPrefixes };
+}
+
+export const THEME_GROUP_LABEL: Record<ThemeGroup, string> = {
+  leaders: "업종 대표",
+  crowded: "테마·수급",
+};
+
+export const THEME_GROUP_HINT: Record<ThemeGroup, string> = {
+  leaders: "시총·업종을 말할 때 자주 묶는 축입니다.",
+  crowded: "이슈·수급이 몰릴 때 기사·거래가 몰리는 축입니다. 순위·종목 고르기가 아닙니다.",
+};
 
 function normalizeCode(code: string | null | undefined): string {
   return (code ?? "").replace(/\D/g, "");
@@ -106,22 +186,37 @@ function textHasKeyword(haystack: string, keyword: string): boolean {
   return false;
 }
 
+/** 제외어는 문장에 그대로 있을 때만(조사 제거 확장 없음). */
+function textHasExcludePhrase(haystack: string, phrase: string): boolean {
+  const h = haystack.normalize("NFC");
+  const p = phrase.normalize("NFC").trim();
+  if (!p) return false;
+  if (/^[A-Za-z0-9.\-]+$/.test(p)) {
+    const re = new RegExp(`(?:^|[^A-Za-z0-9])${escapeRegExp(p)}(?:$|[^A-Za-z0-9])`, "i");
+    return re.test(h);
+  }
+  return h.includes(p);
+}
+
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 /** 업종 코드·사업부문명으로 테마 매칭. */
-export function matchThemesForCompany(input: {
-  industryCode?: string | null;
-  segments?: string[] | null;
-}): ThemeCompanyMatch {
+export function matchThemesForCompany(
+  input: {
+    industryCode?: string | null;
+    segments?: string[] | null;
+  },
+  catalog: readonly ThemeDef[] = THEMES,
+): ThemeCompanyMatch {
   const code = normalizeCode(input.industryCode);
   const segments = (input.segments ?? []).map((s) => s.trim()).filter(Boolean);
   const themeIds: ThemeId[] = [];
   const reasons: ThemeCompanyMatch["reasons"] = [];
   const seen = new Set<ThemeId>();
 
-  for (const theme of THEMES) {
+  for (const theme of catalog) {
     let hit = false;
     for (const prefix of theme.ksicPrefixes) {
       if (industryMatchesPrefix(code, prefix)) {
@@ -150,17 +245,22 @@ export function matchThemesForCompany(input: {
   return { themeIds, reasons };
 }
 
-/** 뉴스 제목·요약 키워드로 테마 매칭. */
-export function matchThemesForNews(input: {
-  title: string;
-  summary?: string | null;
-}): ThemeNewsMatch {
+/** 뉴스 제목·요약 키워드로 테마 매칭. 제외어가 있으면 그 테마의 키워드 매칭을 무시. */
+export function matchThemesForNews(
+  input: {
+    title: string;
+    summary?: string | null;
+  },
+  catalog: readonly ThemeDef[] = THEMES,
+): ThemeNewsMatch {
   const text = `${input.title ?? ""}\n${input.summary ?? ""}`.normalize("NFC");
   const themeIds: ThemeId[] = [];
   const keywords: ThemeNewsMatch["keywords"] = [];
   const seen = new Set<ThemeId>();
 
-  for (const theme of THEMES) {
+  for (const theme of catalog) {
+    const excluded = (theme.excludeKeywords ?? []).some((ex) => textHasExcludePhrase(text, ex));
+    if (excluded) continue;
     for (const kw of theme.newsKeywords) {
       if (textHasKeyword(text, kw)) {
         keywords.push({ themeId: theme.id, keyword: kw });
@@ -179,13 +279,19 @@ function toDate(v: Date | string): Date {
   return v instanceof Date ? v : new Date(v);
 }
 
-/** 주의 월요일(UTC 날짜 문자열 YYYY-MM-DD). 표시용 주 버킷. */
-export function weekStartUtc(d: Date): string {
-  const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const day = x.getUTCDay(); // 0=일
-  const diff = day === 0 ? -6 : 1 - day;
-  x.setUTCDate(x.getUTCDate() + diff);
-  return x.toISOString().slice(0, 10);
+/**
+ * 주의 월요일(KST 달력, YYYY-MM-DD).
+ * UTC+9로 옮긴 뒤 그 날짜의 월요일을 쓴다.
+ */
+export function weekStartKst(d: Date): string {
+  const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+  const y = kst.getUTCFullYear();
+  const m = kst.getUTCMonth();
+  const day = kst.getUTCDate();
+  const dow = kst.getUTCDay(); // 0=일 (KST 달력)
+  const diff = dow === 0 ? -6 : 1 - dow;
+  const monday = new Date(Date.UTC(y, m, day + diff));
+  return monday.toISOString().slice(0, 10);
 }
 
 function addDaysUtc(weekStart: string, days: number): string {
@@ -202,9 +308,10 @@ export function countMentionsByWeek(
   newsRows: NewsMentionRow[],
   weeks = 4,
   now: Date = new Date(),
+  catalog: readonly ThemeDef[] = THEMES,
 ): ThemeWeekMentions[] {
   const n = Math.max(1, Math.floor(weeks));
-  const thisWeek = weekStartUtc(now);
+  const thisWeek = weekStartKst(now);
   const weekStarts: string[] = [];
   for (let i = n - 1; i >= 0; i--) {
     weekStarts.push(addDaysUtc(thisWeek, -7 * i));
@@ -212,16 +319,16 @@ export function countMentionsByWeek(
   const weekSet = new Set(weekStarts);
 
   const counts = new Map<ThemeId, Map<string, number>>();
-  for (const theme of THEMES) {
+  for (const theme of catalog) {
     counts.set(theme.id, new Map(weekStarts.map((w) => [w, 0])));
   }
 
   for (const row of newsRows) {
     const published = toDate(row.publishedAt);
     if (Number.isNaN(published.getTime())) continue;
-    const w = weekStartUtc(published);
+    const w = weekStartKst(published);
     if (!weekSet.has(w)) continue;
-    const matched = matchThemesForNews({ title: row.title, summary: row.summary });
+    const matched = matchThemesForNews({ title: row.title, summary: row.summary }, catalog);
     for (const themeId of matched.themeIds) {
       const m = counts.get(themeId);
       if (!m) continue;
@@ -229,7 +336,7 @@ export function countMentionsByWeek(
     }
   }
 
-  return THEMES.map((theme) => {
+  return catalog.map((theme) => {
     const m = counts.get(theme.id)!;
     return {
       themeId: theme.id,
@@ -246,13 +353,16 @@ export function countMentionsByWeek(
  * 테마별 내 평가액·비중.
  * 여러 테마면 각 테마에 전액. 시세 없으면 합계 제외 + missingQuoteCount.
  */
-export function themeExposure(positions: ThemePosition[]): {
+export function themeExposure(
+  positions: ThemePosition[],
+  catalog: readonly ThemeDef[] = THEMES,
+): {
   rows: ThemeExposureRow[];
   totalWithQuote: number;
   hasOverlap: boolean;
 } {
   const byTheme = new Map<ThemeId, { value: number; count: number; missing: number }>();
-  for (const theme of THEMES) {
+  for (const theme of catalog) {
     byTheme.set(theme.id, { value: 0, count: 0, missing: 0 });
   }
 
@@ -277,7 +387,7 @@ export function themeExposure(positions: ThemePosition[]): {
     }
   }
 
-  const rows: ThemeExposureRow[] = THEMES.map((theme) => {
+  const rows: ThemeExposureRow[] = catalog.map((theme) => {
     const r = byTheme.get(theme.id)!;
     return {
       themeId: theme.id,
@@ -308,7 +418,7 @@ export function mentionDelta(weeks: WeekMentionBucket[]): {
 export const FLOWS_DISCLAIMER = "기사 수와 시세를 모은 화면입니다. 종목 추천이 아닙니다.";
 
 /** 화면·테스트용 금지 문구. */
-export const FLOWS_BANNED_PHRASES = ["추천", "유망", "주목", "매수", "매도", "목표가"] as const;
+export const FLOWS_BANNED_PHRASES = ["추천", "유망", "주목", "매수", "매도", "목표가", "급등"] as const;
 
 /** 고정 면책 문구를 뺀 뒤 금지 단어가 있으면 그 단어를 돌려준다. */
 export function flowsCopyHasBannedPhrase(text: string): string | null {

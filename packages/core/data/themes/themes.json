@@ -16,26 +16,85 @@
     {
       "id": "semiconductor",
       "label": "반도체",
+      "group": "leaders",
       "ksicPrefixes": ["261"],
       "newsKeywords": ["반도체", "HBM", "파운드리", "메모리"],
       "segmentKeywords": ["반도체", "메모리", "파운드리", "HBM"],
-      "note": "KSIC 261 반도체 제조업(2611 전자집적회로·2612 반도체소자). 확인: 통계분류포털·KSIC 11차 항목표, 2026-12-08. https://kssc.kostat.go.kr:8443/ksscNew_web/index.jsp · https://indicode.jp/explanation/industry/11/261"
+      "note": "그룹=업종 대표. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 261. 확인: KSIC 11차, 2026-12-08. H2: 윈도우 DB 미기동으로 DART industry_code 분포 미확인."
+    },
+    {
+      "id": "auto",
+      "label": "자동차",
+      "group": "leaders",
+      "ksicPrefixes": ["301", "303"],
+      "newsKeywords": ["완성차", "자동차", "전기차", "모빌리티"],
+      "segmentKeywords": ["자동차", "모빌리티", "전기차", "차량"],
+      "note": "그룹=업종 대표. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 301·303. 확인: KSIC 11차, 2026-12-08. H2: DART 코드 분포 미확인."
+    },
+    {
+      "id": "internet",
+      "label": "인터넷·플랫폼",
+      "group": "leaders",
+      "ksicPrefixes": ["582", "631"],
+      "newsKeywords": ["플랫폼", "포털", "클라우드", "소프트웨어"],
+      "segmentKeywords": ["소프트웨어", "플랫폼", "클라우드", "인터넷", "포털"],
+      "note": "그룹=업종 대표. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 582·631. 확인: KSIC 11차, 2026-12-08. H2: DART 코드 분포 미확인."
+    },
+    {
+      "id": "finance",
+      "label": "금융",
+      "group": "leaders",
+      "ksicPrefixes": ["641"],
+      "newsKeywords": ["은행", "금융지주", "여신", "금리"],
+      "segmentKeywords": ["은행", "금융", "증권"],
+      "note": "그룹=업종 대표. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 641. 확인: KSIC 11차, 2026-12-08. H2: DART 코드 분포 미확인."
+    },
+    {
+      "id": "battery",
+      "label": "2차전지",
+      "group": "crowded",
+      "ksicPrefixes": ["282"],
+      "newsKeywords": ["2차전지", "이차전지", "배터리", "양극재", "음극재"],
+      "segmentKeywords": ["전지", "배터리", "이차전지", "2차전지"],
+      "note": "그룹=테마·수급. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 282. 확인: KSIC 11차, 2026-12-08. H2: DART 코드 분포 미확인."
+    },
+    {
+      "id": "bio",
+      "label": "바이오",
+      "group": "crowded",
+      "ksicPrefixes": ["211", "212"],
+      "newsKeywords": ["바이오", "신약", "임상", "제약"],
+      "segmentKeywords": ["바이오", "의약품", "제약", "신약"],
+      "note": "그룹=테마·수급. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 211·212. 확인: KSIC 11차, 2026-12-08. H2: DART 코드 분포 미확인."
+    },
+    {
+      "id": "defense",
+      "label": "조선·방산",
+      "group": "crowded",
+      "ksicPrefixes": ["311", "313", "319"],
+      "newsKeywords": ["방산", "조선", "수주", "함정", "전투기"],
+      "segmentKeywords": ["조선", "방산", "항공기", "함정"],
+      "note": "그룹=테마·수급. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 311·313·319. 확인: KSIC 11차, 2026-12-08. H2: DART 코드 분포 미확인."
     },
     {
       "id": "power",
-      "label": "전력·전기장비",
+      "label": "전력·원전",
+      "group": "crowded",
       "ksicPrefixes": ["281", "283", "351"],
       "newsKeywords": ["전력망", "변압기", "송전", "전선", "원전"],
-      "segmentKeywords": ["전력", "변압기", "송전", "전선", "케이블", "발전"],
-      "note": "KSIC 281 전동기·발전기·전기 변환·공급·제어(28112 변압기 포함), 283 절연선·케이블, 351 전기업(발전·송전·배전). 확인: KSIC 11차 항목표, 2026-12-08. https://kssc.kostat.go.kr:8443/ksscNew_web/index.jsp"
+      "excludeKeywords": ["수출 전선", "경기 전선", "전선을"],
+      "segmentKeywords": ["전력", "변압기", "송전", "전선", "원전", "발전"],
+      "note": "그룹=테마·수급. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 281·283·351. 제외어: 수출/경기 전선·전선을. 확인: KSIC 11차, 2026-12-08. H2: DART 코드 분포 미확인."
     },
     {
       "id": "infra",
-      "label": "인프라·건설",
+      "label": "건설·인프라",
+      "group": "crowded",
       "ksicPrefixes": ["411", "412"],
       "newsKeywords": ["SOC", "건설", "인프라", "데이터센터 건설"],
+      "excludeKeywords": ["건설적"],
       "segmentKeywords": ["건설", "토목", "인프라", "SOC"],
-      "note": "KSIC 411 건물 건설업, 412 토목 건설업(대분류 F 건설업 41). 확인: KSIC 11차 항목표, 2026-12-08. https://kssc.kostat.go.kr:8443/ksscNew_web/index.jsp"
+      "note": "그룹=테마·수급. 구성 기업은 업종 코드·사업부문 매칭만. KSIC 411·412. 제외어: 건설적. 확인: KSIC 11차, 2026-12-08. H2: DART 코드 분포 미확인."
     }
   ]
 }

@@ -3,8 +3,12 @@
 import { useMemo, useState } from "react";
 import {
   FLOWS_DISCLAIMER,
+  THEME_GROUP_HINT,
+  THEME_GROUP_LABEL,
   flowsCopyHasBannedPhrase,
   moneyFlowsEnabled,
+  parseThemeKeywords,
+  type ThemeGroup,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
@@ -26,8 +30,145 @@ function signedPct(n: number | null | undefined) {
   return `${s}${(n * 100).toFixed(1)}%`;
 }
 
+function deltaTone(n: number): "up" | "down" | "flat" {
+  if (n > 0) return "up";
+  if (n < 0) return "down";
+  return "flat";
+}
+
+function themeClass(id: string): string {
+  switch (id) {
+    case "semiconductor":
+    case "internet":
+    case "infra":
+      return "flows-theme-a";
+    case "battery":
+    case "auto":
+    case "power":
+      return "flows-theme-b";
+    case "bio":
+    case "finance":
+    case "defense":
+      return "flows-theme-c";
+    default:
+      return "flows-theme-a";
+  }
+}
+
+type WeekPoint = { weekStart: string; count: number; inProgress?: boolean };
+
+function ThemeAddForm({
+  group,
+  onAdded,
+}: {
+  group: ThemeGroup;
+  onAdded: () => void;
+}) {
+  const [label, setLabel] = useState("");
+  const [newsRaw, setNewsRaw] = useState("");
+  const [segRaw, setSegRaw] = useState("");
+  const [ksicRaw, setKsicRaw] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const add = trpc.flows.addTheme.useMutation({
+    onSuccess: (r) => {
+      if (r.status === "ok") {
+        setLabel("");
+        setNewsRaw("");
+        setSegRaw("");
+        setKsicRaw("");
+        setMsg(null);
+        onAdded();
+        return;
+      }
+      if (r.status === "disabled") setMsg("기능이 꺼져 있습니다.");
+      else setMsg(r.error);
+    },
+    onError: (e) => setMsg(e.message),
+  });
+
+  return (
+    <form
+      className="flows-add"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const newsKeywords = parseThemeKeywords(newsRaw);
+        const segmentKeywords = parseThemeKeywords(segRaw);
+        const ksicPrefixes = parseThemeKeywords(ksicRaw).map((k) => k.replace(/\D/g, "")).filter(Boolean);
+        add.mutate({
+          group,
+          label,
+          newsKeywords,
+          segmentKeywords: segmentKeywords.length ? segmentKeywords : undefined,
+          ksicPrefixes: ksicPrefixes.length ? ksicPrefixes : undefined,
+        });
+      }}
+    >
+      <p className="flows-add-title">이 구분에 테마 추가</p>
+      <p className="muted flows-add-hint">
+        뉴스 키워드로 기사를 모읍니다. 업종 코드(KSIC)는 확인한 것만. 비우면 키워드만 씁니다.
+      </p>
+      <label className="flows-add-field">
+        <span>이름</span>
+        <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} placeholder="예: 로봇" required />
+      </label>
+      <label className="flows-add-field">
+        <span>뉴스 키워드 (쉼표)</span>
+        <input
+          value={newsRaw}
+          onChange={(e) => setNewsRaw(e.target.value)}
+          placeholder="예: 로봇, 휴머노이드"
+          required
+        />
+      </label>
+      <label className="flows-add-field">
+        <span>사업부문 키워드 (선택)</span>
+        <input value={segRaw} onChange={(e) => setSegRaw(e.target.value)} placeholder="예: 로봇" />
+      </label>
+      <label className="flows-add-field">
+        <span>KSIC 앞자리 (선택, 확인분)</span>
+        <input value={ksicRaw} onChange={(e) => setKsicRaw(e.target.value)} placeholder="예: 292" />
+      </label>
+      {msg && <p className="warn">{msg}</p>}
+      <button type="submit" disabled={add.isPending}>
+        {add.isPending ? "저장 중…" : "추가"}
+      </button>
+    </form>
+  );
+}
+
+function MentionSpark({ weeks, label }: { weeks: WeekPoint[]; label: string }) {
+  const vals = weeks.map((w) => w.count);
+  const max = Math.max(1, ...vals);
+  const w = 88;
+  const h = 28;
+  const gap = 3;
+  const barW = (w - gap * (vals.length - 1)) / Math.max(1, vals.length);
+  return (
+    <svg className="flows-spark" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-label={`${label} 주간 언급 추이`} role="img">
+      {vals.map((v, i) => {
+        const bh = Math.max(v > 0 ? 3 : 1, (v / max) * (h - 2));
+        const x = i * (barW + gap);
+        const y = h - bh;
+        const last = i === vals.length - 1;
+        return (
+          <rect
+            key={weeks[i]?.weekStart ?? i}
+            x={x}
+            y={y}
+            width={barW}
+            height={bh}
+            rx={1.5}
+            className={last ? "flows-spark-bar on" : "flows-spark-bar"}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
 type ThemeRow = {
   id: string;
+  groupLabel: string;
   label: string;
   thisWeek: number;
   lastWeek: number;
@@ -57,10 +198,11 @@ export default function FlowsPage() {
     NEXT_PUBLIC_FEATURE_MONEY_FLOWS: process.env.NEXT_PUBLIC_FEATURE_MONEY_FLOWS,
   });
   const [period, setPeriod] = useState<"1m" | "3m">("1m");
-  const q = trpc.flows.overview.useQuery(
-    { period },
-    { enabled },
-  );
+  const utils = trpc.useUtils();
+  const q = trpc.flows.overview.useQuery({ period }, { enabled });
+  const removeTheme = trpc.flows.removeTheme.useMutation({
+    onSuccess: () => utils.flows.overview.invalidate(),
+  });
 
   const screenCopy = useMemo(() => {
     if (!q.data || q.data.status !== "ok") {
@@ -76,9 +218,11 @@ export default function FlowsPage() {
 
   const banned = flowsCopyHasBannedPhrase(screenCopy);
 
+  const shell = business ? "erp wehago flows-page" : "card-page flows-page";
+
   if (!enabled) {
     return (
-      <div className={business ? "erp wehago" : "card-page"}>
+      <div className={shell}>
         <h1>돈의 흐름</h1>
         <p className="muted">이 기능은 꺼져 있습니다 (`FEATURE_MONEY_FLOWS=off`).</p>
       </div>
@@ -87,7 +231,7 @@ export default function FlowsPage() {
 
   if (q.isLoading) {
     return (
-      <div className={business ? "erp wehago" : "card-page"}>
+      <div className={shell}>
         <h1>돈의 흐름</h1>
         <p className="muted">불러오는 중…</p>
       </div>
@@ -96,7 +240,7 @@ export default function FlowsPage() {
 
   if (q.error) {
     return (
-      <div className={business ? "erp wehago" : "card-page"}>
+      <div className={shell}>
         <h1>돈의 흐름</h1>
         <p className="warn">오류: {q.error.message}</p>
       </div>
@@ -105,7 +249,7 @@ export default function FlowsPage() {
 
   if (!q.data || q.data.status === "disabled") {
     return (
-      <div className={business ? "erp wehago" : "card-page"}>
+      <div className={shell}>
         <h1>돈의 흐름</h1>
         <p className="muted">이 기능은 꺼져 있습니다.</p>
       </div>
@@ -113,9 +257,16 @@ export default function FlowsPage() {
   }
 
   const data = q.data;
+  type ThemeItem = (typeof data.themes)[number];
+  const totalThisWeek = data.themes.reduce((s, t) => s + t.thisWeekMentions, 0);
+  const articleCount = data.themes.reduce((s, t) => s + t.articles.length, 0);
+  const companyCount = data.themes.reduce((s, t) => s + t.companies.length, 0);
+  const groups: ThemeGroup[] = ["leaders", "crowded"];
+  const themesIn = (g: ThemeGroup) => data.themes.filter((t) => t.group === g);
 
   const themeRows: ThemeRow[] = data.themes.map((t) => ({
     id: t.id,
+    groupLabel: THEME_GROUP_LABEL[t.group as ThemeGroup] ?? t.group,
     label: t.label,
     thisWeek: t.thisWeekMentions,
     lastWeek: t.lastWeekMentions,
@@ -125,6 +276,85 @@ export default function FlowsPage() {
     positions: t.exposure.positionCount,
     missingQuotes: t.exposure.missingQuoteCount,
   }));
+
+  function renderPersonalCard(t: ThemeItem) {
+    const tone = deltaTone(t.mentionDelta);
+    const exp = t.exposure.weight;
+    const bar = exp != null && exp > 0 ? `${Math.min(100, Math.round(exp * 100))}%` : "0%";
+    const mine = t.kind === "user";
+    return (
+      <section key={t.id} className={`flows-card ${themeClass(t.id)} ${mine ? "flows-card-mine" : ""}`}>
+        <div className="flows-card-top">
+          <h2>
+            {t.label}
+            {mine && <span className="flows-pill mine">내 테마</span>}
+          </h2>
+          <div className="flows-card-actions">
+            <MentionSpark weeks={t.mentions} label={t.label} />
+            {mine && (
+              <button
+                type="button"
+                className="flows-remove"
+                disabled={removeTheme.isPending}
+                onClick={() => {
+                  if (confirm(`「${t.label}」테마를 삭제할까요?`)) removeTheme.mutate({ id: t.id });
+                }}
+              >
+                삭제
+              </button>
+            )}
+          </div>
+        </div>
+        <p className="flows-big">
+          {t.thisWeekMentions}
+          <span className="flows-big-unit">건</span>
+          {t.mentions.some((w) => w.inProgress) && <span className="flows-pill">이번 주</span>}
+        </p>
+        <p className={`flows-delta ${tone}`}>
+          지난주 대비 {t.mentionDelta >= 0 ? "+" : ""}
+          {t.mentionDelta}건
+        </p>
+        <p className="flows-sentence">{t.sentence}</p>
+        {(t.topByMarketCap?.length ?? 0) > 0 && (
+          <div className="flows-names">
+            <p className="flows-names-label muted">구성 기업 시가총액 상위</p>
+            <ul className="flows-reps">
+              {t.topByMarketCap.map((r) => (
+                <li key={r.symbol}>
+                  <span className="flows-reps-name">
+                    {r.name} <span className="muted">{r.symbol}</span>
+                    <span className="flows-reps-reason muted"> · {r.reason}</span>
+                  </span>
+                  <span className={r.periodReturn == null ? "flat" : r.periodReturn > 0 ? "up" : r.periodReturn < 0 ? "down" : "flat"}>
+                    {signedPct(r.periodReturn)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {t.marketCapAsOf && (
+              <p className="flows-names-note muted">시가총액 기준 {t.marketCapAsOf}</p>
+            )}
+          </div>
+        )}
+        <div className="flows-exposure">
+          <div className="flows-exposure-row">
+            <span>내 노출</span>
+            <strong>{pct(t.exposure.weight)}</strong>
+          </div>
+          <div className="flows-exposure-bar" aria-hidden="true">
+            <span style={{ width: bar }} />
+          </div>
+          <p className="muted flows-exposure-meta">
+            {t.exposure.positionCount > 0
+              ? `${t.exposure.positionCount}종목 · ${won(t.exposure.marketValue)}`
+              : "보유 매칭 없음"}
+            {t.exposure.missingQuoteCount > 0 ? ` · 시세 없음 ${t.exposure.missingQuoteCount}` : ""}
+            {t.exposure.overlap ? " · 겹침" : ""}
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   const companyRows: CompanyRow[] = data.themes.flatMap((t) =>
     t.companies.map((c) => ({
@@ -140,6 +370,7 @@ export default function FlowsPage() {
   );
 
   const themeCols: DataTableCol<ThemeRow>[] = [
+    { key: "groupLabel", title: "구분" },
     { key: "label", title: "테마" },
     { key: "thisWeek", title: "이번 주", numeric: true },
     { key: "lastWeek", title: "지난 주", numeric: true },
@@ -151,6 +382,7 @@ export default function FlowsPage() {
         const n = Number(v);
         return `${n >= 0 ? "+" : ""}${n}`;
       },
+      cellClass: (v) => deltaTone(Number(v)),
     },
     {
       key: "exposureWeight",
@@ -187,16 +419,18 @@ export default function FlowsPage() {
   ];
 
   return (
-    <div className={business ? "erp wehago flows-page" : "card-page flows-page"}>
+    <div className={shell}>
       <header className="flows-header">
         <div>
+          <p className="flows-kicker">시장 · 테마</p>
           <h1>돈의 흐름</h1>
-          <p className="muted">
-            반도체·전력·인프라 테마의 기사 수와 저장된 시세, 내 보유 노출을 모읍니다.
-            {data.hasOverlap ? " 한 종목이 여러 테마에 들어가면 각 테마에 전액으로 잡혀 겹침이 있습니다." : ""}
+          <p className="flows-lead muted">
+            「업종 대표」와 「테마·수급」으로 나눕니다. 기사 수·저장된 시세·내 노출만 모으며, 순위·종목 고르기가 아닙니다.
+            구성 기업은 DART 수집 대상 회사만 표시합니다.
+            {data.hasOverlap ? " 한 종목이 여러 테마면 각 테마에 전액으로 잡혀 「겹침」이 표시됩니다." : ""}
           </p>
         </div>
-        <div className="row">
+        <div className="flows-period" role="group" aria-label="조회 기간">
           <button type="button" className={period === "1m" ? "on" : ""} onClick={() => setPeriod("1m")} aria-pressed={period === "1m"}>
             1개월
           </button>
@@ -206,102 +440,176 @@ export default function FlowsPage() {
         </div>
       </header>
 
+      <div className="flows-summary" aria-label="요약">
+        <div className="flows-summary-item">
+          <span className="flows-summary-label">이번 주 기사</span>
+          <strong className="flows-summary-value">{totalThisWeek}건</strong>
+        </div>
+        <div className="flows-summary-item">
+          <span className="flows-summary-label">최근 기사 목록</span>
+          <strong className="flows-summary-value">{articleCount}건</strong>
+        </div>
+        <div className="flows-summary-item">
+          <span className="flows-summary-label">구성 기업</span>
+          <strong className="flows-summary-value">{companyCount}곳</strong>
+        </div>
+        {data.hasOverlap && (
+          <div className="flows-summary-item flows-summary-overlap">
+            <span className="flows-badge">겹침 있음</span>
+            <span className="muted">노출 합이 100%를 넘을 수 있음</span>
+          </div>
+        )}
+      </div>
+
       {banned && (
         <p className="warn" role="alert">
           화면 문구에 금지 단어「{banned}」가 있습니다.
         </p>
       )}
 
-      {!business && (
-        <div className="flows-cards">
-          {data.themes.map((t) => (
-            <section key={t.id} className="card flows-card">
-              <h2>{t.label}</h2>
-              <p className="flows-big">{t.thisWeekMentions}건</p>
-              <p className="muted">
-                지난주 대비 {t.mentionDelta >= 0 ? "+" : ""}
-                {t.mentionDelta}건 · 내 노출 {pct(t.exposure.weight)}
-              </p>
-              <p>{t.sentence}</p>
-            </section>
-          ))}
-        </div>
-      )}
+      {!business &&
+        groups.map((g) => (
+          <section key={g} className="flows-group">
+            <header className="flows-group-head">
+              <h2>{THEME_GROUP_LABEL[g]}</h2>
+              <p className="muted">{THEME_GROUP_HINT[g]}</p>
+            </header>
+            <div className="flows-cards">{themesIn(g).map(renderPersonalCard)}</div>
+            <ThemeAddForm group={g} onAdded={() => utils.flows.overview.invalidate()} />
+          </section>
+        ))}
 
       {business && (
         <>
-          <h2>테마별 주간 언급</h2>
-          <DataTable storageKey="flows-themes" columns={themeCols} rows={themeRows} />
-          <h2>구성 기업</h2>
-          <DataTable storageKey="flows-companies" columns={companyCols} rows={companyRows} />
+          {groups.map((g) => (
+            <section key={g} className="flows-group">
+              <header className="flows-group-head">
+                <h2>{THEME_GROUP_LABEL[g]}</h2>
+                <p className="muted">{THEME_GROUP_HINT[g]}</p>
+              </header>
+              <div className="flows-biz-strip">
+                {themesIn(g).map((t) => (
+                  <section key={t.id} className={`flows-biz-chip ${themeClass(t.id)} ${t.kind === "user" ? "flows-card-mine" : ""}`}>
+                    <div className="flows-card-top">
+                      <h2>
+                        {t.label}
+                        {t.kind === "user" && <span className="flows-pill mine">내 테마</span>}
+                      </h2>
+                      <div className="flows-card-actions">
+                        <MentionSpark weeks={t.mentions} label={t.label} />
+                        {t.kind === "user" && (
+                          <button
+                            type="button"
+                            className="flows-remove"
+                            disabled={removeTheme.isPending}
+                            onClick={() => {
+                              if (confirm(`「${t.label}」테마를 삭제할까요?`)) removeTheme.mutate({ id: t.id });
+                            }}
+                          >
+                            삭제
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <p className="flows-biz-chip-num">
+                      <strong>{t.thisWeekMentions}</strong>
+                      <span className="muted">이번 주</span>
+                      <span className={deltaTone(t.mentionDelta)}>
+                        {t.mentionDelta >= 0 ? "+" : ""}
+                        {t.mentionDelta}
+                      </span>
+                    </p>
+                    {(t.topByMarketCap?.length ?? 0) > 0 && (
+                      <ul className="flows-reps compact">
+                        {t.topByMarketCap.map((r) => (
+                          <li key={r.symbol}>
+                            <span>
+                              {r.name} <span className="muted">{r.symbol}</span>
+                              <span className="muted"> · {r.reason}</span>
+                            </span>
+                            <span className={r.periodReturn == null ? "flat" : r.periodReturn > 0 ? "up" : r.periodReturn < 0 ? "down" : "flat"}>
+                              {signedPct(r.periodReturn)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {t.marketCapAsOf && <p className="muted">시가총액 기준 {t.marketCapAsOf}</p>}
+                    <p className="muted">노출 {pct(t.exposure.weight)}</p>
+                  </section>
+                ))}
+              </div>
+              <ThemeAddForm group={g} onAdded={() => utils.flows.overview.invalidate()} />
+            </section>
+          ))}
+          <section className="flows-panel">
+            <h2>테마별 주간 언급</h2>
+            <DataTable storageKey="flows-themes" columns={themeCols} rows={themeRows} />
+          </section>
+          <section className="flows-panel">
+            <h2>구성 기업</h2>
+            {companyRows.length === 0 ? (
+              <p className="flows-empty muted">
+                업종 코드·사업부문으로 맞는 상장사가 아직 없습니다. 구성 기업은 DART 수집 대상 회사만 표시합니다.
+              </p>
+            ) : (
+              <DataTable storageKey="flows-companies" columns={companyCols} rows={companyRows} />
+            )}
+          </section>
         </>
       )}
 
-      <DetailsMore storageKey="flows-details">
+      <DetailsMore storageKey="flows-details" label="자세히 보기 · 기업·기사·오피니언">
         {!business && (
           <>
             <h3>구성 기업</h3>
-            <ul className="flows-company-list">
-              {companyRows.slice(0, 30).map((c) => (
-                <li key={c.id}>
-                  <strong>
-                    {c.theme} · {c.symbol}
-                  </strong>{" "}
-                  {c.name}
-                  <span className="muted">
-                    {" "}
-                    · {c.reason} · 등락 {signedPct(c.periodReturn)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <h3>최근 기사</h3>
-            <ul className="flows-article-list">
-              {data.themes.flatMap((t) =>
-                t.articles.map((a) => (
-                  <li key={`${t.id}-${a.id}`}>
-                    <span className="muted">[{t.label}]</span>{" "}
-                    {a.url ? (
-                      <a href={a.url} target="_blank" rel="noreferrer">
-                        {a.title}
-                      </a>
-                    ) : (
-                      a.title
-                    )}
+            {companyRows.length === 0 ? (
+              <p className="flows-empty muted">업종·사업부문 근거로 맞는 기업이 아직 없습니다. 구성 기업은 DART 수집 대상 회사만 표시합니다.</p>
+            ) : (
+              <ul className="flows-company-list">
+                {companyRows.slice(0, 30).map((c) => (
+                  <li key={c.id}>
+                    <div className="flows-company-main">
+                      <strong>
+                        {c.symbol} · {c.name}
+                      </strong>
+                      <span className={`flows-ret ${c.periodReturn == null ? "flat" : c.periodReturn > 0 ? "up" : c.periodReturn < 0 ? "down" : "flat"}`}>
+                        {signedPct(c.periodReturn)}
+                      </span>
+                    </div>
                     <span className="muted">
-                      {" "}
-                      · {a.publisher ?? "—"} · {a.publishedAt?.slice(0, 10) ?? "—"}
+                      {c.theme} · {c.reason}
                     </span>
                   </li>
-                )),
-              )}
-            </ul>
+                ))}
+              </ul>
+            )}
+            <h3>최근 기사</h3>
           </>
         )}
-        {business && (
-          <>
-            <h3>최근 기사</h3>
-            <ul className="flows-article-list">
-              {data.themes.flatMap((t) =>
-                t.articles.map((a) => (
-                  <li key={`${t.id}-${a.id}`}>
-                    <span className="muted">[{t.label}]</span>{" "}
-                    {a.url ? (
-                      <a href={a.url} target="_blank" rel="noreferrer">
-                        {a.title}
-                      </a>
-                    ) : (
-                      a.title
-                    )}
-                    <span className="muted">
-                      {" "}
-                      · {a.publisher ?? "—"} · {a.publishedAt?.slice(0, 10) ?? "—"}
-                    </span>
-                  </li>
-                )),
-              )}
-            </ul>
-          </>
+        {business && <h3>최근 기사</h3>}
+        {articleCount === 0 ? (
+          <p className="flows-empty muted">이 기간에 테마 키워드와 맞은 기사가 없습니다.</p>
+        ) : (
+          <ul className="flows-article-list">
+            {data.themes.flatMap((t) =>
+              t.articles.map((a) => (
+                <li key={`${t.id}-${a.id}`} className={`flows-article ${themeClass(t.id)}`}>
+                  <span className="flows-article-tag">{t.label}</span>
+                  {a.url ? (
+                    <a href={a.url} target="_blank" rel="noreferrer">
+                      {a.title}
+                    </a>
+                  ) : (
+                    <span>{a.title}</span>
+                  )}
+                  <span className="muted">
+                    {a.publisher ?? "—"} · {a.publishedAt?.slice(0, 10) ?? "—"}
+                  </span>
+                </li>
+              )),
+            )}
+          </ul>
         )}
         <h3>오피니언 언급</h3>
         <ul className="flows-article-list">
@@ -310,15 +618,16 @@ export default function FlowsPage() {
           )}
           {data.themes.flatMap((t) =>
             t.opinions.map((a) => (
-              <li key={`op-${t.id}-${a.id}`}>
-                <span className="muted">[{t.label} · {a.source}]</span>{" "}
+              <li key={`op-${t.id}-${a.id}`} className={`flows-article ${themeClass(t.id)}`}>
+                <span className="flows-article-tag">{t.label}</span>
                 {a.url ? (
                   <a href={a.url} target="_blank" rel="noreferrer">
                     {a.title}
                   </a>
                 ) : (
-                  a.title
+                  <span>{a.title}</span>
                 )}
+                <span className="muted">{a.source}</span>
               </li>
             )),
           )}

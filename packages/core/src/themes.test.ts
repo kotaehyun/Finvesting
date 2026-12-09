@@ -6,21 +6,70 @@ import {
   matchThemesForCompany,
   matchThemesForNews,
   mentionDelta,
+  mergeThemeCatalog,
+  parseThemeKeywords,
   themeExposure,
-  weekStartUtc,
+  validateUserThemeInput,
+  weekStartKst,
 } from "./themes";
 
+describe("user theme helpers", () => {
+  it("키워드 파싱·검증", () => {
+    expect(parseThemeKeywords("로봇, 휴머노이드\n로봇")).toEqual(["로봇", "휴머노이드"]);
+    expect(validateUserThemeInput({ label: "로봇", group: "crowded", newsKeywords: ["로봇"] }).ok).toBe(true);
+    expect(validateUserThemeInput({ label: "유망주", group: "crowded", newsKeywords: ["로봇"] }).ok).toBe(false);
+  });
+
+  it("사용자 테마를 카탈로그에 합치면 뉴스 매칭된다", () => {
+    const catalog = mergeThemeCatalog(THEMES, [
+      {
+        id: "user-robot",
+        label: "로봇",
+        group: "crowded",
+        ksicPrefixes: [],
+        newsKeywords: ["휴머노이드"],
+        segmentKeywords: ["로봇"],
+        note: "test",
+        kind: "user",
+      },
+    ]);
+    expect(matchThemesForNews({ title: "휴머노이드 공개" }, catalog).themeIds).toContain("user-robot");
+  });
+});
+
 describe("matchThemesForCompany", () => {
-  it("업종 코드 앞자리로 반도체·전력·건설 매칭", () => {
+  it("업종 코드 앞자리로 주요 테마 매칭", () => {
     expect(matchThemesForCompany({ industryCode: "26112" }).themeIds).toContain("semiconductor");
+    expect(matchThemesForCompany({ industryCode: "28202" }).themeIds).toContain("battery");
+    expect(matchThemesForCompany({ industryCode: "21211" }).themeIds).toContain("bio");
+    expect(matchThemesForCompany({ industryCode: "30121" }).themeIds).toContain("auto");
+    expect(matchThemesForCompany({ industryCode: "58221" }).themeIds).toContain("internet");
+    expect(matchThemesForCompany({ industryCode: "64100" }).themeIds).toContain("finance");
+    expect(matchThemesForCompany({ industryCode: "31111" }).themeIds).toContain("defense");
     expect(matchThemesForCompany({ industryCode: "28112" }).themeIds).toContain("power");
     expect(matchThemesForCompany({ industryCode: "41200" }).themeIds).toContain("infra");
+  });
+
+  it("업종 대표 vs 테마·수급 그룹", () => {
+    expect(THEMES.filter((t) => t.group === "leaders").map((t) => t.id)).toEqual([
+      "semiconductor",
+      "auto",
+      "internet",
+      "finance",
+    ]);
+    expect(THEMES.filter((t) => t.group === "crowded").map((t) => t.id)).toEqual([
+      "battery",
+      "bio",
+      "defense",
+      "power",
+      "infra",
+    ]);
   });
 
   it("사업부문명 키워드로도 매칭", () => {
     const m = matchThemesForCompany({
       industryCode: null,
-      segments: ["메모리 반도체 사업"],
+      segments: ["메모리 반도체 매출"],
     });
     expect(m.themeIds).toContain("semiconductor");
     expect(m.reasons.some((r) => r.reason.kind === "segment")).toBe(true);
@@ -37,15 +86,39 @@ describe("matchThemesForNews", () => {
     expect(matchThemesForNews({ title: "전력망을 확충한다" }).themeIds).toContain("power");
     expect(matchThemesForNews({ title: "데이터센터 건설 수주" }).themeIds).toContain("infra");
   });
+
+  it("excludeKeywords가 있으면 그 테마 키워드 매칭을 무시", () => {
+    expect(matchThemesForNews({ title: "수출 전선에 긴장" }).themeIds).not.toContain("power");
+    expect(matchThemesForNews({ title: "경기 전선 악화" }).themeIds).not.toContain("power");
+    expect(matchThemesForNews({ title: "전선을 교체한다" }).themeIds).not.toContain("power");
+    expect(matchThemesForNews({ title: "건설적 대화" }).themeIds).not.toContain("infra");
+    expect(matchThemesForNews({ title: "변압기·전선 수주" }).themeIds).toContain("power");
+    expect(matchThemesForNews({ title: "SOC 건설 착공" }).themeIds).toContain("infra");
+  });
+});
+
+describe("weekStartKst", () => {
+  it("월요일 03:00 KST 기사는 그 주(월요일)로 잡힌다", () => {
+    // 2026-12-07은 월요일. 월 03:00 KST = 2026-12-06T18:00:00.000Z
+    const mon0300Kst = new Date("2026-12-06T18:00:00.000Z");
+    expect(weekStartKst(mon0300Kst)).toBe("2026-12-07");
+  });
+
+  it("일요일 23:00 KST는 그 주의 월요일로", () => {
+    // 2026-12-13 일 23:00 KST = 2026-12-13T14:00:00.000Z → 주 시작 2026-12-07
+    const sun2300Kst = new Date("2026-12-13T14:00:00.000Z");
+    expect(weekStartKst(sun2300Kst)).toBe("2026-12-07");
+  });
 });
 
 describe("countMentionsByWeek", () => {
   it("주간 버킷과 진행 중 표시", () => {
-    const now = new Date("2026-12-08T12:00:00.000Z"); // 월
-    const thisWeek = weekStartUtc(now);
+    const now = new Date("2026-12-08T12:00:00.000Z"); // 화(KST 21:00) — 주 시작 2026-12-07
+    const thisWeek = weekStartKst(now);
+    expect(thisWeek).toBe("2026-12-07");
     const rows = [
-      { id: "1", title: "반도체 설비", summary: null, publishedAt: "2026-12-08T01:00:00.000Z" },
-      { id: "2", title: "변압기 수출", summary: null, publishedAt: "2026-12-01T01:00:00.000Z" },
+      { id: "1", title: "반도체 설비", summary: null, publishedAt: "2026-12-07T01:00:00.000Z" },
+      { id: "2", title: "변압기 수출", summary: null, publishedAt: "2026-11-30T01:00:00.000Z" },
     ];
     const out = countMentionsByWeek(rows, 4, now);
     const semi = out.find((t) => t.themeId === "semiconductor")!;
@@ -57,6 +130,22 @@ describe("countMentionsByWeek", () => {
     expect(power.weeks.some((w) => w.count === 1)).toBe(true);
     const d = mentionDelta(semi.weeks);
     expect(d.thisWeek).toBe(1);
+  });
+
+  it("월요일 03:00 KST 기사는 이번 주에 센다", () => {
+    const now = new Date("2026-12-08T15:00:00.000Z"); // 수 00:00 KST, 주 시작 12-07
+    const rows = [
+      {
+        id: "1",
+        title: "반도체 설비",
+        summary: null,
+        publishedAt: "2026-12-06T18:00:00.000Z", // 월 03:00 KST
+      },
+    ];
+    const out = countMentionsByWeek(rows, 4, now);
+    const semi = out.find((t) => t.themeId === "semiconductor")!;
+    expect(semi.weeks.at(-1)?.weekStart).toBe("2026-12-07");
+    expect(semi.weeks.at(-1)?.count).toBe(1);
   });
 });
 
@@ -92,12 +181,13 @@ describe("themeExposure", () => {
 });
 
 describe("flowsCopyHasBannedPhrase", () => {
-  it("면책 문구의 「추천」은 허용하고, 그 밖의 추천·매수 등은 잡는다", () => {
+  it("면책 문구의 「추천」은 허용하고, 그 밖의 추천·매수·급등 등은 잡는다", () => {
     expect(flowsCopyHasBannedPhrase("기사 수와 시세를 모은 화면입니다. 종목 추천이 아닙니다.")).toBeNull();
     expect(flowsCopyHasBannedPhrase("반도체는 유망합니다. 기사 수와 시세를 모은 화면입니다. 종목 추천이 아닙니다.")).toBe(
       "유망",
     );
     expect(flowsCopyHasBannedPhrase("매수 타이밍")).toBe("매수");
+    expect(flowsCopyHasBannedPhrase("수급·급등 예시")).toBe("급등");
   });
   it("테마 정의·라벨에 금지 문구가 없다", () => {
     for (const t of THEMES) {
