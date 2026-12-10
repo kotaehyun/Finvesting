@@ -187,7 +187,7 @@ export function RealtyLoanChart({
   const area = `${d} L${xOf(last).toFixed(1)} ${padT + innerH} L${xOf(0).toFixed(1)} ${padT + innerH} Z`;
   const lastX = xOf(last);
   const lastY = yOf(points[last]!.value);
-  const badgeText = chartLabel(points[last]!.value);
+  const badgeText = points[last]!.value.toLocaleString("ko-KR", { maximumFractionDigits: 1 });
   const badgeW = badgeText.length * 6.4 + 10;
   const badgeTop = badgeY(lastY, padT, padT + innerH);
   const yTicks = [min, (min + max) / 2, max];
