@@ -175,6 +175,11 @@ function weeksForPeriod(period: FlowsPeriod): number {
   return period === "3m" ? 12 : 4;
 }
 
+/** DART 개황 업종은 KSIC, EDGAR는 미국 SIC. */
+function codeSystemOf(source: string | null | undefined): "ksic" | "sic" {
+  return source === "dart" ? "ksic" : "sic";
+}
+
 function num(v: string | null | undefined): number | null {
   if (v == null || v === "") return null;
   const n = Number(v);
@@ -261,6 +266,7 @@ export async function loadFlowsOverview(
   const overviews = await db
     .select({
       instrumentId: companyOverviews.instrumentId,
+      source: companyOverviews.source,
       industryCode: companyOverviews.industryCode,
       industryName: companyOverviews.industryName,
       corpName: companyOverviews.corpName,
@@ -327,7 +333,10 @@ export async function loadFlowsOverview(
   const companyInstrumentIds: string[] = [];
   for (const o of overviews) {
     const segs = segmentsByInst.get(o.instrumentId) ?? [];
-    const matched = matchThemesForCompany({ industryCode: o.industryCode, segments: segs }, themes);
+    const matched = matchThemesForCompany(
+      { industryCode: o.industryCode, industryCodeSystem: codeSystemOf(o.source), segments: segs },
+      themes,
+    );
     if (matched.themeIds.length === 0) continue;
     companyInstrumentIds.push(o.instrumentId);
     const reason = matched.reasons
@@ -485,6 +494,7 @@ export async function loadFlowsOverview(
     const matched = matchThemesForCompany(
       {
         industryCode: o?.industryCode ?? null,
+        industryCodeSystem: codeSystemOf(o?.source),
         segments: segs,
       },
       themes,
