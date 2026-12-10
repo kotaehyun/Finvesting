@@ -2,6 +2,20 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-10 — 「돈의 흐름」 구성 기업 맥 DB 확인 (`fix/flows-ksic-source`, Cursor)
+**한 일**
+- 맥 DB 개황 85곳으로 테마 매칭 실측. EDGAR(미국 SIC 2834 의약품) 5곳이 KSIC 「283」 전력에 잘못 들어간 것 발견 → EDGAR는 업종 접두어 매칭 안 함(`industryCodeSystem`). ADR 0081 보강
+- `fix/realty-prices-asof`·`fix/review-1208-pm` dev 머지 후 로컬·원격 삭제
+- 검증 `docs/verification/2026-12-10-cursor-flows-ksic.md`
+
+**다음 할 일**
+1. push·`dev` 머지(사용자 지시)
+2. 사용자 판단: 삼성전자(264)·반도체 장비(29271) 반도체 포함 여부, 금융지주(64992) 처리
+3. 맥 worker 다시 돌리기(기사 2026-11-29가 마지막)
+
+**막힌 것**
+- KSIC 원문 대조 전이라 접두어는 안 바꿈
+
 ## 2026-12-10 — 집값 차트 마무리 R1~R6 (`fix/realty-prices-asof` 맥에서 새로, Cursor)
 **한 일**
 - 윈도우의 `fix/realty-prices-asof`가 원격에 없어 맥 `dev`(`82c310c`)에서 같은 이름으로 새로 만듦. 리뷰 지시문을 `docs/review/2026-12-10-claude.md`에 옮김
