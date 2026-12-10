@@ -111,7 +111,7 @@ export default function RealtyPage() {
         return;
       }
       const bits = ["화면 데이터를 다시 불러왔습니다."];
-      if (p.data?.asOf) bits.push(`집값·전세 기준 ${p.data.asOf.slice(0, 7)}`);
+      if (p.data?.rebAsOf) bits.push(`집값·전세 부동산원 기준 ${p.data.rebAsOf.slice(0, 7)}`);
       if (p.data?.status === "empty") bits.push("저장된 집값·전세 지수가 없습니다.");
       if (l.data?.asOf) bits.push(`대출 기준일 ${l.data.asOf}`);
       if (l.data?.status === "empty") bits.push("저장된 대출 수치가 없습니다.");
