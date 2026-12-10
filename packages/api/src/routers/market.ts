@@ -40,6 +40,7 @@ import {
   ECOS_HHLOAN_HS_CODES,
   ECOS_HHNPL_CODES,
   ECOS_KB_PRICE_SPECS,
+  ECOS_REB_BASE_PERIOD,
   ECOS_REB_PRICE_SPECS,
   ECOS_REB_REGIONS,
   REALTY_METROS,
@@ -1050,7 +1051,7 @@ export const marketRouter = router({
       packRealtyPriceSeries(spec, byCode.get(spec.code) ?? [], "kb"),
     );
     const reb = ECOS_REB_PRICE_SPECS.map((spec) =>
-      packRealtyPriceSeries(spec, byCode.get(spec.code) ?? [], "reb", "2025.03=100"),
+      packRealtyPriceSeries(spec, byCode.get(spec.code) ?? [], "reb", `${ECOS_REB_BASE_PERIOD}=100`),
     );
     const withData = [...kb, ...reb].filter((s) => s.series.length > 0);
     const asOf = withData
@@ -1072,7 +1073,7 @@ export const marketRouter = router({
       source: "ecos",
       sourceTitle: "한국은행 ECOS · KB·한국부동산원 주택가격지수",
       sourceUrl: "https://ecos.bok.or.kr/",
-      unitNote: "부동산원 지수는 2025.03=100. 실거래 평균가가 아닙니다. 시·구 세분은 ECOS에 없습니다.",
+      unitNote: `부동산원 지수는 ${ECOS_REB_BASE_PERIOD}=100. 실거래 평균가가 아닙니다. 시·구 세분은 ECOS에 없습니다.`,
       asOf,
       regions: ECOS_REB_REGIONS.map((r) => ({ id: r.id, label: r.label, group: r.group })),
       kinds: (["sale", "jeonse", "rent"] as const).map((k) => ({ id: k, label: realtyPriceKindLabel(k) })),

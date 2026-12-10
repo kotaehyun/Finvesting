@@ -2,6 +2,21 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-10 — 집값 차트 마무리 R1~R6 (`fix/realty-prices-asof` 맥에서 새로, Cursor)
+**한 일**
+- 윈도우의 `fix/realty-prices-asof`가 원격에 없어 맥 `dev`(`82c310c`)에서 같은 이름으로 새로 만듦. 리뷰 지시문을 `docs/review/2026-12-10-claude.md`에 옮김
+- R1: ECOS 확인 결과 부동산원 옛 표 901Y113~115(기준월 2025.03)는 전 항목 2026-01에서 끝남. 새 표 901Y149~151(2026.06=100, 2026-10까지)로 교체. 항목코드 체계 변경·광주+전남 → 「전남광주」·8개도 월세 코드 `d2_2`. 기준이 달라 매크로 코드 접두어 `ECOS_REB2606`. ADR 0072 보강. 맥 DB 수집 1965건
+- R2~R5: core `chart-path.ts`(`linePath`·`monotonePath`·`badgeY`)+테스트. `spark.tsx` 단조 곡선·끝점 배지(위/아래)·`useId` 그라데이션·fontWeight 600·filter 없음. 배지 숫자는 소수 첫째 자리
+- R6: typecheck·core 547/interop 18·`/realty` 4조합. 검증 `docs/verification/2026-12-10-cursor-realty.md`
+
+**다음 할 일**
+1. 윈도우 브랜치를 올리면 이 브랜치와 대조(「광역 표는 …까지」 문구 포함)
+2. push·`dev` 머지(사용자 지시)
+3. ~~집값 블록 CSS·y축 눈금~~ → `2dcc785`에서 정리(필터 묶음 버튼·2단·`axisDigits`·0% 부호·선택 지역)
+
+**막힌 것**
+- 리뷰 원문·윈도우 작업물이 맥에 없음
+
 ## 2026-12-09 — 급등·대표·내가 고른 대표 (`feat/flows-ui-polish`, Cursor)
 **한 일**
 - ADR 0081 사용자 결정: 집 한정 「급등」「대표」계산 칸. `rankThemeSurging`/`rankThemeLeaders`, `user_flow_theme_picks`(0013)

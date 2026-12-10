@@ -18,6 +18,7 @@
 ## 목록
 | 날짜 | 제목 | 상태 |
 |---|---|---|
+| 2026-12-10 | [개발 서버 재시작 중 열린 탭: ChunkLoadError · object Event](./2026-12-10-dev-server-restart-chunk.md) | 해결 (새로고침, 코드 문제 아님) |
 | 2026-11-12 | [Colima Postgres chown 거절](./2026-11-12-colima-pg-chown.md) | 우회 (uid 501로 기동) |
 | 2026-10-09 | body 태그 Hydration Mismatch (antigravity-scroll-lock) | 해결 |
 | 2026-09-16 | 부동산 가상 통계·헤드라인 | 해결 (공표·칸만) |

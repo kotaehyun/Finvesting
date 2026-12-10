@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ECOS_KB_PRICE_SPECS,
+  ECOS_REB_CODE_PREFIX,
   ECOS_REB_PRICE_SPECS,
   ECOS_REB_REGIONS,
   ecosAllPriceMacroCodes,
@@ -19,6 +20,13 @@ describe("realty-prices", () => {
     const codes = ecosAllPriceMacroCodes();
     expect(new Set(codes).size).toBe(codes.length);
     expect(ecosRebPriceMacroCodes().some((c) => c.includes("RENT"))).toBe(true);
+  });
+
+  it("부동산원 코드는 기준월 접두어로 옛 표와 섞이지 않고, 표마다 다른 항목코드를 쓴다", () => {
+    expect(ecosRebPriceMacroCodes().every((c) => c.startsWith(`${ECOS_REB_CODE_PREFIX}_`))).toBe(true);
+    const do8 = (kind: string) => ECOS_REB_PRICE_SPECS.find((s) => s.regionId === "do8" && s.kind === kind)!;
+    expect(do8("sale").regionItem).toBe("d2_1");
+    expect(do8("rent").regionItem).toBe("d2_2");
   });
 
   it("전월비 시계열·추세", () => {

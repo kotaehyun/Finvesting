@@ -37,6 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
+| 리뷰 12-10 R1~R6 (`fix/realty-prices-asof` 맥에서 새로) | ✅ ECOS 옛 표 901Y113~115 END 202601 확인 → 901Y149~151(2026.06=100, END 202610) 교체·수집 1965·typecheck·core 547/interop 18·4조합 `/realty` 배지·곡선·useId DOM·집값 블록 CSS·축 자릿수·390px(`2dcc785`). 「광역 표는 …까지」 문구 ❌(맥 dev에 없음)·윈도우 브랜치 대조 ❌. dev 머지 전 | 2026-12-10 | Cursor |
 | `/flows` UI 다듬기 (`feat/flows-ui-polish`) | ✅ web tsc·일반×라이트·비즈×다크 DOM. 라이트비즈·다크일반 별도샷 ❌ | 2026-12-08 | Cursor |
 | 12-09 리뷰 H1~H7 (`feat/flows-ui-polish`) | ✅ typecheck·core/interop test. H2 DB 0행·화면4모드 ❌(윈도우 수집 없음) | 2026-12-09 | Cursor |
 | 12-09 급등·대표·myPicks (`feat/flows-ui-polish`) | ✅ typecheck·core 541·0013 migrate. 화면 실측 ❌(윈도우 수집 없음) | 2026-12-09 | Cursor |
@@ -94,7 +95,7 @@
 | `pnpm --filter @finvesting/web build` | ✅ Compiled, `/timeline`, `/invest`, `/tax`, `/accounting` 포함 라우트 통과 | 2026-09-25 | Gemini / Cursor |
 | `/accounting` 회계 전표 & 세무 프로그램 연동 | ✅ 숫자 동일(24건/60행, 차·대 6,230만, 차액 0). 2026-10-25 화면 색 정리(테마 변수만, 차변/대변 배지 색 없음) 브라우저 확인 | 2026-10-25 | Cursor |
 | `/tax` 세금 & 연말정산 터미널 | ✅ 일반 모드 카드형(KPI·미터·ye-field-grid·ye-result-hero·사이드 숨김). 양도·배당·연말 탭 브라우저 확인. 비즈니스 ERP는 코드 분기만 | 2026-11-23 | Cursor |
-| `/realty` 집값·전세·월세 광역 | ✅ 부동산원 ECOS 1944건·광역 순위·그래프. KB는 참고. 시·구 ❌ | 2026-11-24 | Cursor |
+| `/realty` 집값·전세·월세 광역 | ✅ 부동산원 새 표 901Y149~151(2026.06=100) 수집 1965건·2026-10까지·광역 순위·그래프. 옛 표는 2026-01에서 끝남. 광주·전남은 「전남광주」(2026-06~). KB는 참고. 시·구 ❌ | 2026-12-10 | Cursor |
 | `/timeline` Financial Timeline | ✅ 4대 KPI 요약 바롬터, 월/유형/키워드 필터, 일별 헤더/소계, 이벤트 카드 및 바로가기 링크, 콘솔 에러 0건 확인 | 2026-09-22 | Gemini Playwright |
 | 홈 `/` 순자산 시계열 차트 & 자산 배분 | ✅ 연한 블루·그레이·세이지 둥근 스택+곡선. 10월 57,690,779원 · 전월비 +3,277,000(6.0%). 프로필 05 ComboChart 동일 톤 | 2026-10-25 | Cursor |
 | `/invest` 관심 종목 터미널 (Watchlist Terminal) | ✅ 4대 메트릭 요약 바롬터, 마켓 필터(전체/KRX/US/UPBIT), 프리셋 퀵 추가, 등락률 뱃지, 실시간 고가/저가/거래량, 펀더멘털 스냅샷, 인라인 메모 에디터, 관련 최신 뉴스 아코디언 매핑 브라우저 실물 확인 | 2026-10-09 | Gemini Browser |
@@ -151,6 +152,7 @@
 ## 목록
 | 날짜 | 모델/도구 | 파일 |
 |---|---|---|
+| 2026-12-10 | Cursor (부동산원 표 교체·차트 곡선 R1~R6) | [2026-12-10-cursor-realty.md](./2026-12-10-cursor-realty.md) |
 | 2026-12-03 | Cursor (Claude-2 머지분 4모드) | [2026-12-03-cursor-claude2-4mode.md](./2026-12-03-cursor-claude2-4mode.md) |
 | 2026-12-03 | Cursor (Claude-2 2단계 중간) | [2026-12-03-cursor-claude2-mid.md](./2026-12-03-cursor-claude2-mid.md) |
 | 2026-12-03 | Cursor (Claude-2 높음 C1·D1·D2·B1) | [2026-12-03-cursor-claude2-high.md](./2026-12-03-cursor-claude2-high.md) |
