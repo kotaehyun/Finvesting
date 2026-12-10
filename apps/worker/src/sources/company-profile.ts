@@ -19,11 +19,12 @@ import {
   zipEdgarRecentFilings,
   heldInstrumentKey,
   indexHeldPreferFirst,
-  isKsicFinanceIndustry,
+  dartSegmentNamesFallback,
   resolveDartTargets,
   resolveEdgarTargets,
   statementCollectYears,
   statementLookupHeldRefs,
+  type DartSegmentNamesFallback,
 } from "@finvesting/core";
 import { loadDartCorpCatalog, loadSecTickerCatalog } from "../lib/catalogs";
 import { ensureIdentifier, ensureInstrument, loadHeldInstruments } from "../lib/instruments";
@@ -50,7 +51,7 @@ async function collectDartSegmentsFromXbrl(
   corp: string,
   stock: string,
   year: number,
-  namesOnlyFallback: boolean,
+  namesOnlyFallback: DartSegmentNamesFallback | undefined,
 ): Promise<{ rows: ReturnType<typeof parseDartXbrlOperatingSegments>; raw: unknown }> {
   const bgn = `${year}0101`;
   const end = `${year + 1}0630`;
@@ -231,7 +232,7 @@ export async function collectDartCompanyProfile() {
       await sleep(120);
 
       try {
-        const seg = await collectDartSegmentsFromXbrl(key, t.corp, t.stock, year, isKsicFinanceIndustry(industryCode));
+        const seg = await collectDartSegmentsFromXbrl(key, t.corp, t.stock, year, dartSegmentNamesFallback(industryCode));
         upserted += await upsertYearFact(inst.id, year, "segment", seg.rows, "dart", seg.raw);
         if (!seg.rows.length) {
           console.warn(`dart segment ${t.stock} ${year}: empty`, seg.raw);

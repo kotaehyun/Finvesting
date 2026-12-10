@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  dartSegmentNamesFallback,
   isKsicFinanceIndustry,
   parseDartXbrlKoLabels,
   parseDartXbrlOperatingSegments,
@@ -77,7 +78,7 @@ describe("parseDartXbrlOperatingSegments", () => {
 <ifrs-full:RevenueFromInterest contextRef="c_bank">1000</ifrs-full:RevenueFromInterest>
 `;
     const lab = `<link:label id="Label_label_entity00688996_BankingBusinessOfReportableSegmentsMemberOfOverallSegmentInformationAndBusinessSegmentsTableOfMember_ko_1">은행부문</link:label>`;
-    expect(parseDartXbrlOperatingSegments({ instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: true }))
+    expect(parseDartXbrlOperatingSegments({ instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: "holding" }))
       .toEqual([{ name: "은행부문", amount: null }]);
   });
 
@@ -90,8 +91,9 @@ describe("parseDartXbrlOperatingSegments", () => {
     expect(parseDartXbrlOperatingSegments({ instanceXml: instance, fiscalYear: 2025 })).toEqual([]);
   });
 
-  it("KSIC 금융 및 보험업(64~66)", () => {
-    expect(isKsicFinanceIndustry("64992")).toBe(true);
+  it("KSIC 금융 및 보험업(64~66), 지주회사 64992 제외", () => {
+    expect(isKsicFinanceIndustry("64992")).toBe(false);
+    expect(isKsicFinanceIndustry("6411")).toBe(true);
     expect(isKsicFinanceIndustry("65121")).toBe(true);
     expect(isKsicFinanceIndustry("264")).toBe(false);
     expect(isKsicFinanceIndustry(null)).toBe(false);
@@ -106,7 +108,50 @@ describe("parseDartXbrlOperatingSegments", () => {
       ctx("c", "entity00382199:AmountsRecognizedInABusinessCombinationOfSegmentsMemberOfDisclosureOfOperatingSegmentsTableOfMember"),
     ].join("\n");
     const lab = `<link:label id="Label_label_entity00547583_BankSegmentsMemberOfSegmentsMemberOfDisclosureOfSignificantNonCashTransactionsIncludedInIncomeOfOperatingSegmentsTableOfMember_ko_1">은행부문</link:label>`;
-    expect(parseDartXbrlOperatingSegments({ instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: true }))
+    expect(parseDartXbrlOperatingSegments({ instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: "holding" }))
       .toEqual([{ name: "은행부문", amount: null }]);
+  });
+
+  describe("T1 지주회사 64992 판별", () => {
+    const ctx = (id: string, member: string) =>
+      `<xbrli:context id="${id}"><xbrli:endDate>2025-12-31</xbrli:endDate><xbrldi:explicitMember dimension="b">${member}</xbrldi:explicitMember></xbrli:context>`;
+    const holdingXml = (members: string[]) => members.map((m, i) => ctx(`c${i}`, m)).join("\n");
+
+    it("업종 → 대체 경로 종류", () => {
+      expect(dartSegmentNamesFallback("64992")).toBe("holding");
+      expect(dartSegmentNamesFallback("6411")).toBe("finance");
+      expect(dartSegmentNamesFallback("65110")).toBe("finance");
+      expect(dartSegmentNamesFallback("2612")).toBeUndefined();
+    });
+
+    it("64992 비금융 지주(부문 Revenue 없음, 은행 부문 없음) → []", () => {
+      const instance = holdingXml(["entity1:BatteryMaterialsOfReportableSegmentsMemberOfX"]);
+      const lab = `<link:label id="Label_label_entity1_BatteryMaterialsOfReportableSegmentsMemberOfX_ko_1">전지재료사업</link:label>`;
+      expect(parseDartXbrlOperatingSegments({
+        instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: dartSegmentNamesFallback("64992"),
+      })).toEqual([]);
+    });
+
+    it("64992 금융지주(보고부문에 은행) → 이름만", () => {
+      const instance = holdingXml([
+        "entity2:BankingSegmentOfReportableSegmentsMemberOfX",
+        "entity2:SecuritiesSegmentOfReportableSegmentsMemberOfX",
+      ]);
+      const lab = [
+        `<link:label id="Label_label_entity2_BankingSegmentOfReportableSegmentsMemberOfX_ko_1">은행 부문</link:label>`,
+        `<link:label id="Label_label_entity2_SecuritiesSegmentOfReportableSegmentsMemberOfX_ko_1">증권 부문</link:label>`,
+      ].join("\n");
+      expect(parseDartXbrlOperatingSegments({
+        instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: dartSegmentNamesFallback("64992"),
+      })).toEqual([{ name: "은행 부문", amount: null }, { name: "증권 부문", amount: null }]);
+    });
+
+    it("6411 은행 → 이름만(은행 부문 이름이 없어도)", () => {
+      const instance = holdingXml(["entity3:RetailOfReportableSegmentsMemberOfX"]);
+      const lab = `<link:label id="Label_label_entity3_RetailOfReportableSegmentsMemberOfX_ko_1">가계금융</link:label>`;
+      expect(parseDartXbrlOperatingSegments({
+        instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: dartSegmentNamesFallback("6411"),
+      })).toEqual([{ name: "가계금융", amount: null }]);
+    });
   });
 });
