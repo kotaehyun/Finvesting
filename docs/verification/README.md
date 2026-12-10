@@ -37,7 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
-| 리뷰 12-10 R1~R6 (`fix/realty-prices-asof` 맥에서 새로) | ✅ ECOS 옛 표 901Y113~115 END 202601 확인 → 901Y149~151(2026.06=100, END 202610) 교체·수집 1965·typecheck·core 547/interop 18·4조합 `/realty` 배지·곡선·useId DOM. 「광역 표는 …까지」 문구 ❌(맥 dev에 없음)·윈도우 브랜치 대조 ❌. dev 머지 전 | 2026-12-10 | Cursor |
+| 리뷰 12-10 R1~R6 (`fix/realty-prices-asof` 맥에서 새로) | ✅ ECOS 옛 표 901Y113~115 END 202601 확인 → 901Y149~151(2026.06=100, END 202610) 교체·수집 1965·typecheck·core 547/interop 18·4조합 `/realty` 배지·곡선·useId DOM·집값 블록 CSS·축 자릿수·390px(`2dcc785`). 「광역 표는 …까지」 문구 ❌(맥 dev에 없음)·윈도우 브랜치 대조 ❌. dev 머지 전 | 2026-12-10 | Cursor |
 | `/flows` UI 다듬기 (`feat/flows-ui-polish`) | ✅ web tsc·일반×라이트·비즈×다크 DOM. 라이트비즈·다크일반 별도샷 ❌ | 2026-12-08 | Cursor |
 | 12-09 리뷰 H1~H7 (`feat/flows-ui-polish`) | ✅ typecheck·core/interop test. H2 DB 0행·화면4모드 ❌(윈도우 수집 없음) | 2026-12-09 | Cursor |
 | 12-09 급등·대표·myPicks (`feat/flows-ui-polish`) | ✅ typecheck·core 541·0013 migrate. 화면 실측 ❌(윈도우 수집 없음) | 2026-12-09 | Cursor |

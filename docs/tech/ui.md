@@ -12,6 +12,7 @@
 ## 선 차트 (SVG)
 - 경로는 core `linePath`(직선) 또는 `monotonePath`(Fritsch–Carlson 단조 3차)만 쓴다. 점 사이 곡선이 실제 최솟값·최댓값을 넘으면 안 된다. 일반 베지어 스무딩(catmull-rom 등)은 쓰지 않는다.
 - 끝점 값 배지는 core `badgeY`로 끝점 위(lastY − 22)에 두고, 위 여백이 없으면 아래로 내린다. 끝점 원을 가리지 않는다. 배지 숫자는 반올림하지 않고 소수 첫째 자리까지, `fontWeight` 600.
+- 축 눈금 자릿수는 core `axisDigits(min, max)`로 정한다. 범위가 좁아 같은 숫자가 두 번 찍히지 않게 한다.
 - 그라데이션 id는 `useId()`로 만든다(한 페이지에 차트가 여럿이어도 겹치지 않게). 선에 drop-shadow·filter를 넣지 않는다.
 
 ## 다크·라이트
