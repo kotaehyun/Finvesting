@@ -67,6 +67,13 @@ describe("matchThemesForCompany", () => {
     expect(matchThemesForCompany({ industryCode: "2629" }).themeIds).toEqual([]);
   });
 
+  it("금융 사업부문 키워드는 은행·보험·증권만 (「비금융업」·자동차 「금융」 제외)", () => {
+    expect(matchThemesForCompany({ industryCode: "63120", segments: ["비금융업", "금융업"] }).themeIds).not.toContain("finance");
+    expect(matchThemesForCompany({ industryCode: "30121", segments: ["차량", "금융", "기타"] }).themeIds).not.toContain("finance");
+    expect(matchThemesForCompany({ industryCode: "64992", segments: ["은행 부문", "증권 부문"] }).themeIds).toContain("finance");
+    expect(matchThemesForCompany({ industryCode: "64992", segments: ["전지재료사업", "기타사업"] }).themeIds).not.toContain("finance");
+  });
+
   it("업종 대표 vs 테마·수급 그룹", () => {
     expect(THEMES.filter((t) => t.group === "leaders").map((t) => t.id)).toEqual([
       "semiconductor",
