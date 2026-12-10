@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isKsicFinanceIndustry,
   parseDartXbrlKoLabels,
   parseDartXbrlOperatingSegments,
   pickDartAnnualReceipt,
@@ -62,5 +63,50 @@ describe("parseDartXbrlOperatingSegments", () => {
     const lab = `<link:label id="Label_label_entity00164779_DramMemberOfSegmentsMemberOfDisclosureOfRevenueFromContractsWithCustomersByProductAndServiceTypesAbstractAbstractTableOfMember_ko_1">DRAM</link:label>`;
     expect(parseDartXbrlOperatingSegments({ instanceXml: instance, labKoXml: lab, fiscalYear: 2024 }))
       .toEqual([{ name: "DRAM", amount: 44731664000000 }]);
+  });
+
+  it("Revenue가 없는 금융지주는 보고부문 이름만, 금액은 null", () => {
+    const m = "entity00688996:BankingBusinessOfReportableSegmentsMemberOfOverallSegmentInformationAndBusinessSegmentsTableOfMember";
+    const instance = `
+<xbrli:context id="c_bank"><xbrli:startDate>2025-01-01</xbrli:startDate><xbrli:endDate>2025-12-31</xbrli:endDate>
+<xbrldi:explicitMember dimension="b">${m}</xbrldi:explicitMember>
+</xbrli:context>
+<xbrli:context id="c_bank_prev"><xbrli:startDate>2024-01-01</xbrli:startDate><xbrli:endDate>2024-12-31</xbrli:endDate>
+<xbrldi:explicitMember dimension="b">${m}</xbrldi:explicitMember>
+</xbrli:context>
+<ifrs-full:RevenueFromInterest contextRef="c_bank">1000</ifrs-full:RevenueFromInterest>
+`;
+    const lab = `<link:label id="Label_label_entity00688996_BankingBusinessOfReportableSegmentsMemberOfOverallSegmentInformationAndBusinessSegmentsTableOfMember_ko_1">은행부문</link:label>`;
+    expect(parseDartXbrlOperatingSegments({ instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: true }))
+      .toEqual([{ name: "은행부문", amount: null }]);
+  });
+
+  it("금융업이 아니면 부문 매출을 못 읽어도 이름만 채우지 않는다", () => {
+    const instance = `
+<xbrli:context id="c_bank"><xbrli:endDate>2025-12-31</xbrli:endDate>
+<xbrldi:explicitMember dimension="b">entity1:BankingBusinessOfReportableSegmentsMemberOfX</xbrldi:explicitMember>
+</xbrli:context>
+`;
+    expect(parseDartXbrlOperatingSegments({ instanceXml: instance, fiscalYear: 2025 })).toEqual([]);
+  });
+
+  it("KSIC 금융 및 보험업(64~66)", () => {
+    expect(isKsicFinanceIndustry("64992")).toBe(true);
+    expect(isKsicFinanceIndustry("65121")).toBe(true);
+    expect(isKsicFinanceIndustry("264")).toBe(false);
+    expect(isKsicFinanceIndustry(null)).toBe(false);
+  });
+
+  it("하나 형식(영업부문 표의 OfSegmentsMember)은 인식하고 사업결합 조정·시장위험 표 멤버는 제외", () => {
+    const ctx = (id: string, member: string) =>
+      `<xbrli:context id="${id}"><xbrli:endDate>2025-12-31</xbrli:endDate><xbrldi:explicitMember dimension="b">${member}</xbrldi:explicitMember></xbrli:context>`;
+    const instance = [
+      ctx("a", "entity00547583:BankSegmentsMemberOfSegmentsMemberOfDisclosureOfSignificantNonCashTransactionsIncludedInIncomeOfOperatingSegmentsTableOfMember"),
+      ctx("b", "entity00547583:HanaCardMemberOfSegmentsMemberOfMarketRiskAtNontradingPositionTableOfMember"),
+      ctx("c", "entity00382199:AmountsRecognizedInABusinessCombinationOfSegmentsMemberOfDisclosureOfOperatingSegmentsTableOfMember"),
+    ].join("\n");
+    const lab = `<link:label id="Label_label_entity00547583_BankSegmentsMemberOfSegmentsMemberOfDisclosureOfSignificantNonCashTransactionsIncludedInIncomeOfOperatingSegmentsTableOfMember_ko_1">은행부문</link:label>`;
+    expect(parseDartXbrlOperatingSegments({ instanceXml: instance, labKoXml: lab, fiscalYear: 2025, namesOnlyFallback: true }))
+      .toEqual([{ name: "은행부문", amount: null }]);
   });
 });

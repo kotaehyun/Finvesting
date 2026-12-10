@@ -19,6 +19,7 @@ import {
   zipEdgarRecentFilings,
   heldInstrumentKey,
   indexHeldPreferFirst,
+  isKsicFinanceIndustry,
   resolveDartTargets,
   resolveEdgarTargets,
   statementCollectYears,
@@ -49,6 +50,7 @@ async function collectDartSegmentsFromXbrl(
   corp: string,
   stock: string,
   year: number,
+  namesOnlyFallback: boolean,
 ): Promise<{ rows: ReturnType<typeof parseDartXbrlOperatingSegments>; raw: unknown }> {
   const bgn = `${year}0101`;
   const end = `${year + 1}0630`;
@@ -79,8 +81,9 @@ async function collectDartSegmentsFromXbrl(
     instanceXml: instance.toString("utf8"),
     labKoXml: labKo?.toString("utf8") ?? null,
     fiscalYear: year,
+    namesOnlyFallback,
   });
-  return { rows, raw: { rcept, source: "fnlttXbrl", n: rows.length, stock } };
+  return { rows, raw: { rcept, source: "fnlttXbrl", n: rows.length, stock, ...(namesOnlyFallback ? { namesOnlyFallback } : {}) } };
 }
 
 async function upsertOverview(
@@ -191,11 +194,13 @@ export async function collectDartCompanyProfile() {
     const inst = await ensureInstrument({ symbol: t.stock, market, name: t.name, assetClass: "stock", currency: "KRW" });
     await ensureIdentifier(inst.id, "dart", t.corp);
 
+    let industryCode: string | null = null;
     const ovRes = await dartFetch(`https://opendart.fss.or.kr/api/company.json?crtfc_key=${key}&corp_code=${t.corp}`);
     if (ovRes.ok) {
       const json = await ovRes.json() as Record<string, unknown>;
       const overview = parseDartCompanyOverview(json);
       if (overview) {
+        industryCode = overview.industryCode;
         await upsertOverview(inst.id, "dart", overview, { status: json.status });
         upserted++;
       } else if (json.status !== "013") {
@@ -226,7 +231,7 @@ export async function collectDartCompanyProfile() {
       await sleep(120);
 
       try {
-        const seg = await collectDartSegmentsFromXbrl(key, t.corp, t.stock, year);
+        const seg = await collectDartSegmentsFromXbrl(key, t.corp, t.stock, year, isKsicFinanceIndustry(industryCode));
         upserted += await upsertYearFact(inst.id, year, "segment", seg.rows, "dart", seg.raw);
         if (!seg.rows.length) {
           console.warn(`dart segment ${t.stock} ${year}: empty`, seg.raw);

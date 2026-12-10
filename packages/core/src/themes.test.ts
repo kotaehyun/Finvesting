@@ -60,6 +60,13 @@ describe("matchThemesForCompany", () => {
     ).toEqual(["bio"]);
   });
 
+  it("KSIC 29271·651, 사업부문 DS부문 매칭", () => {
+    expect(matchThemesForCompany({ industryCode: "29271" }).themeIds).toEqual(["semiconductor"]);
+    expect(matchThemesForCompany({ industryCode: "65121" }).themeIds).toEqual(["finance"]);
+    expect(matchThemesForCompany({ industryCode: "264", segments: ["DX 부문", "DS부문"] }).themeIds).toEqual(["semiconductor"]);
+    expect(matchThemesForCompany({ industryCode: "2629" }).themeIds).toEqual([]);
+  });
+
   it("업종 대표 vs 테마·수급 그룹", () => {
     expect(THEMES.filter((t) => t.group === "leaders").map((t) => t.id)).toEqual([
       "semiconductor",
