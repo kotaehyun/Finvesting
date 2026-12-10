@@ -26,6 +26,9 @@
 
 - 삼성전자: 사용자 결정(일반 증권 앱처럼 반도체 포함)에 따라 반도체 사업부문 키워드에 「DS부문」 추가. core 테스트 553 통과(29271·65121·DS부문·2629 제외 케이스).
 - 은행지주 4곳 사업부문이 비는 원인: KB금융 2025 사업보고서 XBRL(`fnlttXbrl`)을 받아 확인. 부문 축은 있다(은행부문·신용카드부문·증권부문·생명보험부문·손해보험부문). 그런데 (1) 금융사는 `Revenue` 요소가 없고 `RevenueFromInterest`·`FeeAndCommissionIncome` 등으로 공시하며, (2) 멤버 이름이 `…OfReportableSegmentsMember…`라 `parseDartXbrlOperatingSegments`의 `OfSegmentsMember`·`OfOperatingSegmentsMember` 조건에도 안 걸린다. 고치지 않음(금액 기준을 정해야 함).
+- 금융지주 4곳(사용자 결정: 공개된 자료 위주): 금융업(KSIC 64~66)이고 부문 Revenue가 없을 때만 공시된 보고부문 이름을 금액 null로 저장. 하나는 `…OfSegmentsMember…OfOperatingSegmentsTableOfMember` 형식, 신한의 「사업결합 회계처리 금액」 같은 조정 멤버는 제외. 실제 2025 공시로 확인: KB 증권·손해보험·은행·카드·생명보험부문, 신한 은행·증권·여신전문·신용카드·보험부문, 하나 은행·증권·신용카드·캐피탈부문, 우리 은행·카드·캐피탈·투자증권·그 밖의 보고부문·보험. 삼성전자·카카오는 그대로(비금융은 대체 경로 끔).
+- 수집기 1회 실행(`collectDartCompanyProfile`, upserted 349). 처음 실행 때 대체 경로를 업종 구분 없이 켜서 비금융 18행(삼성전자 2025·카카오 2024~25 등)이 금액 없이 저장됨 → 업종 조건 추가 후 그 18행만 삭제(오늘 수집분·금액 전부 null·KSIC 64~66 아님).
+- API 결과: 금융 = 현대자동차·KB금융·삼성생명·신한지주·하나금융지주·우리금융지주·카카오·DB손해보험. 반도체 = 삼성전자·SK하이닉스·한미반도체·이오테크닉스·DB하이텍. core 테스트 557, typecheck 8 성공, `/flows` 200.
 
 ## 못 함 / 사용자 판단 필요
 

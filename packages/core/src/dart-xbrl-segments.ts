@@ -54,6 +54,11 @@ export function pickDartAnnualReceipt(
   return null;
 }
 
+/** KSIC 11차 대분류 K 「금융 및 보험업」(64~66). */
+export function isKsicFinanceIndustry(industryCode: string | null | undefined): boolean {
+  return /^6[456]/.test((industryCode ?? "").trim());
+}
+
 type Ctx = {
   members: string[];
   start: string | null;
@@ -87,6 +92,41 @@ function isSegmentRevenueMember(qname: string): boolean {
   return false;
 }
 
+/**
+ * 금융지주 보고부문 멤버. `…OfReportableSegmentsMember…`(KB·신한·우리) 또는
+ * 영업부문 표의 `…OfSegmentsMember…OfOperatingSegmentsTableOfMember`(하나). 시장위험 표 등의 자회사 멤버는 제외.
+ */
+function isReportableSegmentMember(qname: string): boolean {
+  const n = localName(qname);
+  if (/BusinessCombination|Adjustment|Reconcil|Elimination/i.test(n)) return false;
+  if (n.includes("OfReportableSegmentsMember")) return true;
+  return n.includes("OfSegmentsMember") && n.endsWith("OfOperatingSegmentsTableOfMember");
+}
+
+/**
+ * 금융사는 부문 매출 대신 이자수익·수수료수익으로 공시하므로 보고부문 이름만 돌려준다.
+ * 금액은 다른 계정으로 계산해 채우지 않는다(null).
+ */
+function reportableSegmentNamesOnly(
+  ctxs: Map<string, Ctx>,
+  labels: Map<string, string>,
+  fiscalYear: number,
+): CompanySegmentRow[] {
+  const rows: CompanySegmentRow[] = [];
+  const seen = new Set<string>();
+  for (const ctx of ctxs.values()) {
+    if (!ctx.end?.startsWith(`${fiscalYear}-`)) continue;
+    if (ctx.members.some((x) => x.includes("SeparateMember"))) continue;
+    const member = ctx.members.find(isReportableSegmentMember);
+    if (!member) continue;
+    const name = labelForMember(member, labels).slice(0, 80);
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    rows.push({ name, amount: null });
+  }
+  return rows.slice(0, 30);
+}
+
 function labelForMember(qname: string, labels: Map<string, string>): string {
   const n = localName(qname);
   if (labels.has(n)) return labels.get(n)!;
@@ -118,6 +158,8 @@ export function parseDartXbrlOperatingSegments(input: {
   instanceXml: string;
   labKoXml?: string | null;
   fiscalYear: number;
+  /** 부문 Revenue가 없을 때 보고부문 이름만(금액 null) 돌려줄지. 금융업(`isKsicFinanceIndustry`)만 켠다. */
+  namesOnlyFallback?: boolean;
 }): CompanySegmentRow[] {
   const labels = input.labKoXml ? parseDartXbrlKoLabels(input.labKoXml) : new Map<string, string>();
   const ctxs = parseContexts(input.instanceXml);
@@ -140,6 +182,8 @@ export function parseDartXbrlOperatingSegments(input: {
     if (!member) continue;
     hits.push({ amount, member, end: ctx.end });
   }
+  // 일반 기업은 부문 Revenue를 못 읽으면 비운다. 금액 없는 이름만 저장하면 이전 연도 금액을 가린다.
+  if (!hits.length) return input.namesOnlyFallback ? reportableSegmentNamesOnly(ctxs, labels, input.fiscalYear) : [];
   const end = pickEndDate(hits.map((h) => h.end), input.fiscalYear);
   if (!end) return [];
   const byMember = new Map<string, number>();
