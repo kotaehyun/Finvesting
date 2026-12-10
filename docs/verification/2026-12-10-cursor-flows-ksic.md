@@ -24,8 +24,8 @@
 | API | `flows.overview` | 반도체 SK하이닉스·한미반도체·이오테크닉스·DB하이텍, 금융 현대자동차·삼성생명·카카오·DB손해보험 |
 | 사업부문 원문 | `company_year_facts` kind=segment | 삼성전자 2024: DX 부문·DS부문·SDC·Harman(「반도체」 없음). 은행지주 4곳: 사업부문 행 없음 |
 
-- 삼성전자는 추천했던 사업부문 경로로도 들어오지 않는다(부문 이름이 DS). 다시 결정 필요.
-- 은행지주 4곳은 사업부문 데이터가 없어 금융에 안 들어간다. DART 사업부문 수집이 금융사에서 비는 이유는 아직 안 봤다.
+- 삼성전자: 사용자 결정(일반 증권 앱처럼 반도체 포함)에 따라 반도체 사업부문 키워드에 「DS부문」 추가. core 테스트 553 통과(29271·65121·DS부문·2629 제외 케이스).
+- 은행지주 4곳 사업부문이 비는 원인: KB금융 2025 사업보고서 XBRL(`fnlttXbrl`)을 받아 확인. 부문 축은 있다(은행부문·신용카드부문·증권부문·생명보험부문·손해보험부문). 그런데 (1) 금융사는 `Revenue` 요소가 없고 `RevenueFromInterest`·`FeeAndCommissionIncome` 등으로 공시하며, (2) 멤버 이름이 `…OfReportableSegmentsMember…`라 `parseDartXbrlOperatingSegments`의 `OfSegmentsMember`·`OfOperatingSegmentsMember` 조건에도 안 걸린다. 고치지 않음(금액 기준을 정해야 함).
 
 ## 못 함 / 사용자 판단 필요
 
