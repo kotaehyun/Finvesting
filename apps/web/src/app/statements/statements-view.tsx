@@ -1108,8 +1108,8 @@ function StatementSide({
               {rows.length ? (
                 <table className="erp-props">
                   <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.name}>
+                    {rows.map((r, i) => (
+                      <tr key={`${i}-${r.name}`}>
                         <th>{r.name}</th>
                         <td className="ro">{r.amount != null ? won(r.amount, currency) : "—"}</td>
                       </tr>
@@ -1129,8 +1129,8 @@ function StatementSide({
               {rows.length ? (
                 <table className="erp-props">
                   <tbody>
-                    {rows.slice(0, 8).map((r) => (
-                      <tr key={`${r.name}-${r.relation ?? ""}`}>
+                    {rows.slice(0, 8).map((r, i) => (
+                      <tr key={`${i}-${r.name}-${r.relation ?? ""}`}>
                         <th>{r.name}{r.relation ? ` · ${r.relation}` : ""}</th>
                         <td className="ro">
                           {r.ratio != null ? `${r.ratio}%` : "—"}
@@ -1153,8 +1153,8 @@ function StatementSide({
               {rows.length ? (
                 <table className="erp-props">
                   <tbody>
-                    {rows.slice(0, 12).map((r) => (
-                      <tr key={`${r.label}-${r.stockKind ?? ""}`}>
+                    {rows.slice(0, 12).map((r, i) => (
+                      <tr key={`${i}-${r.label}-${r.stockKind ?? ""}`}>
                         <th>{r.label}{r.stockKind ? ` (${r.stockKind})` : ""}</th>
                         <td className="ro">{r.current ?? "—"}</td>
                       </tr>
