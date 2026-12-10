@@ -202,15 +202,20 @@ function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** 업종 코드·사업부문명으로 테마 매칭. */
+/**
+ * 업종 코드·사업부문명으로 테마 매칭.
+ * `ksicPrefixes`는 한국표준산업분류다. EDGAR 개황의 코드는 미국 SIC라(예: 2834 의약품) 접두어를 대지 않는다.
+ */
 export function matchThemesForCompany(
   input: {
     industryCode?: string | null;
+    /** 생략하면 ksic. EDGAR 개황은 "sic". */
+    industryCodeSystem?: "ksic" | "sic";
     segments?: string[] | null;
   },
   catalog: readonly ThemeDef[] = THEMES,
 ): ThemeCompanyMatch {
-  const code = normalizeCode(input.industryCode);
+  const code = (input.industryCodeSystem ?? "ksic") === "ksic" ? normalizeCode(input.industryCode) : "";
   const segments = (input.segments ?? []).map((s) => s.trim()).filter(Boolean);
   const themeIds: ThemeId[] = [];
   const reasons: ThemeCompanyMatch["reasons"] = [];

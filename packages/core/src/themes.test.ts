@@ -52,6 +52,14 @@ describe("matchThemesForCompany", () => {
     expect(matchThemesForCompany({ industryCode: "41200" }).themeIds).toContain("infra");
   });
 
+  it("미국 SIC 코드는 KSIC 접두어로 매칭하지 않는다 (SIC 2834 의약품 ≠ KSIC 283 전력)", () => {
+    expect(matchThemesForCompany({ industryCode: "2834" }).themeIds).toContain("power");
+    expect(matchThemesForCompany({ industryCode: "2834", industryCodeSystem: "sic" }).themeIds).toEqual([]);
+    expect(
+      matchThemesForCompany({ industryCode: "2834", industryCodeSystem: "sic", segments: ["바이오 의약품"] }).themeIds,
+    ).toEqual(["bio"]);
+  });
+
   it("업종 대표 vs 테마·수급 그룹", () => {
     expect(THEMES.filter((t) => t.group === "leaders").map((t) => t.id)).toEqual([
       "semiconductor",
