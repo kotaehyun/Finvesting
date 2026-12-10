@@ -73,6 +73,7 @@ export const PERSONAL_NAV: NavGroup[] = [
       { href: "/fundamentals", label: "기업 숫자" },
       { href: "/news", label: "뉴스" },
       { href: "/opinions", label: "오피니언" },
+      { href: "/flows", label: "돈의 흐름" },
       { href: "/realty", label: "집" },
     ],
   },
@@ -131,6 +132,7 @@ export const BUSINESS_NAV: NavGroup[] = [
     items: [
       { href: "/invest", label: "투자 대시보드" },
       { href: "/markets", label: "시장" },
+      { href: "/flows", label: "돈의 흐름" },
       { href: "/realty", label: "부동산" },
       { href: "/news", label: "뉴스" },
       { href: "/opinions", label: "오피니언" },
@@ -139,8 +141,23 @@ export const BUSINESS_NAV: NavGroup[] = [
   { id: "ai", label: "AI", href: "/chat", items: [{ href: "/chat", label: "AI 비서" }] },
 ];
 
-export function navFor(mode: UiMode): NavGroup[] {
-  return mode === "business" ? BUSINESS_NAV : PERSONAL_NAV;
+/** 플래그 off인 화면을 메뉴에서 뺀다. */
+export function filterNavByFlags(
+  groups: NavGroup[],
+  flags: { moneyFlows?: boolean } = {},
+): NavGroup[] {
+  const moneyFlows = flags.moneyFlows !== false;
+  return groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => (i.href === "/flows" ? moneyFlows : true)),
+    }))
+    .filter((g) => g.items.length > 0);
+}
+
+export function navFor(mode: UiMode, flags?: { moneyFlows?: boolean }): NavGroup[] {
+  const base = mode === "business" ? BUSINESS_NAV : PERSONAL_NAV;
+  return flags ? filterNavByFlags(base, flags) : base;
 }
 
 /** 모드를 바꾸면 갈 첫 화면. */

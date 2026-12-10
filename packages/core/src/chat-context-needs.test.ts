@@ -50,4 +50,12 @@ describe("chatContextNeeds", () => {
     const joined = ["삼성전자 뉴스 요약해줘", "그럼 내 보유에 영향 있어?"].join("\n");
     expect(chatContextNeeds(joined).news).toBe(true);
   });
+
+  it("테마·자금 흐름 질문은 flows만", () => {
+    const n = chatContextNeeds("반도체 테마 기사와 내 노출을 알려줘.");
+    expect(n.flows).toBe(true);
+    expect(n.holdings).toBe(true);
+    expect(n.statements).toBe(false);
+    expect(n.macro).toBe(false);
+  });
 });

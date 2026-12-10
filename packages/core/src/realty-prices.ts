@@ -22,6 +22,8 @@ export type EcosKbPriceSpec = {
 export type EcosRebRegion = {
   id: string;
   item: string;
+  /** 표마다 항목코드가 다를 때만(901Y151 8개도 d2_2). */
+  itemByKind?: Partial<Record<RealtyPriceKind, string>>;
   label: string;
   group: RealtyPriceRegionGroup;
   suffix: string;
@@ -50,6 +52,10 @@ export const ECOS_REB_JEONSE_STAT = dataFile.ECOS_REB_JEONSE_STAT as string;
 export const ECOS_REB_RENT_STAT = dataFile.ECOS_REB_RENT_STAT as string;
 export const ECOS_REB_TYPE_APT = dataFile.ECOS_REB_TYPE_APT as { item: string; name: string };
 export const ECOS_REB_REGIONS = dataFile.ECOS_REB_REGIONS as readonly EcosRebRegion[];
+/** 부동산원 지수 기준월(=100). 표가 바뀌면 코드 접두어도 같이 바꿔 옛 기준 값과 섞지 않는다. */
+export const ECOS_REB_BASE_PERIOD = dataFile.ECOS_REB_BASE_PERIOD as string;
+export const ECOS_REB_CODE_PREFIX = dataFile.ECOS_REB_CODE_PREFIX as string;
+export const ECOS_REB_TABLE_NOTE = dataFile.ECOS_REB_TABLE_NOTE as string;
 export const REALTY_MONTHLY_RENT_NOTE = dataFile.MONTHLY_RENT_NOTE as string;
 /** KB 지수 기준시점(=100). 확인 전이면 null(데이터 없음). */
 export const REALTY_KB_BASE_PERIOD = dataFile.KB_BASE_PERIOD as string | null;
@@ -57,9 +63,9 @@ export const REALTY_KB_BASE_PERIOD_NOTE = dataFile.KB_BASE_PERIOD_NOTE as string
 export const REALTY_PRICES_VERIFIED_NOTE = (dataFile.defaults as { verifiedNote?: string }).verifiedNote ?? null;
 
 const REB_KIND_STATS: readonly { kind: RealtyPriceKind; stat: string; prefix: string; kindLabel: string }[] = [
-  { kind: "sale", stat: ECOS_REB_SALE_STAT, prefix: "ECOS_REB_SALE_APT", kindLabel: "매매" },
-  { kind: "jeonse", stat: ECOS_REB_JEONSE_STAT, prefix: "ECOS_REB_JEONSE_APT", kindLabel: "전세" },
-  { kind: "rent", stat: ECOS_REB_RENT_STAT, prefix: "ECOS_REB_RENT_APT", kindLabel: "월세" },
+  { kind: "sale", stat: ECOS_REB_SALE_STAT, prefix: `${ECOS_REB_CODE_PREFIX}_SALE_APT`, kindLabel: "매매" },
+  { kind: "jeonse", stat: ECOS_REB_JEONSE_STAT, prefix: `${ECOS_REB_CODE_PREFIX}_JEONSE_APT`, kindLabel: "전세" },
+  { kind: "rent", stat: ECOS_REB_RENT_STAT, prefix: `${ECOS_REB_CODE_PREFIX}_RENT_APT`, kindLabel: "월세" },
 ];
 
 export const ECOS_REB_PRICE_SPECS: readonly EcosRebPriceSpec[] = REB_KIND_STATS.flatMap((k) =>
@@ -69,7 +75,7 @@ export const ECOS_REB_PRICE_SPECS: readonly EcosRebPriceSpec[] = REB_KIND_STATS.
     stat: k.stat,
     typeItem: ECOS_REB_TYPE_APT.item,
     typeName: ECOS_REB_TYPE_APT.name,
-    regionItem: r.item,
+    regionItem: r.itemByKind?.[k.kind] ?? r.item,
     regionId: r.id,
     regionLabel: r.label,
     regionGroup: r.group,

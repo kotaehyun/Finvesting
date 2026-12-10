@@ -20,6 +20,8 @@
 | `insurance_policies` | 민영 보험 증권. 상품명·보험사·종류·월보험료·사망/암/뇌/심장/상해/후유장해 가입액·실손 여부. 4대보험과 별개. `/profile` 11 보험내역. 보장 분석은 `core/insurance-coverage.ts` (육각·칠각). AI 추천은 `insurance.recommend` (상품명 금지) |
 | `transactions` | 입출금 원장. `amount`는 항상 양수, `direction`(in/out/transfer)으로 방향. `category`로 수입/고정비/변동비/저축·투자/이체 분류. CSV 가져오기는 입금=`other_income`, 출금=`uncategorized`. `/accounts`에서 `transactions.updateCategory`로 수정(입·출금 모두 `transfer` 가능). 이체는 `summarizeCashflow`에서 수입·소비에 넣지 않음. `source`는 `csv:<파서id>`, `raw`에 원본 행. 같은 계좌·날짜·금액·방향·메모는 재업로드 시 건너뜀. 잔액은 파일에서 **가장 늦은 날짜**의 값을 쓰고, 그 날짜가 계좌의 기존 최신 거래보다 오래면 현재 잔액을 덮지 않음. `commitImport`·`profile.workspaceSave`는 DB 트랜잭션 |
 | `expense_account_maps` | 사용자·인격(personal\|business\|corporation)별 거래 분류·키워드 → 비용계정 코드. `source` seed\|user\|ai. 분개 시 유저 맵 우선(ADR 0077). `(user_id, business_role, match_key)` 유니크 |
+| `user_flow_themes` | 「돈의 흐름」사용자가 추가한 테마. `theme_group` leaders\|crowded, 뉴스·세그먼트 키워드, 선택 KSIC 앞자리. `(user_id, label)` 유니크. ADR 0082 |
+| `user_flow_theme_picks` | 테마별 「내가 고른 대표」. `(user_id, theme_id, symbol)` 유니크. `theme_id`는 기본 테마 id 또는 `user_flow_themes.id`. ADR 0082 |
 
 카테고리 → 현금흐름 분류 매핑은 `packages/core/src/cashflow.ts`의 상수가 기준. 고정비에 `phone`·`income_tax`·`health_insurance` 포함. 분류 `transfer`와 `direction=transfer`는 수입·소비·저축에서 제외. `/profile` 07 임금명세서는 근로기준법 시행령 제27조의2·고용노동부 작성 예시(지급|공제 양란, 매월지급·격월/부정기). 연말정산 칸은 같은 양란의 12개월 합 + 소득세법 과세표준 기초(홈택스 제출 아님). 차변=지급, 대변=공제·보통예금(실수령). 급여전표 차변합=대변합=세전. 월 보통예금 여유=차변−대변. 추이(`core/trends.ts`) 소비는 이체·저축·투자·근로소득세를 뺀 출금. 통장내역은 `transactions.listAll`.
 

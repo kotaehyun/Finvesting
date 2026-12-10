@@ -1,22 +1,35 @@
+import { useId } from "react";
+import { BADGE_H, axisDigits, badgeY, monotonePath } from "@finvesting/core";
+
+/** SVG url(#…)에 넣을 id. useId의 「:」는 뺀다. */
+function useSvgId(prefix: string) {
+  return `${prefix}${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+}
+
 export function RealtySpark({ values, up }: { values: number[]; up: boolean | null }) {
+  const gradId = useSvgId("spark-grad");
   if (values.length < 2) return <RealtySparkEmpty />;
   const w = 220;
   const h = 64;
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
-  const pts = values.map((v, i) => {
-    const x = values.length === 1 ? w / 2 : (i / (values.length - 1)) * w;
-    const y = h - ((v - min) / span) * (h - 4) - 2;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const d = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.replace(",", " ")}`).join(" ");
-  const last = pts[pts.length - 1];
-  if (!last) return <RealtySparkEmpty />;
-  const area = `${d} L${last.split(",")[0]} ${h} L0 ${h} Z`;
+  const pts = values.map((v, i) => ({
+    x: (i / (values.length - 1)) * w,
+    y: h - ((v - min) / span) * (h - 4) - 2,
+  }));
+  const d = monotonePath(pts);
+  const lastX = pts[pts.length - 1]!.x;
+  const area = `${d} L${lastX.toFixed(1)} ${h} L0 ${h} Z`;
   return (
     <svg className={`index-spark${up == null ? "" : up ? " up" : " down"}`} viewBox={`0 0 ${w} ${h}`} width="100%" height={h} preserveAspectRatio="none" aria-hidden="true">
-      <path d={area} fill="currentColor" opacity="0.14" />
+      <defs>
+        <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0.22" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
+      <path d={area} fill={`url(#${gradId})`} />
       <path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
@@ -24,10 +37,8 @@ export function RealtySpark({ values, up }: { values: number[]; up: boolean | nu
 
 type LoanChartPoint = { date: string; value: number };
 
-function chartLabel(n: number) {
-  const abs = Math.abs(n);
-  const digits = abs >= 100 ? 0 : 1;
-  return n.toLocaleString("ko-KR", { maximumFractionDigits: digits });
+function chartLabel(n: number, digits: number) {
+  return n.toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 function monthLabel(date: string) {
@@ -71,6 +82,7 @@ export function RealtyLoanBars({ points, caption }: { points: LoanChartPoint[]; 
   const base = padT + innerH;
   const last = points.length - 1;
   const yTicks = [min, (min + max) / 2, max];
+  const digits = axisDigits(min, max);
   const step = Math.max(1, Math.round(points.length / 4));
   const xIdx = [...new Set([0, ...Array.from({ length: points.length }, (_, i) => i).filter((i) => i % step === 0), last])];
   return (
@@ -80,7 +92,7 @@ export function RealtyLoanBars({ points, caption }: { points: LoanChartPoint[]; 
           <g key={i}>
             <line x1={padL} x2={w - padR} y1={yOf(v)} y2={yOf(v)} stroke="currentColor" opacity="0.12" />
             <text x={padL - 6} y={yOf(v) + 3} textAnchor="end" fontSize="11" fill="currentColor" opacity="0.72">
-              {chartLabel(v)}
+              {chartLabel(v, digits)}
             </text>
           </g>
         ))}
@@ -106,7 +118,7 @@ export function RealtyLoanBars({ points, caption }: { points: LoanChartPoint[]; 
           );
         })}
         <text x={padL + last * slot + slot / 2 + dx} y={yOf(points[last]!.value) - dy - 6} textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">
-          {chartLabel(points[last]!.value)}
+          {points[last]!.value.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}
         </text>
         {xIdx.map((i) => (
           <text
@@ -139,6 +151,7 @@ export function RealtyLoanChart({
   tone?: "balance" | "up" | "down";
   compact?: boolean;
 }) {
+  const gradId = useSvgId("loan-grad");
   const w = 320;
   const h = compact ? 108 : 148;
   const padL = 40;
@@ -168,10 +181,16 @@ export function RealtyLoanChart({
   const innerH = h - padT - padB;
   const xOf = (i: number) => padL + (i / (points.length - 1)) * innerW;
   const yOf = (v: number) => padT + innerH - ((v - y0) / (y1 - y0)) * innerH;
-  const d = points.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)} ${yOf(p.value).toFixed(1)}`).join(" ");
+  const d = monotonePath(points.map((p, i) => ({ x: xOf(i), y: yOf(p.value) })));
   const last = points.length - 1;
   const area = `${d} L${xOf(last).toFixed(1)} ${padT + innerH} L${xOf(0).toFixed(1)} ${padT + innerH} Z`;
+  const lastX = xOf(last);
+  const lastY = yOf(points[last]!.value);
+  const badgeText = points[last]!.value.toLocaleString("ko-KR", { maximumFractionDigits: 1 });
+  const badgeW = badgeText.length * 6.4 + 10;
+  const badgeTop = badgeY(lastY, padT, padT + innerH);
   const yTicks = [min, (min + max) / 2, max];
+  const digits = axisDigits(min, max);
   const xIdx = [0, Math.floor(last / 2), last].filter((v, i, a) => a.indexOf(v) === i);
   return (
     <figure className={`loan-chart ${tone}`}>
@@ -180,13 +199,25 @@ export function RealtyLoanChart({
           <g key={i}>
             <line x1={padL} x2={w - padR} y1={yOf(v)} y2={yOf(v)} stroke="currentColor" opacity="0.14" />
             <text x={padL - 4} y={yOf(v) + 3} textAnchor="end" fontSize="10" fill="currentColor" opacity="0.7">
-              {chartLabel(v)}
+              {chartLabel(v, digits)}
             </text>
           </g>
         ))}
-        <path d={area} fill="currentColor" opacity="0.14" />
+        <defs>
+          <linearGradient id={gradId} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0.22" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path d={area} fill={`url(#${gradId})`} />
         <path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
-        <circle cx={xOf(last)} cy={yOf(points[last]!.value)} r="3.2" fill="currentColor" />
+        <circle cx={lastX} cy={lastY} r="3.2" fill="currentColor" />
+        <g className="loan-chart-badge">
+          <rect x={lastX - badgeW} y={badgeTop} width={badgeW} height={BADGE_H} rx="4" fill="var(--card)" stroke="currentColor" strokeOpacity="0.4" />
+          <text x={lastX - 5} y={badgeTop + 12} textAnchor="end" fontSize="11" fontWeight="600" fill="currentColor">
+            {badgeText}
+          </text>
+        </g>
         {xIdx.map((i) => (
           <text
             key={points[i]!.date}

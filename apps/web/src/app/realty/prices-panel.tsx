@@ -41,8 +41,12 @@ type PricesData = {
   monthlyRent: { status: "ok" | "empty" | "unavailable"; note: string };
 } | undefined;
 
-const pct = (n: number | null) =>
-  n == null || !Number.isFinite(n) ? "—" : `${n >= 0 ? "+" : ""}${(n * 100).toFixed(2)}%`;
+const pct = (n: number | null) => {
+  if (n == null || !Number.isFinite(n)) return "—";
+  const s = (n * 100).toFixed(2);
+  if (Number(s) === 0) return "0.00%";
+  return `${n > 0 ? "+" : ""}${s}%`;
+};
 
 const idx = (n: number | null) =>
   n == null || !Number.isFinite(n) ? "—" : n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
@@ -76,9 +80,8 @@ export function RealtyPricesPanel({
   }, [data, kind, group]);
 
   const selected = useMemo(() => {
-    if (!data?.reb) return null;
-    return data.reb.find((s) => s.kind === kind && s.region === regionId) ?? rows[0] ?? null;
-  }, [data, kind, regionId, rows]);
+    return rows.find((s) => s.region === regionId) ?? rows[0] ?? null;
+  }, [regionId, rows]);
 
   if (loading) {
     return <p className="muted" style={{ margin: 0 }}>집값·전세·월세 지수를 불러오는 중…</p>;

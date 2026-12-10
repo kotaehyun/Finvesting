@@ -21,6 +21,8 @@ export type ChatContextNeeds = {
   opinions: boolean;
   worldIndex: boolean;
   macro: boolean;
+  /** ADR 0081 「돈의 흐름」테마 요약 */
+  flows: boolean;
 };
 
 const ALL: ChatContextNeeds = {
@@ -41,6 +43,7 @@ const ALL: ChatContextNeeds = {
   opinions: true,
   worldIndex: true,
   macro: true,
+  flows: true,
 };
 
 function has(q: string, re: RegExp): boolean {
@@ -68,14 +71,28 @@ export function chatContextNeeds(question: string): ChatContextNeeds {
   const portQ = has(q, /순자산|자산|보유|포트폴리오|비중|비트코인|\bbtc\b|매수|매도|투자/i);
   const riskQ = has(q, /리스크|위험|집중|비상금/);
   const styleQ = has(q, /성향|투자성향|적합성/);
+  const flowsQ = has(
+    q,
+    /반도체|2차전지|이차전지|배터리|바이오|제약|자동차|모빌리티|방산|조선|금융|플랫폼|소프트웨어|전력|원전|인프라|건설|테마|자금\s*흐름|돈의\s*흐름/,
+  );
 
   // 짧은 사실 질문: 자산·보유만
-  if (has(q, /순자산|투자\s*비중/) && !newsQ && !stmtQ && !fundQ && !macroQ) {
+  if (has(q, /순자산|투자\s*비중/) && !newsQ && !stmtQ && !fundQ && !macroQ && !flowsQ) {
     return {
       ...Object.fromEntries(Object.keys(ALL).map((k) => [k, false])) as ChatContextNeeds,
       assets: true,
       holdings: true,
       guide: has(q, /배분|가이드/),
+    };
+  }
+
+  // 테마·자금 흐름만
+  if (flowsQ && !portQ && !stmtQ && !fundQ && !taxQ) {
+    return {
+      ...Object.fromEntries(Object.keys(ALL).map((k) => [k, false])) as ChatContextNeeds,
+      flows: true,
+      holdings: true,
+      news: newsQ,
     };
   }
 
@@ -115,6 +132,7 @@ export function chatContextNeeds(question: string): ChatContextNeeds {
     opinions: opinionQ,
     worldIndex: indexQ,
     macro: macroQ,
+    flows: flowsQ,
   };
 
   return needs;
