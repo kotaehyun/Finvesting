@@ -179,3 +179,19 @@ export function matchExpenseAccount(
 export function isExpenseAccountCode(code: string): boolean {
   return STANDARD_CHART_OF_ACCOUNTS[code]?.category === "expense";
 }
+
+/**
+ * 저장된 계정 이름이 코드표와 다르면 경고 문구.
+ * 코드표에 없는 코드는 null(「코드표에 없는 코드」는 UI에서 따로).
+ */
+export function expenseAccountNameMismatch(
+  accountCode: string,
+  storedName: string,
+): string | null {
+  const chart = STANDARD_CHART_OF_ACCOUNTS[accountCode];
+  if (!chart) return null;
+  const stored = storedName.trim();
+  const chartName = chart.name.trim();
+  if (!stored || stored === chartName) return null;
+  return `이름 다름 · 저장 ${stored} / 코드표 ${chartName}`;
+}

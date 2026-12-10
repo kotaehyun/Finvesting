@@ -54,7 +54,8 @@ export function goalProgress(input: {
 
   if (input.kind === "emergency") {
     const t = target ?? 0;
-    if (t <= 0 && current <= 0) {
+    // 프로필 미입력(목표 0)은 달성으로 보지 않는다 (G3).
+    if (t <= 0) {
       return {
         status: "empty",
         kind: "emergency",
@@ -72,7 +73,7 @@ export function goalProgress(input: {
       kind: "emergency",
       targetAmount: t,
       currentAmount: current,
-      ratio: t > 0 ? clamp01(current / t) : null,
+      ratio: clamp01(current / t),
       remaining,
       monthlyPace: pace,
       monthsToHit: monthsToHit(remaining, pace),

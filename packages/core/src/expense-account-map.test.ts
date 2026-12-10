@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EXPENSE_MAP_SEEDS,
+  expenseAccountNameMismatch,
   expenseMapSourceLabel,
   matchExpenseAccount,
   parseExpenseMapRole,
@@ -115,5 +116,13 @@ describe("expense-account-map", () => {
   it("EXPENSE_CODES_PROMPT는 코드표 expense에서 만든다", () => {
     expect(EXPENSE_CODES_PROMPT).toContain("811 복리후생비");
     expect(EXPENSE_CODES_PROMPT).toContain("831 지급수수료");
+  });
+
+  it("저장된 이름이 코드표와 다르면 경고 문구", () => {
+    expect(expenseAccountNameMismatch("813", "통신비")).toBe(
+      `이름 다름 · 저장 통신비 / 코드표 ${STANDARD_CHART_OF_ACCOUNTS["813"]!.name}`,
+    );
+    expect(expenseAccountNameMismatch("813", STANDARD_CHART_OF_ACCOUNTS["813"]!.name)).toBeNull();
+    expect(expenseAccountNameMismatch("999", "없는코드")).toBeNull();
   });
 });

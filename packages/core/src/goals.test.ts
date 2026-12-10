@@ -33,6 +33,18 @@ describe("emergencyGoalFromProfile", () => {
     expect(g.ratio).toBe(1);
     expect(g.monthsToHit).toBe(0);
   });
+
+  it("목표가 0(프로필 미입력)이면 empty", () => {
+    const g = emergencyGoalFromProfile({
+      monthlyFixedCost: 0,
+      emergencyFundMonths: 0,
+      liquidAssets: 3_000_000,
+      monthlyPace: 100_000,
+    });
+    expect(g.status).toBe("empty");
+    expect(g.monthsToHit).toBeNull();
+    expect(g.ratio).toBeNull();
+  });
 });
 
 describe("debtPayoffGoal", () => {

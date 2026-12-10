@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   STANDARD_CHART_OF_ACCOUNTS,
+  expenseAccountNameMismatch,
   expenseMapSourceLabel,
   txnCategoryKo,
   type ExpenseMapRole,
@@ -215,6 +216,7 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
               {list.data.items.map((row) => {
                 const editing = editingId === row.id;
                 const knownCode = Boolean(STANDARD_CHART_OF_ACCOUNTS[row.accountCode]);
+                const nameWarn = expenseAccountNameMismatch(row.accountCode, row.accountName);
                 return (
                   <tr key={row.id}>
                     <td className="ro">
@@ -240,6 +242,12 @@ export function ExpenseMapPanel({ business, role, onRoleChange }: Props) {
                             <span className="erp-hint warn" role="status">
                               {" "}
                               코드표에 없는 코드
+                            </span>
+                          )}
+                          {nameWarn && (
+                            <span className="erp-hint warn" role="status">
+                              {" "}
+                              {nameWarn}
                             </span>
                           )}
                         </>

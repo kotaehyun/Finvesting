@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { buildCashflowTrends, listMonths } from "./trends";
+import { buildCashflowTrends, listCompletedMonths, listMonths } from "./trends";
 
 describe("listMonths", () => {
   it("기준월을 포함해 거꾸로 채운다", () => {
     expect(listMonths("2026-09", 3)).toEqual(["2026-07", "2026-08", "2026-09"]);
+  });
+});
+
+describe("listCompletedMonths", () => {
+  it("throughMonth 전달까지 완료된 3개월(12월 8일 기준 9·10·11)", () => {
+    expect(listCompletedMonths("2026-12", 3)).toEqual(["2026-09", "2026-10", "2026-11"]);
   });
 });
 

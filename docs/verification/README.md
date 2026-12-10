@@ -43,6 +43,7 @@
 | 12-09 급등·대표·myPicks (`feat/flows-ui-polish`) | ✅ typecheck·core 541·0013 migrate. 화면 실측 ❌(윈도우 수집 없음) | 2026-12-09 | Cursor |
 | `/flows` 돈의 흐름 1차 (ADR 0081) | ✅ typecheck·core531/interop18·4모드·플래그 off 메뉴·API·챗(on: flows 인용 / off: 블록 없음). 구성기업 데이터 ❌. `dev` `2cc1086` | 2026-12-08 | Cursor |
 | `/goals` 모으기·갚기 (N5, ADR 0080) | ✅ goals/ui-mode 테스트·tsc·4조합 DOM(막대·카드 색). 대출 계좌 있는 데이터 ❌ | 2026-12-08 | Cursor |
+| 리뷰 12-08 오후 Q·G (`fix/review-1208-pm`) | ✅ typecheck·core524·데모 대출2 ETA 분리·`/goals`·`/accounting` 4조합·이름불일치 경고. Q1 SQL 실행 ❌ | 2026-12-08 | Cursor |
 | 리뷰 12-08 Y·Z (`fix/review-1208`) | ✅ typecheck·core521/interop18·askStream 첫글자 4문항+Y2·`/accounting` 4조합 패널. Z1 SQL 실행·없는코드 경고 실행 ❌(DB 0행) | 2026-12-08 | Cursor |
 | 챗 속도 (`feat/chat-speed`, ADR 0079) | ✅ 4문항 5~21초(이전 64~88)·CHAT_TIMING. 스트림 첫 글자 ✅([review-yz](./2026-12-08-cursor-review-yz.md)) | 2026-12-08 | Cursor |
 | AI 비서 개선 (`feat/ai-assistant-improve`, ADR 0078) | ✅ typecheck·core 506/interop 18·`chat.ask` 4문항·삼성전자 뉴스 키워드. 스트림 첫 글자 ✅([review-yz](./2026-12-08-cursor-review-yz.md)) | 2026-12-08 | Cursor |
