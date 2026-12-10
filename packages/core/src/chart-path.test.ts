@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BADGE_H, badgeY, linePath, monotonePath, pathYValues } from "./chart-path";
+import { BADGE_H, axisDigits, badgeY, linePath, monotonePath, pathYValues } from "./chart-path";
 
 const pts = (ys: number[]) => ys.map((y, i) => ({ x: i * 10, y }));
 
@@ -46,6 +46,16 @@ describe("chart-path", () => {
     const d = monotonePath(pts([10, 20]));
     expect(d).toBe(linePath(pts([10, 20])));
     expect(d.match(/L/g)).toHaveLength(1);
+  });
+
+  it("axisDigits: 좁은 범위의 눈금 min·mid·max가 서로 다르게 찍힌다", () => {
+    const cases: Array<[number, number]> = [[100, 100.6], [98.9, 106], [83.2, 104], [0.1, 0.4], [1200, 5400]];
+    for (const [lo, hi] of cases) {
+      const d = axisDigits(lo, hi);
+      const labels = [lo, (lo + hi) / 2, hi].map((v) => v.toFixed(d));
+      expect(new Set(labels).size).toBe(3);
+    }
+    expect(axisDigits(1200, 5400)).toBe(0);
   });
 
   it("badgeY: 위 여백이 있으면 끝점 위, 없으면 아래. 끝점 원과 겹치지 않는다", () => {

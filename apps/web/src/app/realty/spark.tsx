@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { BADGE_H, badgeY, monotonePath } from "@finvesting/core";
+import { BADGE_H, axisDigits, badgeY, monotonePath } from "@finvesting/core";
 
 /** SVG url(#…)에 넣을 id. useId의 「:」는 뺀다. */
 function useSvgId(prefix: string) {
@@ -37,10 +37,8 @@ export function RealtySpark({ values, up }: { values: number[]; up: boolean | nu
 
 type LoanChartPoint = { date: string; value: number };
 
-function chartLabel(n: number) {
-  const abs = Math.abs(n);
-  const digits = abs >= 100 ? 0 : 1;
-  return n.toLocaleString("ko-KR", { maximumFractionDigits: digits });
+function chartLabel(n: number, digits: number) {
+  return n.toLocaleString("ko-KR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 function monthLabel(date: string) {
@@ -84,6 +82,7 @@ export function RealtyLoanBars({ points, caption }: { points: LoanChartPoint[]; 
   const base = padT + innerH;
   const last = points.length - 1;
   const yTicks = [min, (min + max) / 2, max];
+  const digits = axisDigits(min, max);
   const step = Math.max(1, Math.round(points.length / 4));
   const xIdx = [...new Set([0, ...Array.from({ length: points.length }, (_, i) => i).filter((i) => i % step === 0), last])];
   return (
@@ -93,7 +92,7 @@ export function RealtyLoanBars({ points, caption }: { points: LoanChartPoint[]; 
           <g key={i}>
             <line x1={padL} x2={w - padR} y1={yOf(v)} y2={yOf(v)} stroke="currentColor" opacity="0.12" />
             <text x={padL - 6} y={yOf(v) + 3} textAnchor="end" fontSize="11" fill="currentColor" opacity="0.72">
-              {chartLabel(v)}
+              {chartLabel(v, digits)}
             </text>
           </g>
         ))}
@@ -119,7 +118,7 @@ export function RealtyLoanBars({ points, caption }: { points: LoanChartPoint[]; 
           );
         })}
         <text x={padL + last * slot + slot / 2 + dx} y={yOf(points[last]!.value) - dy - 6} textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">
-          {chartLabel(points[last]!.value)}
+          {points[last]!.value.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}
         </text>
         {xIdx.map((i) => (
           <text
@@ -191,6 +190,7 @@ export function RealtyLoanChart({
   const badgeW = badgeText.length * 6.4 + 10;
   const badgeTop = badgeY(lastY, padT, padT + innerH);
   const yTicks = [min, (min + max) / 2, max];
+  const digits = axisDigits(min, max);
   const xIdx = [0, Math.floor(last / 2), last].filter((v, i, a) => a.indexOf(v) === i);
   return (
     <figure className={`loan-chart ${tone}`}>
@@ -199,7 +199,7 @@ export function RealtyLoanChart({
           <g key={i}>
             <line x1={padL} x2={w - padR} y1={yOf(v)} y2={yOf(v)} stroke="currentColor" opacity="0.14" />
             <text x={padL - 4} y={yOf(v) + 3} textAnchor="end" fontSize="10" fill="currentColor" opacity="0.7">
-              {chartLabel(v)}
+              {chartLabel(v, digits)}
             </text>
           </g>
         ))}

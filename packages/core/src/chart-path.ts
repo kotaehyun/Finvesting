@@ -62,6 +62,15 @@ export function pathYValues(d: string): number[] {
   return nums.filter((_, i) => i % 2 === 1);
 }
 
+/** 축 눈금 소수 자리. 범위가 좁을수록 자리를 늘려 같은 숫자가 두 번 찍히지 않게 한다. */
+export function axisDigits(min: number, max: number): number {
+  const span = Math.abs(max - min);
+  if (span === 0) return Math.abs(max) >= 100 ? 0 : 1;
+  if (span >= 50) return 0;
+  if (span >= 2) return 1;
+  return 2;
+}
+
 export const BADGE_H = 16;
 
 /**
