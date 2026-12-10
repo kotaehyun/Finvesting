@@ -10,7 +10,8 @@
 
 **다음 할 일**
 1. 맥에서 worker를 상시 실행(`pnpm --filter @finvesting/worker start`)할지 사용자 결정
-2. `themes.json` 반도체 note의 「H2: 윈도우 DB 미기동…미확인」 문구는 12-10 맥 실측으로 갱신 필요(삼성전자 264 결정과 함께)
+2. ~~`themes.json` 반도체 note 갱신~~ → `fix/themes-ksic-1210`에서 반도체 29271·금융 651 추가(KSIC 11차 원문 대조), note 갱신
+3. 삼성전자(264, 사업부문 DS) 처리 방법 다시 결정. 은행지주 사업부문 데이터가 없는 이유 확인
 
 ## 2026-12-10 — 「돈의 흐름」 구성 기업 맥 DB 확인 (`fix/flows-ksic-source`, Cursor)
 **한 일**
