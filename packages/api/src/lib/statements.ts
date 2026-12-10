@@ -15,6 +15,7 @@ import {
   goingConcernMentioned,
   lookupServices,
   alignStatementRows,
+  dedupeDividendRows,
   defaultStatementYear,
   statementRatiosForPeriod,
   type AuditBrief,
@@ -216,7 +217,7 @@ export async function loadStatementBundle(db: Db, instrumentId: string, year?: n
   const dividendsRaw = (yearFacts.find((f) => f.kind === "dividend")?.items ?? null) as CompanyDividendRow[] | null;
   const segmentsRaw = (yearFacts.find((f) => f.kind === "segment")?.items ?? null) as CompanySegmentRow[] | null;
   const holders = Array.isArray(holdersRaw) && holdersRaw.length ? holdersRaw : null;
-  const dividends = Array.isArray(dividendsRaw) && dividendsRaw.length ? dividendsRaw : null;
+  const dividends = Array.isArray(dividendsRaw) && dividendsRaw.length ? dedupeDividendRows(dividendsRaw) : null;
   const segments = Array.isArray(segmentsRaw) && segmentsRaw.length ? segmentsRaw : null;
 
   const context = formatStatementContext({
