@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-11 — 리뷰 12-11-2 V1·V2·V4 (`fix/quotes-stale-v1`, Cursor)
+**한 일**
+- V1: 시세 멈춤을 종목별로 판정(core `quoteFreshnessByItem`). 홈·`/flows` 「시세가 멈춘 종목 N개(가장 오래된 {날짜})」. `/flows` 급등은 시작·끝 5평일 안에 시세가 있어야 순위에 넣고 아니면 「시세 부족 N곳」(12-09-2 S1 포함). 대표는 시가총액 기준일 stale이면 제외
+- V2: `apps/worker/src/scripts/fix-asia-quote-dates.ts`(dry-run 기본, 실행은 사용자). 지난 일봉 채우기 `backfill-yahoo-history.ts`는 맥 DB에 실행(4,968봉 INSERT)
+- V4: `docs/tech/commands.md` 2.3에 launchd 상시 실행 방법(설치 안 함)
+- 커밋 `5379f69`. 검증 `docs/verification/2026-12-11-cursor-quotes-stale-v1.md`
+
+**다음 할 일**
+1. push·dev 머지(사용자 지시)
+2. 윈도우 DB에서 `fix-asia-quote-dates.ts` dry-run → `APPLY=1`(사용자)
+3. launchd 설치 여부 결정(사용자)
+4. `fix/flows-surging-quality` 남은 S2·S4
+
+**막힌 것**
+- 없음
+
 ## 2026-12-11 — 리뷰 12-11 반영 (`fix/review-1210-pm` A, `fix/quotes-stale` B, Cursor)
 **한 일**
 - A: 리뷰 원문 3건 커밋·README 표, U2 주석(64992 대상은 에코프로·4대 금융지주뿐, 증권·보험 중심 지주 없음)
