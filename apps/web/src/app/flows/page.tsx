@@ -9,6 +9,7 @@ import {
   flowsCopyHasBannedPhrase,
   moneyFlowsEnabled,
   parseThemeKeywords,
+  quoteStaleMessage,
   type ThemeGroup,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
@@ -590,6 +591,13 @@ export default function FlowsPage() {
         <div className="flows-summary-item">
           <span className="flows-summary-label">구성 기업</span>
           <strong className="flows-summary-value">{companyCount}곳</strong>
+        </div>
+        <div className="flows-summary-item">
+          <span className="flows-summary-label">시세 기준</span>
+          <strong className="flows-summary-value">{data.quoteAsOf ?? "데이터 없음"}</strong>
+          {data.quoteFreshness.status === "stale" && (
+            <span className="warn" role="status">{quoteStaleMessage(data.quoteFreshness.asOf)}</span>
+          )}
         </div>
         {data.hasOverlap && (
           <div className="flows-summary-item flows-summary-overlap">

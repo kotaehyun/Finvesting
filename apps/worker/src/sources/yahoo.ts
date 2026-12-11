@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db, quotes, fundamentals, macroIndicators } from "@finvesting/db";
-import { parseEnvTargets, unionUnique, WORLD_INDICES, worldIndexByYahoo, worldIndexMarket, worldIndexYahooTickers, yahooSavesFundamentals, yahooTickersFor, yahooBoardMarket, yahooBoardSymbol, DEFAULT_YAHOO_STOCKS, FX_PAIRS, fxYahooTickers, statementLookupYahooTickers } from "@finvesting/core";
+import { parseEnvTargets, unionUnique, WORLD_INDICES, worldIndexByYahoo, worldIndexMarket, worldIndexYahooTickers, yahooSavesFundamentals, yahooTickersFor, yahooBoardMarket, yahooBoardSymbol, DEFAULT_YAHOO_STOCKS, FX_PAIRS, fxYahooTickers, statementLookupYahooTickers, quoteBackfillStart } from "@finvesting/core";
 import { ensureInstrument, ensureIdentifier, loadQuoteTargets } from "../lib/instruments";
 
 // Yahoo Finance — 비공식 라이브러리 yahoo-finance2 v3 (v2는 2025년 지원 종료).
@@ -29,7 +29,7 @@ type ChartBar = {
 type Yf = {
   quote: (s: string) => Promise<unknown>;
   quoteSummary: (s: string, opts: { modules: string[] }) => Promise<Summary>;
-  chart: (s: string, opts: { period1: string; interval: "1d" }) => Promise<{ quotes: ChartBar[]; meta?: { currency?: string } }>;
+  chart: (s: string, opts: { period1: string; interval: "1d" }) => Promise<{ quotes: ChartBar[]; meta?: { currency?: string; exchangeTimezoneName?: string } }>;
 };
 type Held = { id: string; symbol: string; market: string; name: string; assetClass: string; currency: string };
 type Job = { tickers: string[]; inst?: Held };
@@ -107,6 +107,38 @@ async function chartWithRetry(yf: Yf, sym: string, period1: string, tries = 3): 
     }
   }
   return null;
+}
+
+// worker가 멈춘 동안 빈 일봉 채우기. quote()는 당일 1건만 넣으므로 공백이 남는다.
+// 날짜는 거래소 시간대(meta.exchangeTimezoneName) 기준. 이미 있는 날짜는 건드리지 않는다.
+async function backfillGap(yf: Yf, instrumentId: string, ticker: string, tradeDate: string): Promise<number> {
+  const [last] = await db.select({ date: quotes.date }).from(quotes)
+    .where(eq(quotes.instrumentId, instrumentId)).orderBy(desc(quotes.date)).limit(1);
+  const start = quoteBackfillStart(last?.date ?? null, tradeDate);
+  if (!start) return 0;
+  await sleep(GAP_MS);
+  let r: Awaited<ReturnType<Yf["chart"]>>;
+  try {
+    r = await yf.chart(ticker, { period1: start, interval: "1d" });
+  } catch (e) {
+    console.warn(`yahoo ${ticker} backfill failed`, ((e as Error).message ?? String(e)).split("\n")[0]);
+    return 0;
+  }
+  const tz = r.meta?.exchangeTimezoneName || "UTC";
+  const seen = new Set<string>();
+  const values = [];
+  for (const b of r.quotes ?? []) {
+    if (!(b.date instanceof Date) || b.close == null || !Number.isFinite(b.close)) continue;
+    const date = b.date.toLocaleString("sv-SE", { timeZone: tz }).slice(0, 10);
+    if (date < start || date >= tradeDate || seen.has(date)) continue;
+    seen.add(date);
+    values.push({
+      instrumentId, date, open: n(b.open), high: n(b.high), low: n(b.low),
+      close: String(b.close), volume: n(b.volume), source: "yahoo",
+    });
+  }
+  if (values.length) await db.insert(quotes).values(values).onConflictDoNothing();
+  return values.length;
 }
 
 // 세계 지수 일봉. quote()는 당일만 넣어서 스파크라인에 점이 부족하다. 40일 미만이면 90일 차트를 채운다.
@@ -253,6 +285,7 @@ export async function collectYahoo() {
   await sleep(GAP_MS);
 
   let upserted = 0;
+  let backfilled = 0;
   for (const job of jobs) {
     const hit = await quoteFirst(yf, job.tickers);
     if (!hit) { await sleep(GAP_MS); continue; }
@@ -277,10 +310,13 @@ export async function collectYahoo() {
           currency: String(q.currency ?? "USD"),
         });
       await ensureIdentifier(inst.id, "yahoo", ticker);
+      // 거래일은 거래소 시간대. 뉴욕 시간으로 두면 한국·일본 장중 시세가 전날 날짜로 저장된다.
+      const tz = typeof q.exchangeTimezoneName === "string" && q.exchangeTimezoneName ? q.exchangeTimezoneName : "America/New_York";
       const t = q.regularMarketTime;
-      const tradeDate = t instanceof Date ? t.toLocaleString("sv-SE", { timeZone: "America/New_York" }).slice(0, 10)
-        : typeof t === "number" ? new Date(t * 1000).toLocaleString("sv-SE", { timeZone: "America/New_York" }).slice(0, 10)
+      const tradeDate = t instanceof Date ? t.toLocaleString("sv-SE", { timeZone: tz }).slice(0, 10)
+        : typeof t === "number" ? new Date(t * 1000).toLocaleString("sv-SE", { timeZone: tz }).slice(0, 10)
         : today;
+      backfilled += await backfillGap(yf, inst.id, ticker, tradeDate);
       if (q.regularMarketPrice != null) {
         await db.insert(quotes).values({
           instrumentId: inst.id, date: tradeDate,
@@ -329,5 +365,5 @@ export async function collectYahoo() {
     await sleep(GAP_MS);
   }
   const charts = await collectIndexCharts(yf);
-  return { upserted, of: jobs.length, ...fx, chartBars: charts.bars };
+  return { upserted, of: jobs.length, backfilled, ...fx, chartBars: charts.bars };
 }
