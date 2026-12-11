@@ -23,7 +23,8 @@ type PriceSeries = {
 
 type PricesData = {
   status: "ok" | "empty" | "unavailable";
-  asOf: string | null;
+  rebAsOf: string | null;
+  kbAsOf: string | null;
   unitNote: string;
   sourceTitle: string;
   regions: { id: string; label: string; group: "summary" | "metro" }[];
@@ -98,15 +99,22 @@ export function RealtyPricesPanel({
   }
 
   const kindLabel = data.kinds.find((k) => k.id === kind)?.label ?? kind;
+  const rebMonth = data.rebAsOf?.slice(0, 7) ?? null;
+  const kbMonth = data.kbAsOf?.slice(0, 7) ?? null;
 
   return (
     <div className="realty-prices">
       <p className="muted" style={{ margin: "0 0 12px", fontSize: 13 }}>
         {data.sourceTitle}
-        {data.asOf ? ` · 기준 ${data.asOf.slice(0, 7)}` : ""}
+        {` · 부동산원 기준 ${rebMonth ?? "데이터 없음"}`}
         {" · "}
         {data.unitNote}
       </p>
+      {rebMonth && kbMonth && rebMonth !== kbMonth && (
+        <p className="muted" style={{ margin: "-6px 0 12px", fontSize: 12 }}>
+          광역 표는 {rebMonth}까지, KB 참고는 {kbMonth}까지
+        </p>
+      )}
 
       <div className="realty-price-filters" role="tablist" aria-label="매매·전세·월세">
         {data.kinds.map((k) => (
@@ -211,7 +219,7 @@ export function RealtyPricesPanel({
       </div>
 
       <details className="realty-price-kb">
-        <summary>참고 · KB 전국·서울 (ECOS 별도 표)</summary>
+        <summary>참고 · KB 전국·서울 (ECOS 별도 표 · 기준 {kbMonth ?? "데이터 없음"})</summary>
         <p className="muted" style={{ margin: "8px 0 0", fontSize: 12 }} title={data.kbBaseNote}>
           KB 지수 기준시점: {data.kbBasePeriod ? `${data.kbBasePeriod}=100` : "데이터 없음"}
         </p>

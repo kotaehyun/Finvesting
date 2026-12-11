@@ -154,6 +154,7 @@
 ## 목록
 | 날짜 | 모델/도구 | 파일 |
 |---|---|---|
+| 2026-12-10 | Cursor (리뷰 오후 T1~T4: 지주 64992·기준월 분리·금융 키워드) | [2026-12-10-cursor-review-pm.md](./2026-12-10-cursor-review-pm.md) |
 | 2026-12-10 | Cursor (돈의 흐름 구성 기업·SIC/KSIC) | [2026-12-10-cursor-flows-ksic.md](./2026-12-10-cursor-flows-ksic.md) |
 | 2026-12-10 | Cursor (부동산원 표 교체·차트 곡선 R1~R6) | [2026-12-10-cursor-realty.md](./2026-12-10-cursor-realty.md) |
 | 2026-12-03 | Cursor (Claude-2 머지분 4모드) | [2026-12-03-cursor-claude2-4mode.md](./2026-12-03-cursor-claude2-4mode.md) |

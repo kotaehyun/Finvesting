@@ -24,6 +24,9 @@ AI 도구가 리뷰하면 반드시 여기에 남기고, 반영 여부를 표시
 ## 목록
 | 날짜 | 대상 | 리뷰어 | 반영 |
 |---|---|---|---|
+| 2026-12-11 | [fix/review-1210-pm T1~T4 검토](./2026-12-11-claude.md) | Claude | U2 주석·U3 원문 커밋 반영(`fix/review-1210-pm`). U1 시세 멈춤은 `fix/quotes-stale` |
+| 2026-12-10 | [맥 dev 82c310c..9a19ad6 재검토](./2026-12-10-claude-2.md) | Claude | T1~T4 반영(`5228ec4`·`5d53723`·`427976b`·`a43d5db`) |
+| 2026-12-09 | [오후 검토: 급등·대표·내가 고른 대표](./2026-12-09-claude-2.md) | Claude | S3·S5는 12-10 맥 DB 확인으로 일부 해소. S1·S2·S4 미반영(`fix/flows-surging-quality` 예정) |
 | 2026-12-08 | [오후 재검토: Y·Z 반영분·목표 화면 ADR 0080](./2026-12-08-claude-2.md) | Claude | Q1·Q2·G1~G6 반영(`fix/review-1208-pm`). Q1 SQL 실행은 사용자. Q3 유지 |
 | 2026-12-08 | [순자산·집값·계정 코드표·AI 비서 ADR 0078·0079](./2026-12-08-claude.md) | Claude | Y1~Y6·Z1·Z2 반영(`3f1af1e`). Z1 SQL은 claude-2 Q1 수정 후 사용자 실행 |
 | 2026-12-07 | [윈도우 집값 브랜치(ADR 0072)·순자산 추이 계산](./2026-12-07-claude.md) | Claude | 반영 (N1~N4·S1 dev, K1~K6 `feat/realty-prices` → dev `be03234`) |

@@ -54,10 +54,29 @@ export function pickDartAnnualReceipt(
   return null;
 }
 
-/** KSIC 11차 대분류 K 「금융 및 보험업」(64~66). */
+/** KSIC 11차 지주회사(64992). 금융지주와 비금융 지주(예: 에코프로)가 같은 코드라 업종만으로 금융 여부를 못 정한다. */
+export const KSIC_HOLDING_COMPANY = "64992";
+
+/** KSIC 11차 대분류 K 「금융 및 보험업」(64~66). 지주회사 64992는 제외. */
 export function isKsicFinanceIndustry(industryCode: string | null | undefined): boolean {
-  return /^6[456]/.test((industryCode ?? "").trim());
+  const code = (industryCode ?? "").trim();
+  if (code.startsWith(KSIC_HOLDING_COMPANY)) return false;
+  return /^6[456]/.test(code);
 }
+
+/**
+ * 부문 Revenue가 없을 때 이름만 저장할지.
+ * finance=KSIC 64~66(지주 제외), holding=지주회사(공시 보고부문에 은행이 있을 때만).
+ */
+export type DartSegmentNamesFallback = "finance" | "holding";
+
+export function dartSegmentNamesFallback(industryCode: string | null | undefined): DartSegmentNamesFallback | undefined {
+  const code = (industryCode ?? "").trim();
+  if (code.startsWith(KSIC_HOLDING_COMPANY)) return "holding";
+  return isKsicFinanceIndustry(code) ? "finance" : undefined;
+}
+
+const BANK_SEGMENT = /은행|Bank/i;
 
 type Ctx = {
   members: string[];
@@ -111,20 +130,22 @@ function reportableSegmentNamesOnly(
   ctxs: Map<string, Ctx>,
   labels: Map<string, string>,
   fiscalYear: number,
-): CompanySegmentRow[] {
+): { rows: CompanySegmentRow[]; hasBank: boolean } {
   const rows: CompanySegmentRow[] = [];
   const seen = new Set<string>();
+  let hasBank = false;
   for (const ctx of ctxs.values()) {
     if (!ctx.end?.startsWith(`${fiscalYear}-`)) continue;
     if (ctx.members.some((x) => x.includes("SeparateMember"))) continue;
     const member = ctx.members.find(isReportableSegmentMember);
     if (!member) continue;
     const name = labelForMember(member, labels).slice(0, 80);
+    if (BANK_SEGMENT.test(name) || BANK_SEGMENT.test(localName(member))) hasBank = true;
     if (!name || seen.has(name)) continue;
     seen.add(name);
     rows.push({ name, amount: null });
   }
-  return rows.slice(0, 30);
+  return { rows: rows.slice(0, 30), hasBank };
 }
 
 function labelForMember(qname: string, labels: Map<string, string>): string {
@@ -158,8 +179,12 @@ export function parseDartXbrlOperatingSegments(input: {
   instanceXml: string;
   labKoXml?: string | null;
   fiscalYear: number;
-  /** 부문 Revenue가 없을 때 보고부문 이름만(금액 null) 돌려줄지. 금융업(`isKsicFinanceIndustry`)만 켠다. */
-  namesOnlyFallback?: boolean;
+  /**
+   * 부문 Revenue가 없을 때 보고부문 이름만(금액 null) 돌려줄지(`dartSegmentNamesFallback`).
+   * holding은 공시 보고부문 멤버·라벨에 은행/Bank가 있을 때만(금융지주 판별).
+   * 은행 없는 금융지주는 이름을 저장하지 않음(현재 수집 대상 기준: 64992는 에코프로·4대 금융지주뿐, 2026-12-11).
+   */
+  namesOnlyFallback?: DartSegmentNamesFallback;
 }): CompanySegmentRow[] {
   const labels = input.labKoXml ? parseDartXbrlKoLabels(input.labKoXml) : new Map<string, string>();
   const ctxs = parseContexts(input.instanceXml);
@@ -183,7 +208,12 @@ export function parseDartXbrlOperatingSegments(input: {
     hits.push({ amount, member, end: ctx.end });
   }
   // 일반 기업은 부문 Revenue를 못 읽으면 비운다. 금액 없는 이름만 저장하면 이전 연도 금액을 가린다.
-  if (!hits.length) return input.namesOnlyFallback ? reportableSegmentNamesOnly(ctxs, labels, input.fiscalYear) : [];
+  if (!hits.length) {
+    if (!input.namesOnlyFallback) return [];
+    const names = reportableSegmentNamesOnly(ctxs, labels, input.fiscalYear);
+    if (input.namesOnlyFallback === "holding" && !names.hasBank) return [];
+    return names.rows;
+  }
   const end = pickEndDate(hits.map((h) => h.end), input.fiscalYear);
   if (!end) return [];
   const byMember = new Map<string, number>();

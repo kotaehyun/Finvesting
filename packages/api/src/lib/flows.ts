@@ -175,9 +175,12 @@ function weeksForPeriod(period: FlowsPeriod): number {
   return period === "3m" ? 12 : 4;
 }
 
-/** DART 개황 업종은 KSIC, EDGAR는 미국 SIC. */
+/**
+ * DART 개황 업종은 KSIC, EDGAR는 미국 SIC.
+ * source가 없으면(보유 종목에 개황이 아직 없음) `matchThemesForCompany` 기본값과 같은 ksic. 이때는 업종 코드도 없어 접두어 매칭이 일어나지 않는다.
+ */
 function codeSystemOf(source: string | null | undefined): "ksic" | "sic" {
-  return source === "dart" ? "ksic" : "sic";
+  return source === "edgar" ? "sic" : "ksic";
 }
 
 function num(v: string | null | undefined): number | null {
