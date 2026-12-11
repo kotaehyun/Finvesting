@@ -1,5 +1,47 @@
 import { describe, expect, it } from "vitest";
-import { quoteBackfillStart, quoteFreshness, quoteStaleMessage, weekdaysBetween } from "./quote-freshness";
+import {
+  hasPeriodQuoteCoverage,
+  quoteBackfillStart,
+  quoteFreshness,
+  quoteFreshnessByItem,
+  quoteStaleItemsMessage,
+  quoteStaleMessage,
+  weekdaysBetween,
+} from "./quote-freshness";
+
+describe("quoteFreshnessByItem", () => {
+  it("업비트만 최신이고 Yahoo가 멈추면 Yahoo 종목을 센다", () => {
+    const r = quoteFreshnessByItem(
+      [
+        { id: "btc", lastDate: "2026-12-11" },
+        { id: "005930", lastDate: "2026-11-27" },
+        { id: "aapl", lastDate: "2026-11-26" },
+        { id: "none", lastDate: null },
+      ],
+      "2026-12-11",
+    );
+    expect(r).toEqual({ staleCount: 2, oldest: "2026-11-26", staleIds: ["005930", "aapl"] });
+    expect(quoteStaleItemsMessage(r.staleCount, r.oldest!)).toBe("시세가 멈춘 종목 2개(가장 오래된 2026-11-26)");
+  });
+  it("모두 최신이면 0", () => {
+    expect(quoteFreshnessByItem([{ id: "a", lastDate: "2026-12-10" }], "2026-12-11")).toEqual({ staleCount: 0, oldest: null, staleIds: [] });
+  });
+});
+
+describe("hasPeriodQuoteCoverage", () => {
+  // 1개월 급등: since 2026-11-11(수), today 2026-12-11(금)
+  it("시작·끝 5평일 안이면 true", () => {
+    expect(hasPeriodQuoteCoverage("2026-11-11", "2026-12-11", "2026-11-11", "2026-12-11")).toBe(true);
+    expect(hasPeriodQuoteCoverage("2026-11-18", "2026-12-04", "2026-11-11", "2026-12-11")).toBe(true);
+  });
+  it("수집을 중간에 시작했으면 false", () => {
+    expect(hasPeriodQuoteCoverage("2026-11-19", "2026-12-11", "2026-11-11", "2026-12-11")).toBe(false);
+  });
+  it("마지막 종가가 오래됐으면 false", () => {
+    expect(hasPeriodQuoteCoverage("2026-11-11", "2026-12-03", "2026-11-11", "2026-12-11")).toBe(false);
+    expect(hasPeriodQuoteCoverage(null, "2026-12-11", "2026-11-11", "2026-12-11")).toBe(false);
+  });
+});
 
 describe("weekdaysBetween", () => {
   it("주말은 세지 않는다", () => {
