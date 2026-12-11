@@ -30,6 +30,13 @@
 | T4 | DB `company_overviews.source` | dart 40, edgar 45(null 없음). 코드·주석만 바꿈 |
 | 화면 4조합 | 브라우저, 일반·비즈니스 × 라이트·다크(CDP `prefers-color-scheme`) | `/realty` 집값 탭·`/flows` 모두 네 조합 표시·오류 없음. `/flows` 금융 카드에 카카오·현대차 없음 |
 
+## 2026-12-11 추가 (리뷰 12-11 U2·U3)
+
+| 항목 | 방법 | 결과 |
+|---|---|---|
+| U3 리뷰 원문 | `docs/review/2026-12-09-claude-2.md`·`2026-12-10-claude-2.md`·`2026-12-11-claude.md` 커밋, README 표 3줄 | 0번 「못 함」 해소 |
+| U2 수집 대상 | `collectDartCompanyProfile`(보유+`DART_TARGETS`+국내 섹터 조회 목록 → `resolveDartTargets`) 12-10 실행 결과 unmatched 0, 저장된 DART 개황 40곳 = 수집 대상. 맥 DB `company_overviews` source=dart, industry_code 64992 | 5곳: 에코프로·KB금융·신한지주·하나금융지주·우리금융지주. 증권·보험 중심 지주 없음 → 판별식은 그대로, 주석만 추가 |
+
 ## 못 함
 
 - 리뷰 원문 두 파일 커밋·README 표 추가(파일 없음). 윈도우에서 받아 다시 넣어야 함

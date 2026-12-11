@@ -182,6 +182,7 @@ export function parseDartXbrlOperatingSegments(input: {
   /**
    * 부문 Revenue가 없을 때 보고부문 이름만(금액 null) 돌려줄지(`dartSegmentNamesFallback`).
    * holding은 공시 보고부문 멤버·라벨에 은행/Bank가 있을 때만(금융지주 판별).
+   * 은행 없는 금융지주는 이름을 저장하지 않음(현재 수집 대상 기준: 64992는 에코프로·4대 금융지주뿐, 2026-12-11).
    */
   namesOnlyFallback?: DartSegmentNamesFallback;
 }): CompanySegmentRow[] {
