@@ -18,7 +18,9 @@
 ## 목록
 | 날짜 | 제목 | 상태 |
 |---|---|---|
-| 2026-12-11 | [시세 수집이 2026-11-27에서 멈춤 (worker 미기동·공백·뉴욕 날짜)](./2026-12-11-quotes-stale.md) | 해결 (채우기·거래소 시간대·stale 표시). 상시 실행은 사용자 결정 |
+| 2026-12-11 | [시세 수집이 2026-11-27에서 멈춤 (worker 미기동·공백·뉴욕 날짜)](./2026-12-11-quotes-stale.md) | 해결 (채우기·거래소 시간대·stale 표시). worker 상시 실행 시작(12-11) |
+| 2026-12-10 | [hydration 경고 data-cursor-ref (자동화 브라우저)](./2026-12-10-hydration-cursor-ref.md) | 코드 문제 아님 (새로고침) |
+| 2026-12-10 | [재무제표 배당 카드 React key 중복 (DART 중복 행)](./2026-12-10-statements-duplicate-key.md) | 해결 (빈·중복 행 제거) |
 | 2026-12-10 | [개발 서버 재시작 중 열린 탭: ChunkLoadError · object Event](./2026-12-10-dev-server-restart-chunk.md) | 해결 (새로고침, 코드 문제 아님) |
 | 2026-11-12 | [Colima Postgres chown 거절](./2026-11-12-colima-pg-chown.md) | 우회 (uid 501로 기동) |
 | 2026-10-09 | body 태그 Hydration Mismatch (antigravity-scroll-lock) | 해결 |

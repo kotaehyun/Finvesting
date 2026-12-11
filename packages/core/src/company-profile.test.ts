@@ -64,6 +64,21 @@ describe("주주·배당·부문", () => {
     expect(rows[0]?.prior2).toBeNull();
   });
 
+  it("같은 항목의 빈 행·완전 중복 행은 뺀다 (삼성생명 2025 형태)", () => {
+    const rows = parseDartDividends([
+      { se: "주당 현금배당금(원)", thstrm: "5,300", frmtrm: "4,500", lwfr: "3,700" },
+      { se: "주당 현금배당금(원)", thstrm: "-", frmtrm: "-", lwfr: "-" },
+      { se: "주식배당수익률(%)", thstrm: "-", frmtrm: "-", lwfr: "-" },
+      { se: "주식배당수익률(%)", thstrm: "-", frmtrm: "-", lwfr: "-" },
+      { se: "주당 현금배당금(원)", stock_knd: "우선주", thstrm: "-", frmtrm: "-", lwfr: "-" },
+    ]);
+    expect(rows.map((r) => [r.label, r.stockKind, r.current])).toEqual([
+      ["주당 현금배당금(원)", null, "5,300"],
+      ["주식배당수익률(%)", null, null],
+      ["주당 현금배당금(원)", "우선주", null],
+    ]);
+  });
+
   it("부문은 member 매출만", () => {
     const rows = parseDartSegments([
       { sj_div: "IS", account_nm: "매출액", account_detail: "-", thstrm_amount: "100" },

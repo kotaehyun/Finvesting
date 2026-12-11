@@ -171,7 +171,27 @@ export function parseDartDividends(list: unknown): CompanyDividendRow[] {
       prior2: cell(r.lwfr),
     });
   }
-  return out.slice(0, 40);
+  return dedupeDividendRows(out).slice(0, 40);
+}
+
+/**
+ * 같은 항목명·주식종류 행 정리. OpenDART가 주식종류 없이 값 행 + 빈 행을 같이 주는 회사가 있다.
+ * 값이 있는 행이 있으면 빈 행을 빼고, 완전히 같은 행은 하나만 남긴다. 값이 다른 행은 둘 다 둔다.
+ */
+export function dedupeDividendRows(rows: readonly CompanyDividendRow[]): CompanyDividendRow[] {
+  const isEmpty = (r: CompanyDividendRow) => r.current == null && r.prior == null && r.prior2 == null;
+  const keyOf = (r: CompanyDividendRow) => `${r.label}\u0000${r.stockKind ?? ""}`;
+  const hasValue = new Set(rows.filter((r) => !isEmpty(r)).map(keyOf));
+  const seen = new Set<string>();
+  const out: CompanyDividendRow[] = [];
+  for (const r of rows) {
+    if (isEmpty(r) && hasValue.has(keyOf(r))) continue;
+    const exact = `${keyOf(r)}\u0000${r.current}\u0000${r.prior}\u0000${r.prior2}`;
+    if (seen.has(exact)) continue;
+    seen.add(exact);
+    out.push(r);
+  }
+  return out;
 }
 
 /**
