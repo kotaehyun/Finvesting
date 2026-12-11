@@ -17,6 +17,7 @@ import {
   rankThemeSurging,
   themeExposure,
   validateUserThemeInput,
+  quoteFreshness,
   type ThemeDef,
   type ThemeId,
 } from "@finvesting/core";
@@ -32,6 +33,7 @@ import {
   type Db,
 } from "@finvesting/db";
 import { loadHoldings } from "./holdings";
+import { currentKstDate } from "./overview";
 
 export async function loadUserFlowThemes(db: Db, userId: string): Promise<ThemeDef[]> {
   const rows = await db
@@ -600,10 +602,14 @@ export async function loadFlowsOverview(
     };
   });
 
+  const quoteAsOf = [...lastQuoteDate.values()].reduce<string | null>((a, b) => (a == null || b > a ? b : a), null);
+
   return {
     status: "ok" as const,
     period,
     surgingPeriod,
+    quoteAsOf,
+    quoteFreshness: quoteFreshness(quoteAsOf, currentKstDate()),
     surgingSince,
     weeks,
     since,

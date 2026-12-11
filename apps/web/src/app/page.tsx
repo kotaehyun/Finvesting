@@ -5,6 +5,7 @@ import {
   formatExactWon,
   homeCashflowSentenceBits,
   pnlTone,
+  quoteStaleMessage,
   signedWon,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
@@ -51,7 +52,7 @@ export default function Dashboard() {
   if (error) return <p>오류: {error.message}</p>;
   if (!data) return null;
 
-  const { assets, cashflow, spendAnomaly, riskExplain, repeatMistake, alerts, guide, holdings, profile, txnCount, quoteAsOf, upcoming, isCurrentMonth, asOf } = data;
+  const { assets, cashflow, spendAnomaly, riskExplain, repeatMistake, alerts, guide, holdings, profile, txnCount, quoteAsOf, quoteFreshness, upcoming, isCurrentMonth, asOf } = data;
   const spent = cashflow.fixedCost + cashflow.variableCost;
   const emptyLedger = txnCount === 0;
   const noHoldings = holdings.totals.openCount === 0;
@@ -88,6 +89,9 @@ export default function Dashboard() {
             <p className="muted" style={{ margin: 0 }}>
               조회 {month} · 화면 기준 {asOf} (한국)
               {quoteAsOf ? ` · 보유 시세 ${quoteAsOf}` : ""}
+              {quoteFreshness.status === "stale" && (
+                <span className="warn" role="status"> · {quoteStaleMessage(quoteFreshness.asOf)}</span>
+              )}
             </p>
           </div>
           <div className="row">
@@ -425,6 +429,9 @@ export default function Dashboard() {
           <p className="muted" style={{ margin: 0 }}>
             대시보드 · 조회 {month} · 화면 기준 {asOf} (한국)
             {quoteAsOf ? ` · 보유 시세 ${quoteAsOf}` : ""}
+            {quoteFreshness.status === "stale" && (
+              <span className="warn" role="status"> · {quoteStaleMessage(quoteFreshness.asOf)}</span>
+            )}
           </p>
         </div>
         <div className="row">

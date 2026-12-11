@@ -2,6 +2,19 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-11 — 리뷰 12-11 반영 (`fix/review-1210-pm` A, `fix/quotes-stale` B, Cursor)
+**한 일**
+- A: 리뷰 원문 3건 커밋·README 표, U2 주석(64992 대상은 에코프로·4대 금융지주뿐, 증권·보험 중심 지주 없음)
+- B(U1): 시세 멈춤 원인 = worker cron 미기동(11-29 이후). Yahoo 일봉 공백 채우기·거래소 시간대 날짜·1회 수집(778봉)·아시아 날짜 52건 정정. `/flows`·홈 7영업일 stale 표시(core `quoteFreshness`, ADR 0083). 로그 `docs/logs/2026-12-11-quotes-stale.md`
+
+**다음 할 일**
+1. push·머지(사용자 지시): `fix/review-1210-pm` → `fix/quotes-stale`(앞 브랜치 위에서 만듦)
+2. 맥 worker 상시 실행 여부 결정
+3. `fix/flows-surging-quality`(12-09-2 S1·S2·S4) — 시세가 채워져 이제 확인 가능
+
+**막힌 것**
+- 없음
+
 ## 2026-12-10 — 리뷰 오후 T1~T4 (`fix/review-1210-pm`, Cursor)
 **한 일**
 - T1 지주회사 64992는 공시 보고부문에 은행/Bank가 있을 때만 금융 처리. T2 `/realty` 부동산원·KB 기준월 분리. T3 금융 사업부문 키워드 은행·보험·증권(카카오·현대차 제외). T4 `codeSystemOf` null→ksic

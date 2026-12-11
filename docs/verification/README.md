@@ -37,6 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
+| 시세 멈춤·stale 표시 (`fix/quotes-stale`) | ✅ 원인 worker 미기동·Yahoo 공백 채우기 778봉·아시아 날짜 52건 정정·`/flows`·홈 stale/정상 8화면. worker 상시 실행 ❌ | 2026-12-11 | Cursor |
 | `/flows` 구성 기업 맥 DB (`fix/flows-ksic-source`) | ✅ 개황 85곳 실측·EDGAR SIC 2834→전력 오매칭 수정·API 전력 0·tsc·themes 19. 삼성전자 264·금융지주 64992 판단 ❌·기사 11-29 이후 수집 ❌ | 2026-12-10 | Cursor |
 | 리뷰 12-10 R1~R6 (`fix/realty-prices-asof` 맥에서 새로) | ✅ ECOS 옛 표 901Y113~115 END 202601 확인 → 901Y149~151(2026.06=100, END 202610) 교체·수집 1965·typecheck·core 547/interop 18·4조합 `/realty` 배지·곡선·useId DOM·집값 블록 CSS·축 자릿수·390px(`2dcc785`). 「광역 표는 …까지」 문구 ❌(맥 dev에 없음)·윈도우 브랜치 대조 ❌. dev `02ad046` | 2026-12-10 | Cursor |
 | `/flows` UI 다듬기 (`feat/flows-ui-polish`) | ✅ web tsc·일반×라이트·비즈×다크 DOM. 라이트비즈·다크일반 별도샷 ❌ | 2026-12-08 | Cursor |
