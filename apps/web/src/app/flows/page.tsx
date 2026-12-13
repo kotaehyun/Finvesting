@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   FLOWS_DISCLAIMER,
@@ -104,7 +105,17 @@ function ThemePickForm({ themeId, onChanged }: { themeId: string; onChanged: () 
         aria-label="내가 고른 대표 추가"
         autoComplete="off"
       />
-      {msg && <p className="muted flows-pick-msg">{msg}</p>}
+      {msg && (
+        <p className="muted flows-pick-msg">
+          {msg}
+          {msg.includes("DB에 없는 종목") ? (
+            <>
+              {" "}
+              <Link href="/invest#watchlist">관심 종목에 먼저 추가</Link>
+            </>
+          ) : null}
+        </p>
+      )}
       {enabled && res.isLoading && <p className="muted flows-pick-msg">찾는 중…</p>}
       {enabled && (res.data?.items?.length ?? 0) > 0 && (
         <ul className="flows-pick-hits">
@@ -538,7 +549,7 @@ export default function FlowsPage() {
     { key: "reason", title: "근거" },
     {
       key: "periodReturn",
-      title: "기간 등락",
+      title: `등락(급등 기간 ${surgingPeriodLabel(surgingPeriod)})`,
       numeric: true,
       format: (v) => signedPct(v as number | null),
       cellClass: (v) => {

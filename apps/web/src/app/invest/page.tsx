@@ -452,7 +452,7 @@ export default function InvestDashboard() {
           </div>
         </div>
         {holdingsBlock}
-        <DetailsMore storageKey="invest-market-extra">
+        <DetailsMore storageKey="invest-market-extra" expandHash="watchlist">
           <SymbolSearch />
           {marketTop}
           {marketBottom}

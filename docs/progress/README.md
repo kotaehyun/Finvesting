@@ -2,6 +2,23 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-13 — dev 머지 후 급등 표기·관심 링크 (`fix/flows-surging-quality`, Cursor)
+**한 일**
+- 사용자 지시로 `fix/quotes-stale-v1`, `chore/yearend-2026-data`, `feat/realty-personal-tidy`를 `dev`에 `--no-ff` 머지하고 push. `origin/dev` `c604724`. 세 브랜치는 로컬·원격에서 삭제
+- 머지 전 typecheck 8/8, core 582, interop 18
+- S2: 비즈니스 구성 기업 표 열 「등락(급등 기간 1주|1개월)」
+- S4: 「DB에 없는 종목」 오류 옆 「관심 종목에 먼저 추가」 → `/invest#watchlist`. 일반 `/invest`는 해당 해시로 자세히 보기를 연다
+
+**다음 할 일**
+1. `fix/flows-surging-quality` push·dev 머지(사용자 지시)
+2. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+3. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+4. 장기요양 시행령 공포 뒤 2027 요율 재확인
+5. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음
+
 ## 2026-12-13 — 부동산 일반 모드 정리 (`feat/realty-personal-tidy`, Cursor)
 **한 일**
 - `/realty` 일반: 요약 문장·카드 3·서울 매매 차트 1·자세히 4묶음. 값은 저장된 부동산원 서울 지수와 전국 가계대출, 기존 `REALTY_LEASE_TRADE`만
