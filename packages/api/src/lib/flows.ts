@@ -18,6 +18,7 @@ import {
   themeExposure,
   validateUserThemeInput,
   hasPeriodQuoteCoverage,
+  periodReturnEdgeBusinessDays,
   quoteFreshness,
   quoteFreshnessByItem,
   type ThemeDef,
@@ -373,7 +374,8 @@ export async function loadFlowsOverview(
   }
 
   // 급등용 기간 등락: surgingSince 이후 첫 종가 vs 최근 종가 (구성 기업)
-  // 첫·마지막 종가가 기간 시작·끝 5평일 안에 없으면 「시세 부족」으로 등락을 비운다.
+  // 첫·마지막 종가가 기간 시작·끝 허용 평일(1주 1일, 1개월 3일) 안에 없으면 「시세 부족」으로 등락을 비운다.
+  const edgeDays = periodReturnEdgeBusinessDays(surgingPeriod);
   const today = currentKstDate();
   const uniqueIds = [...new Set(companyInstrumentIds)];
   const first = new Map<string, number>();
@@ -416,7 +418,7 @@ export async function loadFlowsOverview(
         const a = first.get(c.instrumentId);
         const b = last.get(c.instrumentId);
         c.quoteAsOf = lastQuoteDate.get(c.instrumentId) ?? null;
-        c.quoteShort = !hasPeriodQuoteCoverage(firstQuoteDate.get(c.instrumentId), c.quoteAsOf, surgingSince, today);
+        c.quoteShort = !hasPeriodQuoteCoverage(firstQuoteDate.get(c.instrumentId), c.quoteAsOf, surgingSince, today, edgeDays);
         c.periodReturn = !c.quoteShort && a != null && b != null && a > 0 ? (b - a) / a : null;
       }
     }
@@ -588,7 +590,7 @@ export async function loadFlowsOverview(
       const a = inst ? pickQuoteFirst.get(inst.id) : undefined;
       const b = inst ? pickQuoteLast.get(inst.id) : undefined;
       const quoteAsOf = inst ? pickQuoteAsOf.get(inst.id) ?? null : null;
-      const quoteShort = !hasPeriodQuoteCoverage(inst ? pickQuoteFirstDate.get(inst.id) : null, quoteAsOf, surgingSince, today);
+      const quoteShort = !hasPeriodQuoteCoverage(inst ? pickQuoteFirstDate.get(inst.id) : null, quoteAsOf, surgingSince, today, edgeDays);
       return {
         symbol: p.symbol,
         name: inst?.name ?? p.symbol,

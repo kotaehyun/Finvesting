@@ -73,11 +73,21 @@ export function quoteStaleItemsMessage(count: number, oldest: string): string {
   return `시세가 멈춘 종목 ${count}개(가장 오래된 ${oldest})`;
 }
 
-/** 기간 등락에 쓸 시세가 기간 시작·끝에서 이 평일 수 안에 있어야 한다. */
-export const PERIOD_RETURN_EDGE_BUSINESS_DAYS = 5;
+/**
+ * 기간 등락에 쓸 시세가 기간 시작·끝에서 이 평일 수 안에 있어야 한다.
+ * 급등 기간이 짧으면 허용도 짧게: 1주는 1평일, 1개월은 3평일.
+ * 5평일을 허용하면 1주 기간(평일 5일)에서 금요일에 처음 시세가 생긴 종목도 통과해 하루 등락이 「1주 급등」이 된다.
+ */
+export const PERIOD_RETURN_EDGE_BUSINESS_DAYS = { "1w": 1, "1m": 3 } as const;
+
+export type PeriodReturnKey = keyof typeof PERIOD_RETURN_EDGE_BUSINESS_DAYS;
+
+export function periodReturnEdgeBusinessDays(period: PeriodReturnKey): number {
+  return PERIOD_RETURN_EDGE_BUSINESS_DAYS[period];
+}
 
 /**
- * 기간 등락을 계산해도 되는지. 첫 종가가 기간 시작(since) 뒤 5평일 안, 마지막 종가가 오늘 전 5평일 안이어야 한다.
+ * 기간 등락을 계산해도 되는지. 첫 종가가 기간 시작(since) 뒤 edgeBusinessDays평일 안, 마지막 종가가 오늘 전 edgeBusinessDays평일 안이어야 한다.
  * 수집을 중간에 시작한 종목·수집이 멈춘 종목이 「급등」에 끼지 않게 한다.
  */
 export function hasPeriodQuoteCoverage(
@@ -85,7 +95,7 @@ export function hasPeriodQuoteCoverage(
   lastDate: string | null | undefined,
   since: string,
   today: string,
-  edgeBusinessDays = PERIOD_RETURN_EDGE_BUSINESS_DAYS,
+  edgeBusinessDays: number,
 ): boolean {
   if (!firstDate || !lastDate) return false;
   if (ymdToUtc(firstDate) == null || ymdToUtc(lastDate) == null) return false;

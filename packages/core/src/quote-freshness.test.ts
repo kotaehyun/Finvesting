@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  PERIOD_RETURN_EDGE_BUSINESS_DAYS,
   hasPeriodQuoteCoverage,
+  periodReturnEdgeBusinessDays,
   quoteBackfillStart,
   quoteFreshness,
   quoteFreshnessByItem,
@@ -29,17 +31,38 @@ describe("quoteFreshnessByItem", () => {
 });
 
 describe("hasPeriodQuoteCoverage", () => {
-  // 1개월 급등: since 2026-11-11(수), today 2026-12-11(금)
-  it("시작·끝 5평일 안이면 true", () => {
-    expect(hasPeriodQuoteCoverage("2026-11-11", "2026-12-11", "2026-11-11", "2026-12-11")).toBe(true);
-    expect(hasPeriodQuoteCoverage("2026-11-18", "2026-12-04", "2026-11-11", "2026-12-11")).toBe(true);
+  it("급등 기간별 가장자리 허용", () => {
+    expect(PERIOD_RETURN_EDGE_BUSINESS_DAYS).toEqual({ "1w": 1, "1m": 3 });
+    expect(periodReturnEdgeBusinessDays("1w")).toBe(1);
+    expect(periodReturnEdgeBusinessDays("1m")).toBe(3);
   });
-  it("수집을 중간에 시작했으면 false", () => {
-    expect(hasPeriodQuoteCoverage("2026-11-19", "2026-12-11", "2026-11-11", "2026-12-11")).toBe(false);
+
+  // 1개월 급등: since 2026-11-11(수), today 2026-12-11(금). 허용 3평일
+  const m = periodReturnEdgeBusinessDays("1m");
+  it("1개월: 시작·끝 3평일 안이면 true", () => {
+    expect(hasPeriodQuoteCoverage("2026-11-11", "2026-12-11", "2026-11-11", "2026-12-11", m)).toBe(true);
+    // 11-16(월)은 11-11 뒤 3평일(12·13·16). 12-08(화)은 오늘 전 3평일(10·9·8)
+    expect(hasPeriodQuoteCoverage("2026-11-16", "2026-12-08", "2026-11-11", "2026-12-11", m)).toBe(true);
   });
-  it("마지막 종가가 오래됐으면 false", () => {
-    expect(hasPeriodQuoteCoverage("2026-11-11", "2026-12-03", "2026-11-11", "2026-12-11")).toBe(false);
-    expect(hasPeriodQuoteCoverage(null, "2026-12-11", "2026-11-11", "2026-12-11")).toBe(false);
+  it("1개월: 수집을 중간에 시작했으면 false", () => {
+    expect(hasPeriodQuoteCoverage("2026-11-17", "2026-12-11", "2026-11-11", "2026-12-11", m)).toBe(false);
+  });
+  it("1개월: 마지막 종가가 오래됐으면 false", () => {
+    expect(hasPeriodQuoteCoverage("2026-11-11", "2026-12-07", "2026-11-11", "2026-12-11", m)).toBe(false);
+    expect(hasPeriodQuoteCoverage(null, "2026-12-11", "2026-11-11", "2026-12-11", m)).toBe(false);
+  });
+
+  // 1주 급등: since 2026-12-04(금), today 2026-12-11(금). 허용 1평일
+  const w = periodReturnEdgeBusinessDays("1w");
+  it("1주: 시작 다음 평일 시세까지 true", () => {
+    expect(hasPeriodQuoteCoverage("2026-12-04", "2026-12-11", "2026-12-04", "2026-12-11", w)).toBe(true);
+    expect(hasPeriodQuoteCoverage("2026-12-07", "2026-12-10", "2026-12-04", "2026-12-11", w)).toBe(true);
+  });
+  it("1주: 금요일에 첫 시세가 생기면 부족", () => {
+    expect(hasPeriodQuoteCoverage("2026-12-11", "2026-12-11", "2026-12-04", "2026-12-11", w)).toBe(false);
+  });
+  it("1주: 마지막 시세가 이틀 전이면 부족", () => {
+    expect(hasPeriodQuoteCoverage("2026-12-04", "2026-12-09", "2026-12-04", "2026-12-11", w)).toBe(false);
   });
 });
 

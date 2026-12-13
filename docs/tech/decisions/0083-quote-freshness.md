@@ -14,7 +14,8 @@
 
 ## 보완 (리뷰 12-11-2, `fix/quotes-stale-v1`)
 - 최신일(max) 하나로 판정하면 업비트만 들어오고 Yahoo가 멈춘 경우를 못 잡는다. 화면 경고는 종목별로 판정한다: core `quoteFreshnessByItem(items, today)` → `{staleCount, oldest, staleIds}`(lastDate 없는 종목은 세지 않음). 문구 「시세가 멈춘 종목 N개(가장 오래된 {날짜})」. 홈은 보유 종목, `/flows`는 구성 기업.
-- `/flows` 급등: 기간 시작 뒤 첫 시세와 마지막 시세가 각각 시작일·오늘에서 **5평일 이내**일 때만 수익률을 계산한다(`hasPeriodQuoteCoverage`, 12-09-2 S1). 아니면 순위에서 빼고 칸 아래 「시세 부족 N곳」. 대표는 시가총액 기준일이 stale이면 뺀다.
+- `/flows` 급등: 기간 시작 뒤 첫 시세와 마지막 시세가 각각 시작일·오늘에서 허용 평일 안에 있을 때만 수익률을 계산한다(`hasPeriodQuoteCoverage`, 12-09-2 S1). 허용은 급등 기간에 맞춘다: **1주 1평일, 1개월 3평일**(core `PERIOD_RETURN_EDGE_BUSINESS_DAYS`, 리뷰 12-13 W1). 아니면 순위에서 빼고 칸 아래 「시세 부족 N곳」.
+- `/flows` 대표: 시가총액 기준일이 stale이면 순위에서 뺀다. 칸 아래 문구는 「시가총액 기준일 지남 N곳」(시세가 아니라 시총 기준일이라서, 리뷰 12-13 W2).
 - 정비 스크립트(`apps/worker/src/scripts/`, 기본 dry-run): `fix-asia-quote-dates.ts`(예전 뉴욕 날짜로 저장된 아시아 행 UPDATE), `backfill-yahoo-history.ts`(지난 일봉 빈 날짜 INSERT). 같은 종목에 `.KS`·`.KQ`가 둘 다 있으면 `.KS`만 쓴다(`.KQ` 일봉은 종가가 비어 옴). 사용법 `docs/tech/commands.md` 2.3.
 - 상시 실행 방법(맥 launchd)은 `docs/tech/commands.md`에 적었고, 설치는 사용자 결정.
 

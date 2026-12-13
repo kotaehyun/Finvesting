@@ -429,7 +429,7 @@ export default function FlowsPage() {
                 ))}
               </ul>
             )}
-            {t.leadersShortCount > 0 && <p className="muted flows-names-note">시세 부족 {t.leadersShortCount}곳</p>}
+            {t.leadersShortCount > 0 && <p className="muted flows-names-note">시가총액 기준일 지남 {t.leadersShortCount}곳</p>}
           </div>
         )}
         <div className="flows-names">
@@ -702,7 +702,7 @@ export default function FlowsPage() {
                         ))}
                       </ul>
                     )}
-                    {t.leadersShortCount > 0 && <p className="muted">대표 시세 부족 {t.leadersShortCount}곳</p>}
+                    {t.leadersShortCount > 0 && <p className="muted">대표 시가총액 기준일 지남 {t.leadersShortCount}곳</p>}
                     <p className="muted">노출 {pct(t.exposure.weight)}</p>
                   </section>
                 ))}
