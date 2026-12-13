@@ -2,6 +2,24 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-13 — `feat/flows-business-picks` dev 머지 (Cursor)
+**한 일**
+- 사용자 지시로 `feat/flows-business-picks`를 `dev`에 `--no-ff` 머지하고 push. `origin/dev` `3753a4e`
+- 머지 전 커밋 `48a7ffd`. typecheck 8/8, core 582, interop 18
+- 브랜치는 로컬·원격에서 삭제
+- 검증 `docs/verification/2026-12-13-cursor-flows-y2-merge.md`
+
+**다음 할 일**
+1. 리뷰 12-13-3의 e2e 스모크. ERP는 ADR 0050 답 전까지 보류
+2. `docs/flows-merge-log`·`docs/flows-y2-merge-log` push·머지(사용자 지시)
+3. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 머지 뒤 `/flows` 화면 재확인은 하지 않음
+
 ## 2026-12-13 — 비즈니스 `/flows` 내가 고른 대표 (`feat/flows-business-picks`, Cursor)
 **한 일**
 - `origin/dev` `b855c00`에서 `feat/flows-business-picks`를 땀. `docs/flows-merge-log`는 따로 둠
