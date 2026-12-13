@@ -49,7 +49,9 @@
      - 보장성 보험료 세액공제 (연 최대 100만원 한도의 13.2%)
   6. 결정세액 = Max(0, 산출세액 - 세액공제 합계).
   7. 차감징수세액 = 기납부세액 - 결정세액 (양수 = 13월의 월급 환급, 음수 = 추가 납부).
-- **한도 막대** (`year-end-what-if` / `data/tax/year-end-limits.json`): JSON `entries`만. `effectiveFrom` 연도와 화면 연도가 다르면 「N년 귀속 기준 한도」 표시. `verifiedBy`는 사용자 원문 대조 전 `AI:Cursor`.
+- **한도 막대** (`year-end-what-if` / `data/tax/year-end-limits.json`): JSON `entries`만. `effectiveFrom` 연도와 화면 연도가 다르면 「N년 귀속 기준 한도」 표시. `verifiedBy`는 사용자 원문 대조 전 `AI:Cursor`. 2026-12-13 조문 대조는 `docs/verification/2026-12-13-cursor-yearend-data.md`. 카드 자녀 한도·ISA 전환 추가 한도는 파일에 없음.
+- **간소화 일정** (`year-end-calendar.json`): 날짜 entry가 있는 연도만 달력에 붙인다. 2027년은 `pending`이고 `/calendar` 1월에 「아직 발표 전」(ADR 0084).
+- **급여 요율**: `payroll-rates-2026.json`만 있다. 파일이 없는 해의 급여 달은 `statutoryWithholding`이 `unavailable`이고 화면은 「{연도}년 요율 미확인」. 보육수당 비과세(소득세법 제12조 제3호 머목)는 급여 계산에 없음.
 
 ---
 

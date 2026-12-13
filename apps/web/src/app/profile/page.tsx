@@ -753,7 +753,9 @@ function ProfileWorkspace() {
                 </table>
                 <h3 style={{ marginTop: 16 }}>임금 구성항목</h3>
                 <p className="erp-hint">고용노동부 임금명세서 예시의 지급란입니다. 금액 있는 항목만 저장되고 세전이 됩니다.</p>
-                {pay?.status === "unavailable" ? <p className="erp-hint">고시 기간 밖</p> : null}
+                {pay?.status === "unavailable" ? (
+                  <p className="erp-hint">{("unavailableNote" in pay && pay.unavailableNote) || "고시 기간 밖"}</p>
+                ) : null}
                 <WageSlip
                   earnRows={earnRows}
                   selEarn={selEarn}
@@ -768,7 +770,9 @@ function ProfileWorkspace() {
               <>
                 <h3>급여공제 (2026 직장가입자 근로자분)</h3>
                 <p className="erp-hint">국세 세액만 명세서 금액을 넣습니다. 과세표준은 총급여−근로소득공제−본인 기본공제(150만)−국민연금. 부양가족 공제는 아직 없습니다.</p>
-                {pay?.status === "unavailable" ? <p className="erp-hint">고시 기간 밖</p> : null}
+                {pay?.status === "unavailable" ? (
+                  <p className="erp-hint">{("unavailableNote" in pay && pay.unavailableNote) || "고시 기간 밖"}</p>
+                ) : null}
                 <table className="erp-grid">
                   <thead>
                     <tr><th>항목</th><th>요율·기준</th><th className="num">금액</th></tr>
@@ -972,7 +976,9 @@ function ProfileWorkspace() {
                   근로기준법 시행령 제27조의2 · 고용노동부 임금명세서 작성 예시(지급|공제 양란).
                   차변은 지급, 대변은 공제·보통예금(실수령). 금액 0은 저장하지 않습니다. 저장해야 전표에 반영됩니다.
                 </p>
-                {pay?.status === "unavailable" ? <p className="erp-hint">고시 기간 밖</p> : null}
+                {pay?.status === "unavailable" ? (
+                  <p className="erp-hint">{("unavailableNote" in pay && pay.unavailableNote) || "고시 기간 밖"}</p>
+                ) : null}
                 <WageSlip
                   earnRows={earnRows}
                   selEarn={selEarn}

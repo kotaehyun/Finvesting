@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { earnedIncomeDeduction, incomeTaxBaseFromMonthly, statutoryWithholding } from "./payroll";
+import { earnedIncomeDeduction, incomeTaxBaseFromMonthly, payrollRatesMissingMessage, statutoryWithholding } from "./payroll";
 
 describe("statutoryWithholding", () => {
   it("300만 원 세전에 2026 근로자 부담을 원 단위 절사한다", () => {
@@ -58,6 +58,12 @@ describe("statutoryWithholding", () => {
     expect(statutoryWithholding(3_000_000, 0, "2027-01").status).toBe("unavailable");
     expect(statutoryWithholding(3_000_000, 0, "2026-12").status).toBe("ok");
     expect(statutoryWithholding(3_000_000, 0, "2026-07").status).toBe("ok");
+  });
+
+  it("요율 파일이 없는 해는 「N년 요율 미확인」", () => {
+    expect(payrollRatesMissingMessage("2027-01")).toBe("2027년 요율 미확인");
+    expect(payrollRatesMissingMessage("2026-12")).toBeNull();
+    expect(payrollRatesMissingMessage(undefined)).toBeNull();
   });
 });
 

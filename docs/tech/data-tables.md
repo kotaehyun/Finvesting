@@ -34,6 +34,10 @@
 | `tax/brackets.json` | 양도·증여·재산·종부 세율 구간 | 세법 개정 시(보통 매년 1월) |
 | `tax/corp-local-rate.json` | 법인지방소득세 10% | 지방세법 개정 시 |
 | `tax/payroll-rates-2026.json` | 4대보험 근로자 부담·기본공제 | 매년 1월·7월(연금 상하한 등) |
+| `tax/year-end-calendar.json` | 간소화 개통·최종일. 미발표 연도는 `pending`(값 없음) | 국세청 개통 보도자료 |
+| `tax/year-end-limits.json` | 연말정산 한도 막대 | 조문 개정 시 |
+
+2027년 급여 요율 파일은 고시·시행령이 확인된 뒤에만 추가한다(ADR 0084). 그 전 급여 화면은 「2027년 요율 미확인」.
 | `tax/ei-stability.json` | 최저임금·고용안정 요율 | 매년 1월(최저임금)·요율 고시 |
 | `tax/civil-pay-2026.json` | 공무원보수규정 별표 3 | 매년 1월 봉급표 |
 

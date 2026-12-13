@@ -40,7 +40,36 @@ type SimplifyItem = {
   deadline?: boolean;
 };
 
-/** JSON에 있는 연도(effectiveFrom~To)에만 간소화 일정을 붙인다. */
+type CalendarEntry = { id: string; article?: string | null; effectiveFrom?: string | null; effectiveTo?: string | null };
+
+/** 그 연도에 유효한 날짜 entry. 연도별 entry가 없으면 null. */
+function dayEntryForYear(dayEntryId: string, year: number): CalendarEntry | undefined {
+  const list = calendarFile.entries as CalendarEntry[];
+  const inYear = (e: CalendarEntry) => {
+    const from = Number(String(e.effectiveFrom ?? calendarFile.defaults.effectiveFrom ?? "").slice(0, 4));
+    const toRaw = e.effectiveTo ?? calendarFile.defaults.effectiveTo;
+    const to = toRaw ? Number(String(toRaw).slice(0, 4)) : from;
+    return Number.isFinite(from) && year >= from && year <= to;
+  };
+  return list.find((e) => e.id === dayEntryId && inYear(e));
+}
+
+/**
+ * 간소화 일정 상태.
+ * - ready: 그 연도 날짜 entry가 있음
+ * - pending: 날짜가 아직 발표 전(JSON `pending`)
+ * - none: 자료 없음
+ */
+export function yearEndSimplifyStatus(year: number): "ready" | "pending" | "none" {
+  const items = (calendarFile.items ?? []) as SimplifyItem[];
+  if (items.some((it) => dayEntryForYear(it.dayEntryId, year))) return "ready";
+  const pending = (calendarFile as { pending?: Array<{ year: number }> }).pending ?? [];
+  return pending.some((p) => p.year === year) ? "pending" : "none";
+}
+
+export const YEAR_END_SIMPLIFY_PENDING_MESSAGE = "아직 발표 전";
+
+/** JSON에 있는 연도(entry effectiveFrom~To)에만 간소화 일정을 붙인다. 날짜가 없으면 붙이지 않는다. */
 export function yearEndSimplifyEventsForYear(year: number): Array<{
   id: string;
   label: string;
@@ -49,11 +78,6 @@ export function yearEndSimplifyEventsForYear(year: number): Array<{
   article: string;
   isDeadline: boolean;
 }> {
-  const fromY = Number(String(calendarFile.defaults.effectiveFrom ?? "").slice(0, 4));
-  const toRaw = calendarFile.defaults.effectiveTo;
-  const toY = toRaw ? Number(String(toRaw).slice(0, 4)) : fromY;
-  if (!Number.isFinite(fromY) || year < fromY || year > toY) return [];
-
   const items = (calendarFile.items ?? []) as SimplifyItem[];
   const out: Array<{
     id: string;
@@ -64,17 +88,16 @@ export function yearEndSimplifyEventsForYear(year: number): Array<{
     isDeadline: boolean;
   }> = [];
   for (const item of items) {
+    const entry = dayEntryForYear(item.dayEntryId, year);
+    if (!entry) continue;
     const day = getValue(calendarFile as Parameters<typeof getValue>[0], item.dayEntryId);
     if (day == null || !Number.isFinite(day) || day < 1 || day > 31) continue;
-    const entry = (calendarFile.entries as Array<{ id: string; article?: string | null }>).find(
-      (e) => e.id === item.dayEntryId,
-    );
     out.push({
       id: item.id,
       label: item.label,
       month: item.month,
       day: Math.floor(day),
-      article: entry?.article ?? calendarFile.defaults.article ?? "국세청 안내",
+      article: entry.article ?? calendarFile.defaults.article ?? "국세청 안내",
       isDeadline: Boolean(item.deadline),
     });
   }

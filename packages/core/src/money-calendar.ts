@@ -6,7 +6,18 @@
 
 import { GIT_FILING_CALENDAR } from "./gitax";
 import { UNLISTED_FILING_CALENDAR } from "./unlisted-filing";
-import { YEAR_END_STATUTE_CALENDAR, yearEndSimplifyEventsForYear } from "./year-end-filing";
+import {
+  YEAR_END_SIMPLIFY_PENDING_MESSAGE,
+  YEAR_END_STATUTE_CALENDAR,
+  yearEndSimplifyEventsForYear,
+  yearEndSimplifyStatus,
+} from "./year-end-filing";
+
+/** 1월인데 그해 간소화 일정이 아직 발표 전이면 안내 문구, 아니면 null. */
+export function yearEndSimplifyNoticeForMonth(month: string): string | null {
+  if (!/^\d{4}-\d{2}$/.test(month) || month.slice(5, 7) !== "01") return null;
+  return yearEndSimplifyStatus(Number(month.slice(0, 4))) === "pending" ? YEAR_END_SIMPLIFY_PENDING_MESSAGE : null;
+}
 
 export type MoneyCalendarKind =
   | "recurring"
