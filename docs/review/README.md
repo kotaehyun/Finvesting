@@ -24,6 +24,7 @@ AI 도구가 리뷰하면 반드시 여기에 남기고, 반영 여부를 표시
 ## 목록
 | 날짜 | 대상 | 리뷰어 | 반영 |
 |---|---|---|---|
+| 2026-12-13 | [fix/quotes-stale-v1 검토·다음 할 일](./2026-12-13-claude.md) | Claude | W1·W2 반영(`f3612aa`). W3 미반영. A1·A2는 `chore/yearend-2026-data` |
 | 2026-12-11 | [fix/quotes-stale 검토(V1~V4)](./2026-12-11-claude-2.md) | Claude | V1·V2·V4 반영(`5379f69`, `fix/quotes-stale-v1`). V2 정정 실행은 사용자. V3 유지 |
 | 2026-12-11 | [fix/review-1210-pm T1~T4 검토](./2026-12-11-claude.md) | Claude | U2 주석·U3 원문 커밋 반영(`fix/review-1210-pm`). U1 시세 멈춤은 `fix/quotes-stale` |
 | 2026-12-10 | [맥 dev 82c310c..9a19ad6 재검토](./2026-12-10-claude-2.md) | Claude | T1~T4 반영(`5228ec4`·`5d53723`·`427976b`·`a43d5db`) |

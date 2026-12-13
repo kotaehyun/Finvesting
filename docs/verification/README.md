@@ -37,6 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
+| 급등 기간별 시세 허용·대표 문구 (리뷰 12-13 W1·W2, `fix/quotes-stale-v1`) | ✅ core 경계 테스트·typecheck·core 580/interop 18·`/flows` 1개월 4조합·1주 비즈 라이트·다크(`f3612aa`). 「기준일 지남」 문구 화면 표시 ❌(실데이터 최신)·일반 1주 ❌ | 2026-12-13 | Cursor |
 | 종목별 시세 멈춤·급등 시작/끝 조건 (`fix/quotes-stale-v1`) | ✅ core 테스트(업비트만 최신·Yahoo 멈춤 재현)·typecheck·core 576/interop 18·Yahoo 지난 일봉 4,968봉 INSERT·`/flows`·홈 4조합(정상 상태). 경고·「시세 부족」 화면 표시 ❌(실데이터 모두 최신)·아시아 날짜 정정 `APPLY` ❌(사용자)·launchd ❌ | 2026-12-11 | Cursor |
 | 시세 멈춤·stale 표시 (`fix/quotes-stale`) | ✅ 원인 worker 미기동·Yahoo 공백 채우기 778봉·아시아 날짜 52건 정정·`/flows`·홈 stale/정상 8화면. worker 상시 실행 ❌ | 2026-12-11 | Cursor |
 | `/flows` 구성 기업 맥 DB (`fix/flows-ksic-source`) | ✅ 개황 85곳 실측·EDGAR SIC 2834→전력 오매칭 수정·API 전력 0·tsc·themes 19. 삼성전자 264·금융지주 64992 판단 ❌·기사 11-29 이후 수집 ❌ | 2026-12-10 | Cursor |
