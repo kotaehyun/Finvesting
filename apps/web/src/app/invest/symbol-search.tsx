@@ -8,6 +8,10 @@ export function SymbolSearch() {
   const [debounced, setDebounced] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => {
+    const add = new URLSearchParams(window.location.search).get("add")?.trim() ?? "";
+    if (add) setQ(add);
+  }, []);
+  useEffect(() => {
     const t = window.setTimeout(() => setDebounced(q.trim()), 400);
     return () => window.clearTimeout(t);
   }, [q]);

@@ -74,6 +74,8 @@ function ThemePickForm({ themeId, onChanged }: { themeId: string; onChanged: () 
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [missCode, setMissCode] = useState<string | null>(null);
+  const [missSymbol, setMissSymbol] = useState<string | null>(null);
   useEffect(() => {
     const t = window.setTimeout(() => setDebounced(q.trim()), 350);
     return () => window.clearTimeout(t);
@@ -86,13 +88,26 @@ function ThemePickForm({ themeId, onChanged }: { themeId: string; onChanged: () 
         setQ("");
         setDebounced("");
         setMsg(null);
+        setMissCode(null);
+        setMissSymbol(null);
         onChanged();
         return;
       }
-      if (r.status === "disabled") setMsg("기능이 꺼져 있습니다.");
-      else setMsg(r.error);
+      if (r.status === "disabled") {
+        setMsg("기능이 꺼져 있습니다.");
+        setMissCode(null);
+        setMissSymbol(null);
+        return;
+      }
+      setMsg(r.error);
+      setMissCode("code" in r && r.code ? r.code : null);
+      setMissSymbol("symbol" in r && r.symbol ? r.symbol : null);
     },
-    onError: (e) => setMsg(e.message),
+    onError: (e) => {
+      setMsg(e.message);
+      setMissCode(null);
+      setMissSymbol(null);
+    },
   });
 
   return (
@@ -108,10 +123,10 @@ function ThemePickForm({ themeId, onChanged }: { themeId: string; onChanged: () 
       {msg && (
         <p className="muted flows-pick-msg">
           {msg}
-          {msg.includes("DB에 없는 종목") ? (
+          {missCode === "NOT_IN_DB" && missSymbol ? (
             <>
               {" "}
-              <Link href="/invest#watchlist">관심 종목에 먼저 추가</Link>
+              <Link href={`/invest?add=${encodeURIComponent(missSymbol)}#watchlist`}>관심 종목에 먼저 추가</Link>
             </>
           ) : null}
         </p>

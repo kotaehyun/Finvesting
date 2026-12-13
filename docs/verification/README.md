@@ -37,7 +37,7 @@
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
-| 급등 표 기간 열·없는 종목 관심 링크 (리뷰 12-09 S2·S4, `fix/flows-surging-quality`) | ✅ typecheck 8/8·비즈니스 `/flows` 열 제목 1개월·1주 라이트, 1개월 다크. 일반 다크 PLTR 오류 링크·`/invest#watchlist` 4조합에서 관심 칸 표시. 일반 라이트에서 같은 오류 재현 ❌. 링크 클릭 ❌(해시 URL로 도착만 확인) | 2026-12-13 | Cursor |
+| 급등 표 기간 열·없는 종목 관심 링크 (리뷰 12-09 S2·S4, `fix/flows-surging-quality`) | ✅ typecheck 8/8. 일반 라이트 PLTR 오류 링크 클릭 → 검색창 PLTR·관심 추가·다시 넣기. 일반 다크 NFLX `NOT_IN_DB` 링크 클릭 → 접힌 자세히 보기 펼침·검색창 NFLX·`#watchlist` 화면 안·자동 추가 없음. 비즈니스 라이트·다크 `/flows`에 고른 대표 칸·관심 링크 없음. Y1: 일반 라이트·다크 `/invest?add=PLTR#watchlist`에서 `#watchlist` 화면 안, 위로 스크롤 뒤 검색 결과가 바뀌어도 튀지 않음. 비즈니스 라이트·다크 `/invest` 검색창 PLTR. 다크 NFLX 관심 추가·다시 넣기 ❌. PLTR로 다크 오류 재현 ❌. Y1 뒤 링크 클릭 재확인 ❌ | 2026-12-13 | Cursor |
 | dev 머지 `fix/quotes-stale-v1`·`chore/yearend-2026-data`·`feat/realty-personal-tidy` | ✅ 머지 전 typecheck 8/8·core 582·interop 18. `origin/dev` `c604724`. 머지 후 화면 재확인 ❌ | 2026-12-13 | Cursor |
 | 급등 기간별 시세 허용·대표 문구 (리뷰 12-13 W1·W2, `fix/quotes-stale-v1`) | ✅ core 경계 테스트·typecheck·core 580/interop 18·`/flows` 1개월 4조합·1주 비즈 라이트·다크(`f3612aa`). 「기준일 지남」 문구 화면 표시 ❌(실데이터 최신)·일반 1주 ❌ | 2026-12-13 | Cursor |
 | `/realty` 일반 모드 정리 (`feat/realty-personal-tidy`) | ✅ typecheck 8/8·일반·비즈니스 × 라이트·다크 `/realty`. 일반 요약·카드 3·차트 1·묶음 4·본문 720px·이모지 없음. 비즈니스 KPI·탭 유지. 390px ❌·12-09 원문 프롬프트 ❌ | 2026-12-13 | Cursor |
