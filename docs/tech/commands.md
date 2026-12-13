@@ -104,6 +104,71 @@ pnpm --filter @finvesting/worker run:once
 pnpm --filter @finvesting/worker start
 ```
 
+#### 시세 데이터 정비 스크립트 (ADR 0083)
+
+둘 다 기본은 dry-run(목록·건수만 출력). `APPLY=1`일 때만 DB를 바꾼다. 삭제는 하지 않는다. 데이터를 바꾸는 실행은 사용자가 한다.
+
+```bash
+# 1) 아시아 종목 날짜 정정: 예전 코드가 장중 시세를 뉴욕 날짜(전날)로 저장한 행을 Yahoo 일봉 값으로 UPDATE
+#    대상 확인 SELECT (스크립트와 같은 조건)
+#    select q.date, ii.external_id, q.close, q.fetched_at from market_quotes q
+#      join instrument_identifiers ii on ii.instrument_id=q.instrument_id and ii.provider='yahoo'
+#     where q.source='yahoo' and (ii.external_id ~ '\.(KS|KQ|T|HK)$' or ii.external_id in ('^KS11','^KQ11','^N225','^HSI'))
+#       and extract(hour from q.fetched_at at time zone 'UTC') < 7
+#       and q.date = ((q.fetched_at at time zone 'Asia/Seoul')::date - 1);
+pnpm --filter @finvesting/worker exec tsx src/scripts/fix-asia-quote-dates.ts
+APPLY=1 pnpm --filter @finvesting/worker exec tsx src/scripts/fix-asia-quote-dates.ts
+
+# 2) 지난 일봉 구멍 채우기: Yahoo 식별자별 DAYS(기본 90)일 일봉 중 없는 날짜만 INSERT. 오늘 봉은 넣지 않음
+pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-yahoo-history.ts
+APPLY=1 pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-yahoo-history.ts
+```
+
+Windows(PowerShell)는 `$env:APPLY=1; pnpm --filter @finvesting/worker exec tsx src/scripts/…` 처럼 환경 변수를 먼저 둔다.
+
+#### 맥에서 worker 상시 실행 (launchd, 선택)
+
+로그인하면 worker가 뜨고, 죽으면 다시 띄운다. 설치 여부는 사용자가 정한다. Docker(DB)는 따로 켜 둬야 한다(Docker Desktop 「Start when you sign in」).
+
+`~/Library/LaunchAgents/com.finvesting.worker.plist` (경로는 자기 맥에 맞게: `which pnpm`, 저장소 위치)
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.finvesting.worker</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/pnpm</string>
+    <string>--filter</string><string>@finvesting/worker</string><string>start</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/USER/개발/workspace/Finvesting</string>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/tmp/finvesting-worker.log</string>
+  <key>StandardErrorPath</key><string>/tmp/finvesting-worker.err.log</string>
+</dict>
+</plist>
+```
+
+```bash
+# 켜기 (로그인 세션에 등록, 바로 시작)
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.finvesting.worker.plist
+# 상태
+launchctl print gui/$(id -u)/com.finvesting.worker | head -20
+# 로그
+tail -f /tmp/finvesting-worker.log /tmp/finvesting-worker.err.log
+# 끄기 (KeepAlive라 kill로는 다시 뜬다)
+launchctl bootout gui/$(id -u)/com.finvesting.worker
+```
+
+- 같은 worker를 터미널에서도 띄우면 수집이 두 번 돈다. launchd를 켰으면 `pnpm dev:worker`는 쓰지 않는다.
+- 맥이 잠자기면 cron도 멈춘다. 깨어나면 다음 수집에서 Yahoo 공백을 채운다(ADR 0083).
+
 ### 2.4 테스트 및 코드 검증 (Verification)
 
 ```bash

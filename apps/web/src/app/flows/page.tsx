@@ -9,7 +9,7 @@ import {
   flowsCopyHasBannedPhrase,
   moneyFlowsEnabled,
   parseThemeKeywords,
-  quoteStaleMessage,
+  quoteStaleItemsMessage,
   type ThemeGroup,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
@@ -255,6 +255,7 @@ type CompanyRow = {
   industryCode: string;
   reason: string;
   periodReturn: number | null;
+  quoteShort: boolean;
   marketCap: number | null;
 };
 
@@ -388,41 +389,47 @@ export default function FlowsPage() {
           {t.mentionDelta}건
         </p>
         <p className="flows-sentence">{t.sentence}</p>
-        {(t.surging?.length ?? 0) > 0 && (
+        {((t.surging?.length ?? 0) > 0 || t.surgingShortCount > 0) && (
           <div className="flows-names">
             <p className="flows-names-label muted">
               급등 ({surgingPeriodLabel(surgingPeriod)}
               {t.surgingAsOf ? `, 기준 ${t.surgingAsOf}` : ""})
             </p>
-            <ul className="flows-reps">
-              {t.surging.map((r) => (
-                <li key={r.symbol}>
-                  <span className="flows-reps-name">
-                    {r.name} <span className="muted">{r.symbol}</span>
-                    <span className="flows-reps-reason muted"> · {r.reason}</span>
-                  </span>
-                  <span className="up">{signedPct(r.periodReturn)}</span>
-                </li>
-              ))}
-            </ul>
+            {t.surging.length > 0 && (
+              <ul className="flows-reps">
+                {t.surging.map((r) => (
+                  <li key={r.symbol}>
+                    <span className="flows-reps-name">
+                      {r.name} <span className="muted">{r.symbol}</span>
+                      <span className="flows-reps-reason muted"> · {r.reason}</span>
+                    </span>
+                    <span className="up">{signedPct(r.periodReturn)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {t.surgingShortCount > 0 && <p className="muted flows-names-note">시세 부족 {t.surgingShortCount}곳</p>}
           </div>
         )}
-        {(t.leaders?.length ?? 0) > 0 && (
+        {((t.leaders?.length ?? 0) > 0 || t.leadersShortCount > 0) && (
           <div className="flows-names">
             <p className="flows-names-label muted">
               대표 (시가총액 기준{t.marketCapAsOf ? ` ${t.marketCapAsOf}` : ""})
             </p>
-            <ul className="flows-reps">
-              {t.leaders.map((r) => (
-                <li key={r.symbol}>
-                  <span className="flows-reps-name">
-                    {r.name} <span className="muted">{r.symbol}</span>
-                    <span className="flows-reps-reason muted"> · {r.reason}</span>
-                  </span>
-                  <span className="muted">{mcapLabel(r.marketCap)}</span>
-                </li>
-              ))}
-            </ul>
+            {t.leaders.length > 0 && (
+              <ul className="flows-reps">
+                {t.leaders.map((r) => (
+                  <li key={r.symbol}>
+                    <span className="flows-reps-name">
+                      {r.name} <span className="muted">{r.symbol}</span>
+                      <span className="flows-reps-reason muted"> · {r.reason}</span>
+                    </span>
+                    <span className="muted">{mcapLabel(r.marketCap)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {t.leadersShortCount > 0 && <p className="muted flows-names-note">시가총액 기준일 지남 {t.leadersShortCount}곳</p>}
           </div>
         )}
         <div className="flows-names">
@@ -435,9 +442,13 @@ export default function FlowsPage() {
                     {r.name} <span className="muted">{r.symbol}</span>
                   </span>
                   <span className="flows-pick-actions">
-                    <span className={r.periodReturn == null ? "flat" : r.periodReturn > 0 ? "up" : r.periodReturn < 0 ? "down" : "flat"}>
-                      {signedPct(r.periodReturn)}
-                    </span>
+                    {r.quoteShort ? (
+                      <span className="muted">시세 부족</span>
+                    ) : (
+                      <span className={r.periodReturn == null ? "flat" : r.periodReturn > 0 ? "up" : r.periodReturn < 0 ? "down" : "flat"}>
+                        {signedPct(r.periodReturn)}
+                      </span>
+                    )}
                     <button
                       type="button"
                       className="flows-remove"
@@ -484,6 +495,7 @@ export default function FlowsPage() {
       industryCode: c.industryCode ?? "—",
       reason: c.reason,
       periodReturn: c.periodReturn,
+      quoteShort: c.quoteShort,
       marketCap: c.marketCap,
     })),
   );
@@ -595,8 +607,8 @@ export default function FlowsPage() {
         <div className="flows-summary-item">
           <span className="flows-summary-label">시세 기준</span>
           <strong className="flows-summary-value">{data.quoteAsOf ?? "데이터 없음"}</strong>
-          {data.quoteFreshness.status === "stale" && (
-            <span className="warn" role="status">{quoteStaleMessage(data.quoteFreshness.asOf)}</span>
+          {data.quoteStale.staleCount > 0 && data.quoteStale.oldest && (
+            <span className="warn" role="status">{quoteStaleItemsMessage(data.quoteStale.staleCount, data.quoteStale.oldest)}</span>
           )}
         </div>
         {data.hasOverlap && (
@@ -677,6 +689,7 @@ export default function FlowsPage() {
                         ))}
                       </ul>
                     )}
+                    {t.surgingShortCount > 0 && <p className="muted">급등 시세 부족 {t.surgingShortCount}곳</p>}
                     {(t.leaders?.length ?? 0) > 0 && (
                       <ul className="flows-reps compact">
                         {t.leaders.slice(0, 3).map((r) => (
@@ -689,6 +702,7 @@ export default function FlowsPage() {
                         ))}
                       </ul>
                     )}
+                    {t.leadersShortCount > 0 && <p className="muted">대표 시가총액 기준일 지남 {t.leadersShortCount}곳</p>}
                     <p className="muted">노출 {pct(t.exposure.weight)}</p>
                   </section>
                 ))}
@@ -727,9 +741,13 @@ export default function FlowsPage() {
                       <strong>
                         {c.symbol} · {c.name}
                       </strong>
-                      <span className={`flows-ret ${c.periodReturn == null ? "flat" : c.periodReturn > 0 ? "up" : c.periodReturn < 0 ? "down" : "flat"}`}>
-                        {signedPct(c.periodReturn)}
-                      </span>
+                      {c.quoteShort ? (
+                        <span className="flows-ret muted">시세 부족</span>
+                      ) : (
+                        <span className={`flows-ret ${c.periodReturn == null ? "flat" : c.periodReturn > 0 ? "up" : c.periodReturn < 0 ? "down" : "flat"}`}>
+                          {signedPct(c.periodReturn)}
+                        </span>
+                      )}
                     </div>
                     <span className="muted">
                       {c.theme} · {c.reason}

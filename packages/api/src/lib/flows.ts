@@ -17,7 +17,10 @@ import {
   rankThemeSurging,
   themeExposure,
   validateUserThemeInput,
+  hasPeriodQuoteCoverage,
+  periodReturnEdgeBusinessDays,
   quoteFreshness,
+  quoteFreshnessByItem,
   type ThemeDef,
   type ThemeId,
 } from "@finvesting/core";
@@ -330,6 +333,8 @@ export async function loadFlowsOverview(
     marketCapAsOf: string | null;
     periodReturn: number | null;
     quoteAsOf: string | null;
+    /** 기간 시작·끝 5평일 안에 시세가 없어 등락을 계산하지 않음 */
+    quoteShort: boolean;
   };
 
   const companiesByTheme = new Map<ThemeId, CompanyHit[]>();
@@ -361,6 +366,7 @@ export async function loadFlowsOverview(
       marketCapAsOf: marketCapDateById.get(o.instrumentId) ?? null,
       periodReturn: null,
       quoteAsOf: null,
+      quoteShort: true,
     };
     for (const themeId of matched.themeIds) {
       companiesByTheme.get(themeId)?.push({ ...hit });
@@ -368,10 +374,24 @@ export async function loadFlowsOverview(
   }
 
   // 급등용 기간 등락: surgingSince 이후 첫 종가 vs 최근 종가 (구성 기업)
+  // 첫·마지막 종가가 기간 시작·끝 허용 평일(1주 1일, 1개월 3일) 안에 없으면 「시세 부족」으로 등락을 비운다.
+  const edgeDays = periodReturnEdgeBusinessDays(surgingPeriod);
+  const today = currentKstDate();
   const uniqueIds = [...new Set(companyInstrumentIds)];
   const first = new Map<string, number>();
+  const firstQuoteDate = new Map<string, string>();
   const last = new Map<string, number>();
   const lastQuoteDate = new Map<string, string>();
+  // 기간과 무관한 종목별 마지막 시세일(멈춤 판정용)
+  const latestQuoteDate = new Map<string, string>();
+  if (uniqueIds.length) {
+    const latestRows = await db
+      .select({ instrumentId: quotes.instrumentId, date: sql<string>`max(${quotes.date})` })
+      .from(quotes)
+      .where(inArray(quotes.instrumentId, uniqueIds))
+      .groupBy(quotes.instrumentId);
+    for (const r of latestRows) if (r.date) latestQuoteDate.set(r.instrumentId, String(r.date).slice(0, 10));
+  }
   if (uniqueIds.length) {
     const qRows = await db
       .select({
@@ -386,7 +406,10 @@ export async function loadFlowsOverview(
     for (const q of qRows) {
       const c = num(q.close);
       if (c == null || c <= 0) continue;
-      if (!first.has(q.instrumentId)) first.set(q.instrumentId, c);
+      if (!first.has(q.instrumentId)) {
+        first.set(q.instrumentId, c);
+        firstQuoteDate.set(q.instrumentId, q.date);
+      }
       last.set(q.instrumentId, c);
       lastQuoteDate.set(q.instrumentId, q.date);
     }
@@ -394,8 +417,9 @@ export async function loadFlowsOverview(
       for (const c of list) {
         const a = first.get(c.instrumentId);
         const b = last.get(c.instrumentId);
-        c.periodReturn = a != null && b != null && a > 0 ? (b - a) / a : null;
         c.quoteAsOf = lastQuoteDate.get(c.instrumentId) ?? null;
+        c.quoteShort = !hasPeriodQuoteCoverage(firstQuoteDate.get(c.instrumentId), c.quoteAsOf, surgingSince, today, edgeDays);
+        c.periodReturn = !c.quoteShort && a != null && b != null && a > 0 ? (b - a) / a : null;
       }
     }
   }
@@ -416,6 +440,7 @@ export async function loadFlowsOverview(
     : [];
   const pickInstBySymbol = new Map(pickInstRows.map((r) => [r.symbol, r]));
   const pickQuoteFirst = new Map<string, number>();
+  const pickQuoteFirstDate = new Map<string, string>();
   const pickQuoteLast = new Map<string, number>();
   const pickQuoteAsOf = new Map<string, string>();
   if (pickInstRows.length) {
@@ -439,7 +464,10 @@ export async function loadFlowsOverview(
     for (const q of pq) {
       const c = num(q.close);
       if (c == null || c <= 0) continue;
-      if (!pickQuoteFirst.has(q.instrumentId)) pickQuoteFirst.set(q.instrumentId, c);
+      if (!pickQuoteFirst.has(q.instrumentId)) {
+        pickQuoteFirst.set(q.instrumentId, c);
+        pickQuoteFirstDate.set(q.instrumentId, q.date);
+      }
       pickQuoteLast.set(q.instrumentId, c);
       pickQuoteAsOf.set(q.instrumentId, q.date);
     }
@@ -547,19 +575,29 @@ export async function loadFlowsOverview(
       marketCapAsOf: c.marketCapAsOf,
       periodReturn: c.periodReturn,
       quoteAsOf: c.quoteAsOf,
+      quoteShort: c.quoteShort,
     }));
-    const leadersRank = rankThemeLeaders(allCompanies, 5);
+    // 대표: 시가총액 기준일이 7영업일 넘게 지난 종목은 순위에서 뺀다.
+    const leaderPool = allCompanies.filter(
+      (c) => c.marketCap == null || quoteFreshness(c.marketCapAsOf, today).status !== "stale",
+    );
+    const leadersRank = rankThemeLeaders(leaderPool, 5);
+    const leadersShortCount = allCompanies.length - leaderPool.length;
     const surgingRank = rankThemeSurging(allCompanies, 5);
+    const surgingShortCount = allCompanies.filter((c) => c.quoteShort).length;
     const myPicks = (picksByTheme.get(theme.id) ?? []).map((p) => {
       const inst = pickInstBySymbol.get(p.symbol);
       const a = inst ? pickQuoteFirst.get(inst.id) : undefined;
       const b = inst ? pickQuoteLast.get(inst.id) : undefined;
+      const quoteAsOf = inst ? pickQuoteAsOf.get(inst.id) ?? null : null;
+      const quoteShort = !hasPeriodQuoteCoverage(inst ? pickQuoteFirstDate.get(inst.id) : null, quoteAsOf, surgingSince, today, edgeDays);
       return {
         symbol: p.symbol,
         name: inst?.name ?? p.symbol,
         instrumentId: inst?.id ?? null,
-        periodReturn: a != null && b != null && a > 0 ? (b - a) / a : null,
-        quoteAsOf: inst ? pickQuoteAsOf.get(inst.id) ?? null : null,
+        periodReturn: !quoteShort && a != null && b != null && a > 0 ? (b - a) / a : null,
+        quoteAsOf,
+        quoteShort,
         inDb: !!inst,
       };
     });
@@ -589,8 +627,10 @@ export async function loadFlowsOverview(
       companies,
       leaders: leadersRank.rows,
       marketCapAsOf: leadersRank.marketCapAsOf,
+      leadersShortCount,
       surging: surgingRank.rows,
       surgingAsOf: surgingRank.quoteAsOf,
+      surgingShortCount,
       myPicks,
       exposure: {
         marketValue: exp.marketValue,
@@ -602,14 +642,18 @@ export async function loadFlowsOverview(
     };
   });
 
-  const quoteAsOf = [...lastQuoteDate.values()].reduce<string | null>((a, b) => (a == null || b > a ? b : a), null);
+  const quoteAsOf = [...latestQuoteDate.values()].reduce<string | null>((a, b) => (a == null || b > a ? b : a), null);
+  const quoteStale = quoteFreshnessByItem(
+    uniqueIds.map((id) => ({ id, lastDate: latestQuoteDate.get(id) ?? null })),
+    today,
+  );
 
   return {
     status: "ok" as const,
     period,
     surgingPeriod,
     quoteAsOf,
-    quoteFreshness: quoteFreshness(quoteAsOf, currentKstDate()),
+    quoteStale: { staleCount: quoteStale.staleCount, oldest: quoteStale.oldest },
     surgingSince,
     weeks,
     since,

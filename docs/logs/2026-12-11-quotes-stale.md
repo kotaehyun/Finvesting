@@ -17,4 +17,5 @@
   - 1회 수집: 업비트 90봉, Yahoo `{"upserted":99,"of":99,"backfilled":778}`. Yahoo 최신 2026-12-10, 업비트 2026-12-11
   - 잘못 저장된 아시아 종목 행(UTC 7시 전 수집·서울 날짜 전날로 저장) 53건을 Yahoo 일봉 값으로 갱신 52건(일회성 스크립트, 삭제 없음). 1건은 `035720.KQ` 식별자가 Yahoo에 없음
   - 화면: 시세 기준일이 7영업일 넘게 지나면 `/flows` 「시세 기준」·홈 머리말에 「시세가 {날짜}에서 멈춰 있어요」(core `quoteFreshness`, status stale)
+- 추가(같은 날 17:20 KST 무렵): Docker Desktop이 스스로 꺼져 떠 있던 worker의 수집이 DB 연결 실패로 실패(같은 때 네트워크 ECONNRESET도 섞임). `open -a Docker` → `docker start finvesting-db` 뒤 worker는 재시작 없이 다음 cron부터 정상. worker를 상시 띄워도 DB가 꺼지면 같은 일이 생기니 Docker Desktop 로그인 시 시작도 켜 둔다(`docs/tech/commands.md` launchd 절)
 - 재발 방지: worker 상시 실행은 사용자 결정 대기(맥 `pnpm --filter @finvesting/worker start`). 멈춰도 다음 수집에서 공백을 채우고, 화면에 멈춤이 보인다
