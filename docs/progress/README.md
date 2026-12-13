@@ -2,6 +2,24 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-13 — `fix/flows-surging-quality` dev 머지 (Cursor)
+**한 일**
+- 사용자 지시로 `fix/flows-surging-quality`를 `dev`에 `--no-ff` 머지하고 push. `origin/dev` `b855c00`
+- 머지 전 typecheck 8/8, core 582, interop 18
+- 머지된 커밋: `f11ad60` 급등 기간 열·없는 종목 관심 링크, `d85d0eb` 검색 미리 채움·Y1 해시 스크롤 멈춤
+- 브랜치는 로컬·원격에서 삭제. ERP 작업은 stash `erp-desk-menus-wip`에 그대로 둠
+- 검증 `docs/verification/2026-12-13-cursor-flows-merge.md`
+
+**다음 할 일**
+1. `feat/flows-business-picks` (리뷰 Y2). ERP는 ADR 0050 답 전까지 보류
+2. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+3. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+4. 장기요양 시행령 공포 뒤 2027 요율 재확인
+5. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 머지 뒤 `/flows`·`/invest` 화면 재확인은 하지 않음
+
 ## 2026-12-13 — 관심 링크 Y1 스크롤 멈춤 (`fix/flows-surging-quality`, Cursor)
 **한 일**
 - stash `flows-watchlist-wip`를 `fix/flows-surging-quality`에 복원. ERP 작업은 `erp-desk-menus-wip`에 그대로 둠
