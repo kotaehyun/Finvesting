@@ -1,3 +1,4 @@
+import { RealtyGlyph } from "./realty-glyph";
 import {
   REALTY_CORP_CHANNELS,
   REALTY_CORP_LINKS,
@@ -26,14 +27,14 @@ export function RealtyCorpPanel() {
       <div className="realty-subblock-card">
         <div className="realty-subblock-head">
           <h4 className="realty-subblock-title">
-            <span>🏢</span> 법인 명의 주택 보유 및 종부세 부담 지표
+            <RealtyGlyph>🏢</RealtyGlyph> 법인 명의 주택 보유 및 종부세 부담 지표
           </h4>
           <span className="realty-subblock-source">국세청 종부세 납세자 유형 집계</span>
         </div>
         <div className="sub-kpi-grid">
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>🏛️</span> 법인 주택분 종부세 인원
+              <RealtyGlyph>🏛️</RealtyGlyph> 법인 주택분 종부세 인원
             </div>
             <div className="sub-kpi-val highlight">{fmtManPeople(c.corpPeople)}</div>
             <p className="sub-kpi-sub">{c.corpPeopleDelta}명 ({c.corpYoyPct}%) · 총 세액 {c.corpTaxEok.toLocaleString("ko-KR")}억원</p>
@@ -41,7 +42,7 @@ export function RealtyCorpPanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>👥</span> 전체 납세자 중 법인 인원 비중
+              <RealtyGlyph>👥</RealtyGlyph> 전체 납세자 중 법인 인원 비중
             </div>
             <div className="sub-kpi-val">{fmtPct(ntsCgtCorpPeopleShare())}</div>
             <p className="sub-kpi-sub">총 주택분 인원 {fmtManPeople(c.housingPeople)} 중 법인 점유율</p>
@@ -49,7 +50,7 @@ export function RealtyCorpPanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>💰</span> 전체 세액 중 법인 납부 비중
+              <RealtyGlyph>💰</RealtyGlyph> 전체 세액 중 법인 납부 비중
             </div>
             <div className="sub-kpi-val warn">{fmtPct(ntsCgtCorpTaxShare())}</div>
             <p className="sub-kpi-sub">총 세액 {c.housingTaxEok.toLocaleString("ko-KR")}억원 중 법인이 {c.corpTaxEok.toLocaleString("ko-KR")}억원 부담</p>
@@ -57,7 +58,7 @@ export function RealtyCorpPanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>⚖️</span> 법인 1사당 평균 고지세액
+              <RealtyGlyph>⚖️</RealtyGlyph> 법인 1사당 평균 고지세액
             </div>
             <div className="sub-kpi-val highlight">{fmtManWon(corpHead)}</div>
             <p className="sub-kpi-sub">개인 1인당 평균 고지액 {fmtManWon(personHead)} 대비 대폭 상회</p>
@@ -69,7 +70,7 @@ export function RealtyCorpPanel() {
       <div className="realty-subblock-card">
         <div className="realty-subblock-head">
           <h4 className="realty-subblock-title">
-            <span>📋</span> 법인 거래 및 명의 데이터 분류 기준
+            <RealtyGlyph>📋</RealtyGlyph> 법인 거래 및 명의 데이터 분류 기준
           </h4>
           <span className="realty-subblock-source">통계청 및 국토교통부 집계 기준</span>
         </div>

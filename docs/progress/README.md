@@ -2,6 +2,27 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-13 — `/realty` 일반 모드 v2 (`fix/realty-personal-v2`, Cursor)
+**한 일**
+- `origin/dev` `1615e77`에서 `fix/realty-personal-v2`를 땀
+- X1: `realty/page.tsx` MutationObserver 삭제. 일반은 이모지·아이콘을 렌더하지 않음
+- X5: `realtySummarySentence` + 테스트. 요약은 서울 전월비. 값 없는 구절 생략. 개발 원칙 문구는 일반에서 「저장된 값을 불러오지 못했어요」
+- X6: 자세히 4묶음과 「더 보기」. 일반에서 3D 지도·공직자·팩트체크·탭·KPI 없음
+- 일반·비즈니스 × 라이트·다크, 1440px·390px 확인. 비즈니스 KPI·탭·이모지 유지
+- 검증 `docs/verification/2026-12-13-cursor-realty-personal-v2.md`. typecheck 8/8, core 588
+- 사용자 지시로 커밋·push 후 `dev`에 `--no-ff` 머지. 머지 기록은 별도 docs 브랜치 없이 머지 커밋 메시지와 이 진행 로그에 남긴다
+
+**다음 할 일**
+1. `chore/e2e-smoke`와 비즈니스 `/flows` 구성 기업 밖 고른 종목 한 줄
+2. ERP는 ADR 0050 답 전까지 보류
+3. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 라이브 기준금리 `delta`가 없어 요약에서 기준금리 구절은 빠짐
+
 ## 2026-12-13 — `feat/flows-business-picks` dev 머지 (Cursor)
 **한 일**
 - 사용자 지시로 `feat/flows-business-picks`를 `dev`에 `--no-ff` 머지하고 push. `origin/dev` `3753a4e`

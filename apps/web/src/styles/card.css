@@ -26,8 +26,13 @@
 .index-cell > .up, .index-cell > .down { font-size: 13px; }
 .main:has(.invest-page), .main:has(.fund-page), .main:has(.markets-page), .main:has(.realty-page) { max-width: 1360px; }
 .main:has(.realty-page.realty-personal) { max-width: 720px; }
-.realty-personal .realty-block-icon { display: none; }
 .realty-personal-summary { display: grid; gap: 12px; margin-bottom: 16px; }
+.realty-personal-group { display: grid; gap: 8px; margin: 0 0 20px; min-width: 0; }
+.realty-personal-group h2 { margin: 0; font-size: 18px; }
+.realty-personal .details-more,
+.realty-personal .details-more-panel,
+.realty-personal .realty-block-card,
+.realty-personal .table-wrap { min-width: 0; max-width: 100%; }
 .realty-personal-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .realty-personal-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--card); display: grid; gap: 4px; }
 .realty-personal-card strong { font-size: 20px; }

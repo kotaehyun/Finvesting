@@ -1,5 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useUiMode } from "@/lib/ui-mode";
+import { EASY } from "@/lib/easy-terms";
+import { REALTY_LOAD_FAIL } from "@finvesting/core";
 import { RealtyLoanChart, RealtyMomBars } from "./spark";
 
 type PricePoint = { date: string; value: number };
@@ -71,6 +74,7 @@ export function RealtyPricesPanel({
   data: PricesData;
   loading?: boolean;
 }) {
+  const personal = useUiMode() === "personal";
   const [kind, setKind] = useState<"sale" | "jeonse" | "rent">("sale");
   const [group, setGroup] = useState<"summary" | "metro">("metro");
   const [regionId, setRegionId] = useState("seoul");
@@ -88,7 +92,7 @@ export function RealtyPricesPanel({
     return <p className="muted" style={{ margin: 0 }}>집값·전세·월세 지수를 불러오는 중…</p>;
   }
   if (!data || data.status === "unavailable") {
-    return <p className="muted" style={{ margin: 0 }}>집값 지수: DB 연결 불가. 숫자를 만들지 않습니다.</p>;
+    return <p className="muted" style={{ margin: 0 }}>{personal ? REALTY_LOAD_FAIL : "집값 지수: DB 연결 불가. 숫자를 만들지 않습니다."}</p>;
   }
   if (data.status === "empty") {
     return (
@@ -98,7 +102,9 @@ export function RealtyPricesPanel({
     );
   }
 
-  const kindLabel = data.kinds.find((k) => k.id === kind)?.label ?? kind;
+  const rawKind = data.kinds.find((k) => k.id === kind)?.label ?? kind;
+  const kindLabel = personal && kind === "sale" ? EASY.salePrice : rawKind;
+  const displayLabel = (label: string) => (personal ? label.replaceAll("매매", EASY.salePrice) : label);
   const rebMonth = data.rebAsOf?.slice(0, 7) ?? null;
   const kbMonth = data.kbAsOf?.slice(0, 7) ?? null;
 
@@ -116,7 +122,7 @@ export function RealtyPricesPanel({
         </p>
       )}
 
-      <div className="realty-price-filters" role="tablist" aria-label="매매·전세·월세">
+      <div className="realty-price-filters" role="tablist" aria-label={personal ? "집값·전세·월세" : "매매·전세·월세"}>
         {data.kinds.map((k) => (
           <button
             key={k.id}
@@ -124,7 +130,7 @@ export function RealtyPricesPanel({
             className={kind === k.id ? "on" : ""}
             onClick={() => setKind(k.id)}
           >
-            {k.label}
+            {personal && k.id === "sale" ? EASY.salePrice : k.label}
           </button>
         ))}
       </div>
@@ -188,7 +194,7 @@ export function RealtyPricesPanel({
           {selected ? (
             <>
               <div className={`realty-price-kpi ${toneClass(selected.tone)}`}>
-                <div className="k">{selected.label}</div>
+                <div className="k">{displayLabel(selected.label)}</div>
                 <div className="v">{idx(selected.latest)}</div>
                 <div className={`trend ${toneClass(selected.tone)}`}>
                   전월 {pct(selected.mom)} · {trendWord(selected.tone)}
@@ -199,16 +205,16 @@ export function RealtyPricesPanel({
                 </div>
               </div>
               <div className="realty-price-chart-card">
-                <h4>{selected.label} 추이</h4>
+                <h4>{displayLabel(selected.label)} 추이</h4>
                 <RealtyLoanChart
                   points={selected.series}
-                  caption={`${selected.label} · 지수`}
+                  caption={`${displayLabel(selected.label)} · 지수`}
                   tone={selected.tone === "flat" ? "balance" : selected.tone}
                 />
                 <h4 className="mom-title">전월 대비 등락</h4>
                 <RealtyMomBars
                   points={selected.momSeries.slice(-18)}
-                  caption={`${selected.label} · 전월비`}
+                  caption={`${displayLabel(selected.label)} · 전월비`}
                 />
               </div>
             </>

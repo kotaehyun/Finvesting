@@ -1,3 +1,4 @@
+import { RealtyGlyph } from "./realty-glyph";
 import {
   REALTY_NTS_CGT,
   REALTY_NTS_CGT_METROS,
@@ -23,14 +24,14 @@ export function RealtyNtsPanel() {
       <div className="realty-subblock-card">
         <div className="realty-subblock-head">
           <h4 className="realty-subblock-title">
-            <span>🏛️</span> 고가주택 종합부동산세 고지 핵심 지표
+            <RealtyGlyph>🏛️</RealtyGlyph> 고가주택 종합부동산세 고지 핵심 지표
           </h4>
           <span className="realty-subblock-source">{c.source} 확정 고지 통계</span>
         </div>
         <div className="sub-kpi-grid">
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>🏠</span> 주택분 종부세 고지 인원
+              <RealtyGlyph>🏠</RealtyGlyph> 주택분 종부세 고지 인원
             </div>
             <div className="sub-kpi-val highlight">{fmtManPeople(c.housingPeople)}</div>
             <p className="sub-kpi-sub">전년비 +{fmtManPeople(c.housingYoyPeople)} (+{c.housingYoyPct}%) · 결정세액 {c.housingTaxEok.toLocaleString("ko-KR")}억원</p>
@@ -38,7 +39,7 @@ export function RealtyNtsPanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>📍</span> 서울 소재 납세자 비중
+              <RealtyGlyph>📍</RealtyGlyph> 서울 소재 납세자 비중
             </div>
             <div className="sub-kpi-val highlight">{c.seoulSharePct}%</div>
             <p className="sub-kpi-sub">서울 {seoul ? fmtManPeople(seoul.now) : "—"} (전년대비 증가율 +{seoul?.yoyPct}%)</p>
@@ -46,7 +47,7 @@ export function RealtyNtsPanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>🏙️</span> 수도권 전체 집중도
+              <RealtyGlyph>🏙️</RealtyGlyph> 수도권 전체 집중도
             </div>
             <div className="sub-kpi-val warn">{c.sudoSharePct}%</div>
             <p className="sub-kpi-sub">수도권 총 {fmtManPeople(sudoNow)} (서울·경기·인천 집중)</p>
@@ -54,7 +55,7 @@ export function RealtyNtsPanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>📈</span> 증가분의 서울 쏠림률
+              <RealtyGlyph>📈</RealtyGlyph> 증가분의 서울 쏠림률
             </div>
             <div className="sub-kpi-val highlight">{fmtPct(ntsCgtSeoulOfGrowth())}</div>
             <p className="sub-kpi-sub">전국 순증가 {fmtManPeople(c.housingYoyPeople)} 중 서울이 {seoul ? fmtManPeople(ntsCgtDelta(seoul)) : "—"} 차지</p>
@@ -66,7 +67,7 @@ export function RealtyNtsPanel() {
       <div className="realty-subblock-card">
         <div className="realty-subblock-head">
           <h4 className="realty-subblock-title">
-            <span>📊</span> 권역별 주택분 종부세 고지 인원 현황
+            <RealtyGlyph>📊</RealtyGlyph> 권역별 주택분 종부세 고지 인원 현황
           </h4>
           <span className="realty-subblock-source">기획재정부 및 국세청 공표 자료</span>
         </div>

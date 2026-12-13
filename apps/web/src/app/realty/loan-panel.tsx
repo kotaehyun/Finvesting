@@ -6,6 +6,8 @@ import {
   type MetroLoanRankRow,
   type RealtyMetroId,
 } from "@finvesting/core";
+import { useUiMode } from "@/lib/ui-mode";
+import { EASY } from "@/lib/easy-terms";
 export function RealtyMapLoanCard({
   focusId,
   focusLabel,
@@ -150,6 +152,7 @@ export function RealtyLoanPanel({
   loading: boolean;
   onFocus: (id: string, label: string) => void;
 }) {
+  const personal = useUiMode() === "personal";
   const metroId = focusId ? realtyMetroForPlace(focusId) : null;
   const pack = metroId && loans ? loans.metros[metroId] : null;
   const rank = loans?.rank ?? REALTY_METROS.map((m) => ({
@@ -170,8 +173,10 @@ export function RealtyLoanPanel({
         <h4>{focusLabel ?? "시도별 가계대출"}</h4>
         <p className="muted">
           {focusId
-            ? `${pack?.label ?? "광역시도"} 예금은행 말잔. 시·구 숫자는 없습니다.`
-            : (loans?.note ?? "도면의 지역을 누르면 그 자리에서 말잔 빌딩이 올라옵니다.")}
+            ? `${pack?.label ?? "광역시도"} ${personal ? "가계대출" : "예금은행"} 말잔. 시·구 숫자는 없습니다.`
+            : personal
+              ? "광역시도 가계대출 잔액입니다. 시·구 숫자는 없습니다."
+              : (loans?.note ?? "도면의 지역을 누르면 그 자리에서 말잔 빌딩이 올라옵니다.")}
         </p>
       </div>
 
@@ -239,12 +244,12 @@ export function RealtyLoanPanel({
           <p className="muted">
             주택관련 {pack.housingJo != null ? jo(pack.housingJo) : "—"}
             {" · "}가계대출 대비 {sharePct(pack.housingShare)}
-            {" · "}연체율 {pack.npl != null ? `${pack.npl.toFixed(2)}%` : "—"}
+            {" · "}{personal ? EASY.nplRate : "연체율"} {pack.npl != null ? `${pack.npl.toFixed(2)}%` : "—"}
             {" · "}전국 비중 {sharePct(pack.shareOfKr)}
           </p>
         )}
         {loans?.kr && (
-          <p className="muted">전국 예금은행 가계 {jo(loans.kr.latestJo)} ({ym(loans.kr.date)})</p>
+          <p className="muted">전국 {personal ? "" : "예금은행 "}가계 {jo(loans.kr.latestJo)} ({ym(loans.kr.date)})</p>
         )}
         <p className="muted">가계신용/GDP는 통계코드 확인 전이라 비워 둡니다.</p>
       </div>
