@@ -123,7 +123,7 @@ export function WatchlistTerminal() {
   }
 
   return (
-    <section className="card" style={{ marginBottom: 16 }}>
+    <section id="watchlist" className="card" style={{ marginBottom: 16 }}>
       {/* 1. 상단 바: 타이틀 & 마켓 서머리 바롬터 */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 14 }}>
         <div>

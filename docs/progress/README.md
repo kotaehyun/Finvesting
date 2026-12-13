@@ -2,6 +2,63 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-13 — 관심 링크 Y1 스크롤 멈춤 (`fix/flows-surging-quality`, Cursor)
+**한 일**
+- stash `flows-watchlist-wip`를 `fix/flows-surging-quality`에 복원. ERP 작업은 `erp-desk-menus-wip`에 그대로 둠
+- 리뷰 Y1: `DetailsMore` 해시 스크롤은 펼친 직후만 맞추고, 사용자 스크롤·휠·터치 또는 1.5초 뒤 `ResizeObserver`를 끊음
+- 일반 라이트 `/invest?add=PLTR#watchlist`: 자세히 보기 펼침, `#watchlist` 화면 안. 위로 올린 뒤 검색을 NFLX로 바꿔도 `#watchlist`로 다시 끌어당기지 않음
+- 일반 다크 같은 주소: `#watchlist` 화면 안. 위로 올린 뒤 검색을 AAPL로 바꿔도 튀지 않음
+- 비즈니스 라이트·다크 `/invest?add=PLTR#watchlist`: 「자세히 보기」 없음, 검색창 PLTR, 관심 칸 있음
+- 검증 `docs/verification/2026-12-13-cursor-flows-watchlist.md`. typecheck 8/8. 리뷰 원문 12-13-claude-2·3 포함. push·머지 안 함
+
+**다음 할 일**
+1. `fix/flows-surging-quality` push·dev 머지(사용자 지시)
+2. 머지 뒤 `feat/flows-business-picks` (리뷰 Y2). ERP는 ADR 0050 답 전까지 보류
+3. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 일반 다크 NFLX 관심 추가·다시 넣기는 이번 범위에서 하지 않음
+
+## 2026-12-13 — `/flows` 관심 링크 정리 (`fix/flows-surging-quality`, Cursor)
+**한 일**
+- `addThemePick` 없는 종목 오류에 `code: "NOT_IN_DB"`. 화면은 코드로 「관심 종목에 먼저 추가」
+- 링크 `/invest?add={symbol}#watchlist`. 기업 검색은 `add`를 미리 채우고 자동 추가는 하지 않음
+- `DetailsMore`는 펼친 뒤 `open` 의존 `useEffect`에서 `#watchlist`로 스크롤. 패널이 커지면 다시 맞춤
+- 일반 라이트에서 PLTR 오류 → 링크 클릭 → 검색창 PLTR → 관심 추가 → `/flows` 다시 넣기 성공
+- 일반 다크는 PLTR 대신 NFLX로 `NOT_IN_DB`와 링크 클릭을 확인. 접힌 자세히 보기가 펼쳐지고 `#watchlist`가 화면 안. 자동 추가 없음
+- 비즈니스 라이트·다크 `/flows`에는 고른 대표 칸과 관심 링크가 없음
+- 검증 `docs/verification/2026-12-13-cursor-flows-watchlist.md`. typecheck 8/8. 커밋·push·머지 안 함
+
+**다음 할 일**
+1. `fix/flows-surging-quality` 커밋·push·dev 머지(사용자 지시)
+2. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+3. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+4. 장기요양 시행령 공포 뒤 2027 요율 재확인
+5. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 일반 다크 NFLX 관심 추가·다시 넣기는 이번 범위에서 하지 않음
+
+## 2026-12-13 — dev 머지 후 급등 표기·관심 링크 (`fix/flows-surging-quality`, Cursor)
+**한 일**
+- 사용자 지시로 `fix/quotes-stale-v1`, `chore/yearend-2026-data`, `feat/realty-personal-tidy`를 `dev`에 `--no-ff` 머지하고 push. `origin/dev` `c604724`. 세 브랜치는 로컬·원격에서 삭제
+- 머지 전 typecheck 8/8, core 582, interop 18
+- S2: 비즈니스 구성 기업 표 열 「등락(급등 기간 1주|1개월)」
+- S4: 「DB에 없는 종목」 오류 옆 「관심 종목에 먼저 추가」 → `/invest#watchlist`. 일반 `/invest`는 해당 해시로 자세히 보기를 연다
+
+**다음 할 일**
+1. `fix/flows-surging-quality` push·dev 머지(사용자 지시)
+2. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+3. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+4. 장기요양 시행령 공포 뒤 2027 요율 재확인
+5. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음
+
 ## 2026-12-13 — 부동산 일반 모드 정리 (`feat/realty-personal-tidy`, Cursor)
 **한 일**
 - `/realty` 일반: 요약 문장·카드 3·서울 매매 차트 1·자세히 4묶음. 값은 저장된 부동산원 서울 지수와 전국 가계대출, 기존 `REALTY_LEASE_TRADE`만

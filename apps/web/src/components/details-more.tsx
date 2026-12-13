@@ -44,6 +44,7 @@ export function DetailsMore({ storageKey, children, label = EASY.details, expand
   const panelId = useId();
   const lsKey = `finvesting_details_${storageKey}`;
   const [open, setOpen] = useState(false);
+  const [hashTick, setHashTick] = useState(0);
 
   useEffect(() => {
     if (mode === "business") return;
@@ -56,15 +57,49 @@ export function DetailsMore({ storageKey, children, label = EASY.details, expand
       if (!hashMatches(expandHash)) return;
       setOpen(true);
       writeStored(lsKey, true);
-      // 펼친 뒤 대상이 생긴 다음 프레임에 스크롤 (Claude A3).
-      requestAnimationFrame(() => {
-        document.getElementById(expandHash)?.scrollIntoView({ block: "start" });
-      });
+      setHashTick((n) => n + 1);
     };
     window.addEventListener("hashchange", onHash);
     if (hashMatches(expandHash)) onHash();
     return () => window.removeEventListener("hashchange", onHash);
   }, [expandHash, lsKey, mode]);
+
+  useEffect(() => {
+    if (mode === "business" || !open || !expandHash || !hashMatches(expandHash)) return;
+    // 펼친 직후만 맞춘다. 검색 결과가 커지는 동안은 다시 맞추고, 사용자 조작이나 1.5초 뒤에는 끌어당기지 않는다.
+    let stopped = false;
+    let programmatic = false;
+    const scroll = () => {
+      if (stopped) return;
+      programmatic = true;
+      document.getElementById(expandHash)?.scrollIntoView({ block: "start" });
+      window.setTimeout(() => {
+        programmatic = false;
+      }, 80);
+    };
+    scroll();
+    const panel = document.getElementById(panelId);
+    const ro = panel && typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => scroll()) : null;
+    if (panel && ro) ro.observe(panel);
+
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      ro?.disconnect();
+      window.clearTimeout(timer);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchmove", stop);
+      window.removeEventListener("scroll", onScroll);
+    };
+    const onScroll = () => {
+      if (!programmatic) stop();
+    };
+    const timer = window.setTimeout(stop, 1500);
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("touchmove", stop, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => stop();
+  }, [open, expandHash, mode, hashTick, panelId]);
 
   if (mode === "business") {
     return <>{children}</>;

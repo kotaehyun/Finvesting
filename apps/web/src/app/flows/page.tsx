@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   FLOWS_DISCLAIMER,
@@ -73,6 +74,8 @@ function ThemePickForm({ themeId, onChanged }: { themeId: string; onChanged: () 
   const [q, setQ] = useState("");
   const [debounced, setDebounced] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [missCode, setMissCode] = useState<string | null>(null);
+  const [missSymbol, setMissSymbol] = useState<string | null>(null);
   useEffect(() => {
     const t = window.setTimeout(() => setDebounced(q.trim()), 350);
     return () => window.clearTimeout(t);
@@ -85,13 +88,26 @@ function ThemePickForm({ themeId, onChanged }: { themeId: string; onChanged: () 
         setQ("");
         setDebounced("");
         setMsg(null);
+        setMissCode(null);
+        setMissSymbol(null);
         onChanged();
         return;
       }
-      if (r.status === "disabled") setMsg("기능이 꺼져 있습니다.");
-      else setMsg(r.error);
+      if (r.status === "disabled") {
+        setMsg("기능이 꺼져 있습니다.");
+        setMissCode(null);
+        setMissSymbol(null);
+        return;
+      }
+      setMsg(r.error);
+      setMissCode("code" in r && r.code ? r.code : null);
+      setMissSymbol("symbol" in r && r.symbol ? r.symbol : null);
     },
-    onError: (e) => setMsg(e.message),
+    onError: (e) => {
+      setMsg(e.message);
+      setMissCode(null);
+      setMissSymbol(null);
+    },
   });
 
   return (
@@ -104,7 +120,17 @@ function ThemePickForm({ themeId, onChanged }: { themeId: string; onChanged: () 
         aria-label="내가 고른 대표 추가"
         autoComplete="off"
       />
-      {msg && <p className="muted flows-pick-msg">{msg}</p>}
+      {msg && (
+        <p className="muted flows-pick-msg">
+          {msg}
+          {missCode === "NOT_IN_DB" && missSymbol ? (
+            <>
+              {" "}
+              <Link href={`/invest?add=${encodeURIComponent(missSymbol)}#watchlist`}>관심 종목에 먼저 추가</Link>
+            </>
+          ) : null}
+        </p>
+      )}
       {enabled && res.isLoading && <p className="muted flows-pick-msg">찾는 중…</p>}
       {enabled && (res.data?.items?.length ?? 0) > 0 && (
         <ul className="flows-pick-hits">
@@ -538,7 +564,7 @@ export default function FlowsPage() {
     { key: "reason", title: "근거" },
     {
       key: "periodReturn",
-      title: "기간 등락",
+      title: `등락(급등 기간 ${surgingPeriodLabel(surgingPeriod)})`,
       numeric: true,
       format: (v) => signedPct(v as number | null),
       cellClass: (v) => {

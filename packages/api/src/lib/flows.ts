@@ -122,7 +122,14 @@ export async function addThemePick(db: Db, userId: string, input: { themeId: str
     .from(instruments)
     .where(eq(instruments.symbol, symbol))
     .limit(1);
-  if (!inst) return { status: "error" as const, error: "DB에 없는 종목입니다. 관심·수집 대상에 먼저 넣으세요." };
+  if (!inst) {
+    return {
+      status: "error" as const,
+      code: "NOT_IN_DB" as const,
+      symbol,
+      error: "DB에 없는 종목입니다. 관심·수집 대상에 먼저 넣으세요.",
+    };
+  }
   try {
     await db.insert(userFlowThemePicks).values({ userId, themeId, symbol: inst.symbol });
     return { status: "ok" as const, symbol: inst.symbol };
