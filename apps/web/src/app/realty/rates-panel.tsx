@@ -8,6 +8,7 @@ import {
   realtyRateSnapshot,
   type RealtyRateRow,
 } from "@finvesting/core";
+import { useUiMode } from "@/lib/ui-mode";
 
 function RateTable({ rows }: { rows: RealtyRateRow[] }) {
   const groups = [...new Set(rows.map((r) => r.group))];
@@ -45,9 +46,11 @@ export function RealtyRatesPanel({ rows }: { rows?: RealtyRateRow[] }) {
   const a = REALTY_BOK_AVG;
   const c = REALTY_COFIX;
   const table = rows?.length ? rows : realtyRateSnapshot();
+  const personal = useUiMode() === "personal";
+  const note = personal ? REALTY_RATE_NOTE.replaceAll("예금은행", "은행") : REALTY_RATE_NOTE;
   return (
     <div className="rates-panel">
-      <p className="muted" style={{ margin: "0 0 10px" }}>{REALTY_RATE_NOTE}</p>
+      <p className="muted" style={{ margin: "0 0 10px" }}>{note}</p>
       <p className="muted" style={{ margin: "0 0 8px" }}>
         {a.source}. {a.asOf} (공표 {a.published}). {c.source} {c.asOf} (공시 {c.published}, 다음 {c.next}).
         주담대 고정형 비중 {a.mortFixShare}% (전월 {a.mortFixShareDelta}%p).

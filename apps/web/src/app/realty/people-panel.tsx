@@ -12,6 +12,7 @@ import {
   realtyPopWatchCount,
 } from "@finvesting/core";
 import { RealtySpark } from "./spark";
+import { RealtyGlyph } from "./realty-glyph";
 
 function fmtNet(n: number) {
   const abs = Math.abs(n).toLocaleString("ko-KR");
@@ -33,14 +34,14 @@ export function RealtyPeoplePanel() {
       <div className="realty-subblock-card">
         <div className="realty-subblock-head">
           <h4 className="realty-subblock-title">
-            <span>👶</span> 합계출산율 및 국내 인구 이동 바롬터
+            <RealtyGlyph>👶</RealtyGlyph> 합계출산율 및 국내 인구 이동 바롬터
           </h4>
           <span className="realty-subblock-source">국가데이터처 & 행정안전부 확정 공표</span>
         </div>
         <div className="sub-kpi-grid">
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>🍼</span> 전국 합계출산율
+              <RealtyGlyph>🍼</RealtyGlyph> 전국 합계출산율
             </div>
             <div className="sub-kpi-val highlight">{last?.tfr.toFixed(2)}명</div>
             <RealtySpark values={tfr} up={up} />
@@ -49,7 +50,7 @@ export function RealtyPeoplePanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>🚚</span> 연간 국내 이동 인구
+              <RealtyGlyph>🚚</RealtyGlyph> 연간 국내 이동 인구
             </div>
             <div className="sub-kpi-val">{(REALTY_MOVE_2025.movers / 10_000).toFixed(1)}만 명</div>
             <p className="sub-kpi-sub">이동률 {REALTY_MOVE_2025.ratePct}% (주택 사유 {REALTY_MOVE_2025.housingSharePct}%)</p>
@@ -57,7 +58,7 @@ export function RealtyPeoplePanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>⚠️</span> 행안부 인구감소지역
+              <RealtyGlyph>⚠️</RealtyGlyph> 행안부 인구감소지역
             </div>
             <div className="sub-kpi-val alert up">{realtyPopDeclineCount()}곳</div>
             <p className="sub-kpi-sub">관심 지역 {realtyPopWatchCount()}곳 지정 (서울은 해당 없음)</p>
@@ -69,7 +70,7 @@ export function RealtyPeoplePanel() {
       <div className="realty-subblock-card">
         <div className="realty-subblock-head">
           <h4 className="realty-subblock-title">
-            <span>🗺️</span> 권역별 순이동 및 17개 시도 출산율 현황
+            <RealtyGlyph>🗺️</RealtyGlyph> 권역별 순이동 및 17개 시도 출산율 현황
           </h4>
           <span className="realty-subblock-source">통계청 인구이동 및 출생통계</span>
         </div>
@@ -124,7 +125,7 @@ export function RealtyPeoplePanel() {
       <div className="realty-subblock-card">
         <div className="realty-subblock-head">
           <h4 className="realty-subblock-title">
-            <span>📉</span> 시도별 인구소멸 위험지역 분포 ({realtyPopDeclineCount()}곳)
+            <RealtyGlyph>📉</RealtyGlyph> 시도별 인구소멸 위험지역 분포 ({realtyPopDeclineCount()}곳)
           </h4>
           <span className="realty-subblock-source">행정안전부 고시</span>
         </div>
@@ -139,7 +140,7 @@ export function RealtyPeoplePanel() {
           ))}
         </div>
         <p className="muted" style={{ margin: "10px 0 0", fontSize: 12 }}>
-          📌 <strong>관심지역:</strong> {REALTY_POP_WATCH.map((p) => p.label).join(" · ")}
+          <RealtyGlyph>📌</RealtyGlyph> <strong>관심지역:</strong> {REALTY_POP_WATCH.map((p) => p.label).join(" · ")}
         </p>
       </div>
 
@@ -147,14 +148,14 @@ export function RealtyPeoplePanel() {
       <div className="realty-subblock-card">
         <div className="realty-subblock-head">
           <h4 className="realty-subblock-title">
-            <span>🏠</span> 전월세 점유율 및 거래 비중 (월세화 가속)
+            <RealtyGlyph>🏠</RealtyGlyph> 전월세 점유율 및 거래 비중 (월세화 가속)
           </h4>
           <span className="realty-subblock-source">국토교통부 주택통계 & 주거실태조사</span>
         </div>
         <div className="sub-kpi-grid">
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>🔑</span> 주택 점유 임차 비중
+              <RealtyGlyph>🔑</RealtyGlyph> 주택 점유 임차 비중
             </div>
             <div className="sub-kpi-val highlight">{REALTY_TENURE.rent}%</div>
             <p className="sub-kpi-sub">자가 점유 {REALTY_TENURE.own}% · 수도권 자가 {REALTY_TENURE_DETAIL.regions.find((r) => r.id === "sudo")?.own}% · 임차 {REALTY_TENURE.sudoRent}%. 연령·성별은 도면 아래</p>
@@ -162,7 +163,7 @@ export function RealtyPeoplePanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>🧾</span> 전월세 거래 중 월세 누계
+              <RealtyGlyph>🧾</RealtyGlyph> 전월세 거래 중 월세 누계
             </div>
             <div className="sub-kpi-val warn">{REALTY_LEASE_TRADE.wolseYtd}%</div>
             <p className="sub-kpi-sub">전년 {REALTY_LEASE_TRADE.wolseYtdPrev}% 대비 +{REALTY_LEASE_TRADE.wolseYtdDelta}%p 증가</p>
@@ -170,7 +171,7 @@ export function RealtyPeoplePanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>🏢</span> 아파트 거래 중 월세 비중
+              <RealtyGlyph>🏢</RealtyGlyph> 아파트 거래 중 월세 비중
             </div>
             <div className="sub-kpi-val highlight">{REALTY_LEASE_TRADE.aptYtd}%</div>
             <p className="sub-kpi-sub">비아파트(빌라·오피스텔) 월세 비중 {REALTY_LEASE_TRADE.nonAptYtd}%</p>
@@ -178,7 +179,7 @@ export function RealtyPeoplePanel() {
 
           <div className="sub-kpi-card">
             <div className="sub-kpi-title">
-              <span>📍</span> 서울 월세 거래 비중
+              <RealtyGlyph>📍</RealtyGlyph> 서울 월세 거래 비중
             </div>
             <div className="sub-kpi-val">{REALTY_LEASE_TRADE.seoulYtd}%</div>
             <p className="sub-kpi-sub">수도권 {REALTY_LEASE_TRADE.sudoYtd}% · 7월 월세 거래 비중 {(leaseJulyWolseShare() * 100).toFixed(1)}%</p>

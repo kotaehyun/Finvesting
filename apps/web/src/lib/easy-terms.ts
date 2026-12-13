@@ -37,6 +37,9 @@ export const EASY = {
   details: "자세히 보기",
   add: "추가",
   moreNav: "더 보기",
+  nplRate: "제때 못 갚는 비율",
+  vacancyRate: "사람이 살지 않는 집",
+  salePrice: "집값",
   myMoney: "내 돈",
   askAi: "물어보기",
 } as const;

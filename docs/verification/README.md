@@ -36,6 +36,7 @@
 ✅ 실행 확인 · ⏸ 키/대상 없어 보류(코드 경로는 skip까지 확인) · ❌ 아무도 실행 안 함 · ⚠️ 실행했으나 실패
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
+| `/realty` 일반 모드 v2 (리뷰 12-13-2 X1·X5·X6, `fix/realty-personal-v2`) | ✅ typecheck 8/8·core 588. MutationObserver 없음. 일반 라이트·다크 × 1440·390. 요약 전월비·4묶음·이모지 0. 비즈니스 KPI·탭·이모지 유지. DB 끊김 문구 화면 ❌. 머지 후 화면 재확인 ❌ | 2026-12-13 | Cursor |
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
 | dev 머지 `feat/flows-business-picks` | ✅ 머지 전 typecheck 8/8·core 582·interop 18. `origin/dev` `3753a4e`. 머지 후 화면 재확인 ❌ | 2026-12-13 | Cursor |
 | 비즈니스 `/flows` 내가 고른 대표 (리뷰 12-13 Y2, `feat/flows-business-picks`) | ✅ typecheck 8/8. 일반·비즈니스 × 라이트·다크 `/flows`. 비즈니스 테마 줄 추가 칸 9·테마 추가 2·반도체 PLTR·「내가 고름」 열. 일반 카드 9·반도체 PLTR. 비즈니스 라이트 검색 `005930` 결과 표시. 추가·삭제 클릭 ❌. 「내가 고름」 데이터 행 ❌(현재 픽 PLTR은 구성 기업 표에 없음). 390px ❌ | 2026-12-13 | Cursor |
