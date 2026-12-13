@@ -53,5 +53,15 @@
       "dayEntryId": "hometax_simplify.final.day",
       "deadline": false
     }
+  ],
+  "pending": [
+    {
+      "year": 2027,
+      "taxYear": 2026,
+      "status": "unconfirmed",
+      "checkedOn": "2026-12-13",
+      "checkedUrl": "https://www.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&nttSn=1356610",
+      "note": "2026-12-02 국세청 보도자료(일괄제공 안내)는 간소화 개통일·최종 확정자료일을 적지 않음. 개통 보도자료가 나오면 entries에 2027년 항목을 넣고 이 줄을 지운다"
+    }
   ]
 }

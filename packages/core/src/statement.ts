@@ -1,4 +1,4 @@
-import { emptyIncomeTaxBase, incomeTaxBaseFromMonthly, statutoryWithholding } from "./payroll";
+import { emptyIncomeTaxBase, incomeTaxBaseFromMonthly, payrollRatesMissingMessage, statutoryWithholding } from "./payroll";
 
 // 보통예금·급여전표: 차변=들어오는 것(지급·입금), 대변=나가는 것(공제·출금).
 
@@ -113,6 +113,7 @@ export function resolvePay(p: { monthlyGrossIncome?: number | string | null; mon
         tax,
         health: null,
         taxBase: emptyIncomeTaxBase(),
+        unavailableNote: payrollRatesMissingMessage(p.payMonth),
       };
     }
     const net = netIn > 0 ? netIn : Math.max(0, grossIn - w.withholdTotal);

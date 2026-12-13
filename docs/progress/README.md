@@ -2,6 +2,23 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-13 — 연말정산 2026 귀속 데이터 (`chore/yearend-2026-data`, Cursor)
+**한 일**
+- `year-end-calendar.json`에 2027년(2026 귀속) `pending`. 날짜 없음. `/calendar` 1월 「아직 발표 전」
+- 한도·급여 요율 조문 대조표 `docs/verification/2026-12-13-cursor-yearend-data.md`. 값은 바꾸지 않음. 카드 자녀 한도·ISA 전환 한도는 미수록으로 기록
+- 보육수당: 소득세법 제12조 제3호 머목 확인. 급여 계산에는 없음. 계산은 넣지 않음
+- `payroll-rates-2027.json` 없음(장기요양 입법예고, 시행령 미확인). 2027-01 급여 「2027년 요율 미확인」. ADR 0084
+
+**다음 할 일**
+1. push·dev 머지(사용자 지시): `fix/quotes-stale-v1`, `chore/yearend-2026-data`
+2. `feat/realty-personal-tidy`(12-09 프롬프트 + 맥북 폭 720px)
+3. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+4. 장기요양 시행령 공포 뒤 2027 요율 재확인
+
+**막힌 것**
+- 2026-12-13 기준 간소화 개통 보도자료 없음
+- 장기요양 2027 요율 시행령 미공포(입법예고 의견 마감 2026-12-14)
+
 ## 2026-12-13 — 리뷰 12-13 W1·W2 (`fix/quotes-stale-v1`, Cursor)
 **한 일**
 - W1: 급등 기간 등락의 시작·끝 시세 허용을 1주 1평일·1개월 3평일로(core `PERIOD_RETURN_EDGE_BUSINESS_DAYS`). 테스트 추가. 커밋 `f3612aa`

@@ -3,6 +3,7 @@ import {
   groupCalendarByDay,
   monthGridMeta,
   taxFilingEventsForMonth,
+  yearEndSimplifyNoticeForMonth,
   type MoneyCalendarItem,
 } from "@finvesting/core";
 import { currentKstMonth, loadOverview } from "./overview";
@@ -30,5 +31,6 @@ export async function loadMoneyCalendar(
     items,
     byDay: groupCalendarByDay(items),
     grid: monthGridMeta(month),
+    simplifyNotice: yearEndSimplifyNoticeForMonth(month),
   };
 }

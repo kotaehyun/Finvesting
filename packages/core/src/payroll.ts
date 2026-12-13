@@ -5,6 +5,14 @@ import { assertDataFile, dataSourceLine, mergeEntry, requireValue } from "./load
 
 assertDataFile(dataFile, "tax/payroll-rates-2026.json");
 
+const PAYROLL_YEAR = requireYear(dataFile);
+
+function requireYear(file: typeof dataFile): number {
+  const hit = file.entries.find((e) => e.id === "rates.year");
+  if (!hit || hit.value == null) throw new Error("payroll-rates: rates.year 없음");
+  return hit.value;
+}
+
 /** 급여 요율 항목. 국민연금 상·하한 구간과 별도로 달마다 유효 기간을 본다. */
 const PAYROLL_RATE_PERIOD_IDS = [
   "rates.nationalPensionEmployee",
@@ -35,6 +43,19 @@ export function payrollRatesCoverPayMonth(
 }
 
 export const PAYROLL_RATES_SOURCE = dataSourceLine(dataFile.defaults);
+
+/** 요율 파일이 있는 연도. 2027년 파일은 고시·시행령이 모두 확인된 뒤에만 추가한다. */
+export const PAYROLL_RATE_YEARS: readonly number[] = [Number(PAYROLL_YEAR)];
+
+/**
+ * 요율 파일이 없는 해의 급여 달이면 화면 문구. 2027-01~06은 국민연금 상·하한 고시는 있으나
+ * 장기요양 시행령 등이 확인되지 않아 계산하지 않는다.
+ */
+export function payrollRatesMissingMessage(payMonth: string | undefined): string | null {
+  const y = Number(payMonth?.slice(0, 4));
+  if (!Number.isFinite(y) || PAYROLL_RATE_YEARS.includes(y)) return null;
+  return `${y}년 요율 미확인`;
+}
 
 export type NationalPensionBand = {
   id: "h1" | "h2";

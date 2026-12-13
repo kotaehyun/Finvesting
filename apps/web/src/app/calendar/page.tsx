@@ -98,6 +98,7 @@ export default function CalendarPage() {
 
       {isLoading && <p className="muted">불러오는 중…</p>}
       {error && <p className="warn">달력을 불러오지 못했습니다.</p>}
+      {data?.simplifyNotice && <p className="muted" role="status">연말정산 간소화 일정 · {data.simplifyNotice}. 국세청 보도자료가 나오면 날짜를 넣습니다.</p>}
 
       {data && grid && (
         <div className="cal-layout">

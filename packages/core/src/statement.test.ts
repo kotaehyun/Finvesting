@@ -69,6 +69,7 @@ describe("resolvePay", () => {
     expect(p.status).toBe("unavailable");
     expect(p.nationalPension).toBeNull();
     expect(p.withholdTotal).toBeNull();
+    expect("unavailableNote" in p && p.unavailableNote).toBe("2027년 요율 미확인");
   });
 });
 

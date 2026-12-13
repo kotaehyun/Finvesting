@@ -3,7 +3,9 @@ import {
   groupCalendarByDay,
   monthGridMeta,
   taxFilingEventsForMonth,
+  yearEndSimplifyNoticeForMonth,
 } from "./money-calendar";
+import { yearEndSimplifyStatus } from "./year-end-filing";
 
 describe("taxFilingEventsForMonth", () => {
   it("5월에 종소세·양도 확정 시작·마감", () => {
@@ -47,8 +49,17 @@ describe("taxFilingEventsForMonth", () => {
     expect(e.some((x) => x.title.includes("최종") && x.scheduledOn === "2026-01-20")).toBe(true);
   });
 
-  it("2027-01은 간소화 JSON 연도 밖이라 비움(조문 일정만 다른 달)", () => {
+  it("2027-01은 간소화 날짜가 발표 전이라 날짜를 만들지 않고 안내만", () => {
     expect(taxFilingEventsForMonth("2027-01")).toEqual([]);
+    expect(yearEndSimplifyStatus(2027)).toBe("pending");
+    expect(yearEndSimplifyNoticeForMonth("2027-01")).toBe("아직 발표 전");
+  });
+
+  it("2026-01은 날짜가 있어 안내 없음, 2월은 안내 없음", () => {
+    expect(yearEndSimplifyStatus(2026)).toBe("ready");
+    expect(yearEndSimplifyNoticeForMonth("2026-01")).toBeNull();
+    expect(yearEndSimplifyNoticeForMonth("2027-02")).toBeNull();
+    expect(yearEndSimplifyStatus(2028)).toBe("none");
   });
 
   it("다른 달은 비움", () => {
