@@ -2554,6 +2554,15 @@ table tbody tr[role="button"]:hover td { background: color-mix(in srgb, var(--ac
   padding: 12px 14px;
   background: var(--card);
   border-left-width: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.flows-biz-chip .flows-names { margin-top: 6px; }
+.flows-biz-chip .flows-pick-form input[type="search"] {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
 }
 .flows-biz-chip-num {
   margin: 8px 0 2px;

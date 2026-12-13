@@ -283,6 +283,7 @@ type CompanyRow = {
   periodReturn: number | null;
   quoteShort: boolean;
   marketCap: number | null;
+  picked: string;
 };
 
 export default function FlowsPage() {
@@ -512,8 +513,9 @@ export default function FlowsPage() {
     );
   }
 
-  const companyRows: CompanyRow[] = data.themes.flatMap((t) =>
-    t.companies.map((c) => ({
+  const companyRows: CompanyRow[] = data.themes.flatMap((t) => {
+    const picked = new Set((t.myPicks ?? []).map((p) => p.symbol));
+    return t.companies.map((c) => ({
       id: `${t.id}-${c.instrumentId}`,
       theme: t.label,
       symbol: c.symbol,
@@ -523,8 +525,9 @@ export default function FlowsPage() {
       periodReturn: c.periodReturn,
       quoteShort: c.quoteShort,
       marketCap: c.marketCap,
-    })),
-  );
+      picked: picked.has(c.symbol) ? "내가 고름" : "—",
+    }));
+  });
 
   const themeCols: DataTableCol<ThemeRow>[] = [
     { key: "groupLabel", title: "구분" },
@@ -562,6 +565,7 @@ export default function FlowsPage() {
     { key: "name", title: "이름" },
     { key: "industryCode", title: "업종" },
     { key: "reason", title: "근거" },
+    { key: "picked", title: "내가 고름" },
     {
       key: "periodReturn",
       title: `등락(급등 기간 ${surgingPeriodLabel(surgingPeriod)})`,
@@ -729,6 +733,40 @@ export default function FlowsPage() {
                       </ul>
                     )}
                     {t.leadersShortCount > 0 && <p className="muted">대표 시가총액 기준일 지남 {t.leadersShortCount}곳</p>}
+                    <div className="flows-names">
+                      <p className="flows-names-label muted">내가 고른 대표</p>
+                      {(t.myPicks?.length ?? 0) > 0 ? (
+                        <ul className="flows-reps compact">
+                          {t.myPicks.map((r) => (
+                            <li key={`p-${r.symbol}`}>
+                              <span className="flows-reps-name">
+                                {r.name} <span className="muted">{r.symbol}</span>
+                              </span>
+                              <span className="flows-pick-actions">
+                                {r.quoteShort ? (
+                                  <span className="muted">시세 부족</span>
+                                ) : (
+                                  <span className={r.periodReturn == null ? "flat" : r.periodReturn > 0 ? "up" : r.periodReturn < 0 ? "down" : "flat"}>
+                                    {signedPct(r.periodReturn)}
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  className="flows-remove"
+                                  disabled={removePick.isPending}
+                                  onClick={() => removePick.mutate({ themeId: t.id, symbol: r.symbol })}
+                                >
+                                  삭제
+                                </button>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="muted flows-names-note">아직 고른 종목이 없습니다.</p>
+                      )}
+                      <ThemePickForm themeId={t.id} onChanged={() => utils.flows.overview.invalidate()} />
+                    </div>
                     <p className="muted">노출 {pct(t.exposure.weight)}</p>
                   </section>
                 ))}
