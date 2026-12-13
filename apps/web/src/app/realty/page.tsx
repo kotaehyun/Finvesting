@@ -17,7 +17,7 @@ import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
 import { DetailsMore } from "@/components/details-more";
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RealtyClaimsPanel } from "./claims-panel";
 import { RealtyWealthPanel } from "./wealth-panel";
 import { RealtyCorpPanel } from "./corp-panel";
@@ -30,6 +30,7 @@ import { RealtyNtsPanel } from "./nts-panel";
 import { RealtyOfficialsPanel } from "./officials-panel";
 import { RealtyPeoplePanel } from "./people-panel";
 import { RealtyStressPanel } from "./stress-panel";
+import { RealtyLoanChart } from "./spark";
 
 const RealtyGeoMap = dynamic(() => import("./geo-map").then((m) => m.RealtyGeoMap), {
   ssr: false,
@@ -61,6 +62,32 @@ type TabId = (typeof TABS)[number]["id"];
 export default function RealtyPage() {
   const mode = useUiMode();
   const personal = mode === "personal";
+  useEffect(() => {
+    if (!personal) return;
+    const root = document.querySelector(".realty-personal");
+    if (!root) return;
+    const strip = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent ?? "";
+        const next = text
+          .replace(/\p{Extended_Pictographic}/gu, "")
+          .replace(/[\uFE0F\u200D]/g, "")
+          .replace(/[ \t]{2,}/g, " ")
+          .replace(/^[ \t]+/, "");
+        if (next !== text) node.textContent = next;
+        return;
+      }
+      node.childNodes.forEach(strip);
+      if (node instanceof HTMLElement && node !== root && node.childElementCount === 0 && !(node.textContent ?? "").trim()) {
+        node.style.display = "none";
+      }
+    };
+    const run = () => strip(root);
+    run();
+    const mo = new MutationObserver(run);
+    mo.observe(root, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
+  }, [personal]);
   const news = trpc.market.newsFeed.useQuery({ category: "realty", limit: 12 });
   const displayNews = news.data?.items ?? [];
   const loans = trpc.market.realtyLoans.useQuery();
@@ -125,22 +152,39 @@ export default function RealtyPage() {
     }
   }
 
-  const showTab = (t: TabId) => activeTab === "all" || activeTab === t;
+  const showTab = (t: TabId) => personal || activeTab === "all" || activeTab === t;
 
-  const rateLine = loans.data?.asOf
-    ? `가계대출 수치 기준일 ${loans.data.asOf}입니다.`
-    : loans.data?.status === "empty"
-      ? "저장된 가계대출 수치가 없습니다."
-      : loans.data?.status === "unavailable"
-        ? "가계대출 수치를 불러올 수 없습니다."
-        : "가계대출 수치를 불러오는 중입니다.";
+  const seoulSale = prices.data?.reb.find((s) => s.kind === "sale" && s.region === "seoul") ?? null;
+  const seoulJeonse = prices.data?.reb.find((s) => s.kind === "jeonse" && s.region === "seoul") ?? null;
+  const loanKr = loans.data?.kr ?? null;
+  const priceText = (n: number | null | undefined) =>
+    n == null || !Number.isFinite(n) ? "—" : n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  const momText = (n: number | null | undefined) => {
+    if (n == null || !Number.isFinite(n)) return "—";
+    const s = (n * 100).toFixed(2);
+    if (Number(s) === 0) return "0.00%";
+    return `${n > 0 ? "+" : ""}${s}%`;
+  };
   const leaseLine =
     `아파트 거래 중 월세 ${REALTY_LEASE_TRADE.aptYtd}% · 서울 전월세 거래 중 월세 ${REALTY_LEASE_TRADE.seoulYtd}%입니다.`;
+  const summaryLine = (() => {
+    if (prices.isLoading || loans.isLoading) return "집값·대출 수치를 불러오는 중입니다.";
+    if (prices.data?.status === "unavailable" || loans.data?.status === "unavailable") {
+      return "저장된 집값·대출 수치를 불러올 수 없습니다. 숫자를 만들지 않습니다.";
+    }
+    const saleBit = seoulSale?.latest != null && seoulSale.asOf
+      ? `서울 아파트 매매 지수 ${priceText(seoulSale.latest)} (${seoulSale.asOf.slice(0, 7)}, 전월비 ${momText(seoulSale.mom)})`
+      : "저장된 서울 아파트 매매 지수가 없습니다";
+    const loanBit = loanKr?.latestJo != null && loanKr.date
+      ? `전국 예금은행 가계대출 ${loanKr.latestJo.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}조 (${loanKr.date})`
+      : "저장된 전국 가계대출 수치가 없습니다";
+    return `${saleBit}. ${loanBit}. ${leaseLine}`;
+  })();
 
-  const realtyBody = (
+  const bizChrome = (
     <>
-      {/* 📌 최상단 핵심 4대 바롬터 KPI 바 */}
-      <div className="realty-kpi-bar">
+      {/* 📌 최상단 핵심 4대 바롬터 KPI 바. 일반 첫 화면에는 두지 않는다. */}
+      {!personal && <div className="realty-kpi-bar">
         <div className="realty-kpi-card blue">
           <div className="realty-kpi-title">
             <span>🏦</span> 한국은행 기준금리
@@ -176,10 +220,10 @@ export default function RealtyPage() {
           <div className="realty-kpi-value red">34.9%</div>
           <div className="realty-kpi-sub">DSR 40% & 부채 100% 초과 가구</div>
         </div>
-      </div>
+      </div>}
 
       {/* 📌 카테고리 탭 네비게이션 */}
-      <nav className="realty-tab-nav" aria-label="부동산 지표 카테고리">
+      {!personal && <nav className="realty-tab-nav" aria-label="부동산 지표 카테고리">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -191,8 +235,12 @@ export default function RealtyPage() {
             <span className="realty-tab-badge">{t.badge}</span>
           </button>
         ))}
-      </nav>
+      </nav>}
+    </>
+  );
 
+  const pricesBlock = (
+    <>
       {/* ============================================================== */}
       {/* 탭: 🏠 집값·전세 추이                                            */}
       {/* ============================================================== */}
@@ -213,7 +261,11 @@ export default function RealtyPage() {
           <RealtyPricesPanel data={prices.data} loading={prices.isLoading} />
         </section>
       )}
+    </>
+  );
 
+  const mapBlock = (
+    <>
       {/* ============================================================== */}
       {/* 탭 1: 🗺️ 도면 & 대출 지도                                        */}
       {/* ============================================================== */}
@@ -330,7 +382,11 @@ export default function RealtyPage() {
           </section>
         </>
       )}
+    </>
+  );
 
+  const debtBlock = (
+    <>
       {/* ============================================================== */}
       {/* 탭 2: 📉 금리 & 부채·연체                                        */}
       {/* ============================================================== */}
@@ -383,7 +439,11 @@ export default function RealtyPage() {
           </section>
         </>
       )}
+    </>
+  );
 
+  const laterBlock = (
+    <>
       {/* ============================================================== */}
       {/* 탭 3: 🏛️ 자산 편중 & 세금                                        */}
       {/* ============================================================== */}
@@ -580,16 +640,23 @@ export default function RealtyPage() {
     </>
   );
 
+  const realtyBody = (
+    <>
+      {bizChrome}
+      {pricesBlock}
+      {mapBlock}
+      {debtBlock}
+      {laterBlock}
+    </>
+  );
+
   return (
-    <div className="realty-page">
+    <div className={personal ? "realty-page realty-personal" : "realty-page"}>
       <div className="page-head" style={{ marginBottom: 16 }}>
         <div>
           <h1 style={{ marginBottom: 4 }}>{personal ? "집" : "🏢 부동산 시장 & 가계부채 인텔리전스"}</h1>
           {personal ? (
-            <>
-              <p className="lead" style={{ margin: 0 }}>{rateLine}</p>
-              <p className="lead" style={{ margin: "4px 0 0" }}>{leaseLine}</p>
-            </>
+            <p className="muted" style={{ margin: 0 }}>저장된 공식 통계만 보여 줍니다. 자세한 표는 아래 묶음을 엽니다.</p>
           ) : (
             <p className="muted" style={{ margin: 0 }}>
               한국은행, 금융감독원, 통계청, 대법원 공식 통계를 기반으로 대한민국 부동산 시장과 부채 건전성을 분석합니다.
@@ -611,7 +678,7 @@ export default function RealtyPage() {
 
       {refreshNote && (
         <p className="muted" style={{ margin: "-6px 0 16px", fontSize: 13 }}>
-          {refreshNote.kind === "fail" ? "⚠ " : ""}
+          {refreshNote.kind === "fail" && !personal ? "⚠ " : ""}
           {refreshNote.text}
           {refreshNote.kind === "ok" && refreshedAt ? ` (${fmtAt(refreshedAt)})` : ""}
           {" "}정적 칸(금리 카드 등)은 이 버튼으로 바뀌지 않습니다.
@@ -625,7 +692,41 @@ export default function RealtyPage() {
       )}
 
       {personal ? (
-        <DetailsMore storageKey="realty-panels">{realtyBody}</DetailsMore>
+        <>
+          <section className="realty-personal-summary">
+            <p className="lead">{summaryLine}</p>
+            <div className="realty-personal-cards">
+              <div className="realty-personal-card">
+                <span>서울 매매 지수</span>
+                <strong>{priceText(seoulSale?.latest)}</strong>
+                <span className="muted">{seoulSale?.asOf ? seoulSale.asOf.slice(0, 7) : "데이터 없음"} · 전월비 {momText(seoulSale?.mom)}</span>
+              </div>
+              <div className="realty-personal-card">
+                <span>서울 전세 지수</span>
+                <strong>{priceText(seoulJeonse?.latest)}</strong>
+                <span className="muted">{seoulJeonse?.asOf ? seoulJeonse.asOf.slice(0, 7) : "데이터 없음"} · 전월비 {momText(seoulJeonse?.mom)}</span>
+              </div>
+              <div className="realty-personal-card">
+                <span>전국 가계대출</span>
+                <strong>{loanKr?.latestJo != null ? `${loanKr.latestJo.toLocaleString("ko-KR", { maximumFractionDigits: 1 })}조` : "—"}</strong>
+                <span className="muted">{loanKr?.date ?? "데이터 없음"}</span>
+              </div>
+            </div>
+            {seoulSale && seoulSale.series.length >= 2 ? (
+              <RealtyLoanChart
+                points={seoulSale.series}
+                caption={`서울 아파트 매매 지수 · 부동산원 ${seoulSale.asOf?.slice(0, 7) ?? "기준월 없음"}`}
+                tone={seoulSale.tone === "up" ? "up" : seoulSale.tone === "down" ? "down" : "balance"}
+              />
+            ) : (
+              <p className="muted">서울 아파트 매매 지수 시계열이 없습니다.</p>
+            )}
+          </section>
+          <DetailsMore storageKey="realty-prices" label="집값">{pricesBlock}</DetailsMore>
+          <DetailsMore storageKey="realty-map" label="지도·대출">{mapBlock}</DetailsMore>
+          <DetailsMore storageKey="realty-debt" label="금리·부채">{debtBlock}</DetailsMore>
+          <DetailsMore storageKey="realty-later" label="자산·인구·안내">{laterBlock}</DetailsMore>
+        </>
       ) : (
         realtyBody
       )}

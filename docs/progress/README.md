@@ -2,6 +2,22 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-13 — 부동산 일반 모드 정리 (`feat/realty-personal-tidy`, Cursor)
+**한 일**
+- `/realty` 일반: 요약 문장·카드 3·서울 매매 차트 1·자세히 4묶음. 값은 저장된 부동산원 서울 지수와 전국 가계대출, 기존 `REALTY_LEASE_TRADE`만
+- 일반 본문 720px. 일반 묶음 이모지 제거. 비즈니스 KPI·탭은 그대로
+- 12-09 원문 프롬프트는 저장소에 없음. 리뷰 12-13 행 4 범위로 맞춤
+- 검증 `docs/verification/2026-12-13-cursor-realty-personal.md`
+
+**다음 할 일**
+1. push·dev 머지(사용자 지시): `fix/quotes-stale-v1`, `chore/yearend-2026-data`, `feat/realty-personal-tidy`
+2. `fix/flows-surging-quality` 남은 S2·S4
+3. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+4. 장기요양 시행령 공포 뒤 2027 요율 재확인
+
+**막힌 것**
+- 12-09 부동산 일반 모드 원문 프롬프트 파일을 저장소에서 찾지 못함
+
 ## 2026-12-13 — 연말정산 2026 귀속 데이터 (`chore/yearend-2026-data`, Cursor)
 **한 일**
 - `year-end-calendar.json`에 2027년(2026 귀속) `pending`. 날짜 없음. `/calendar` 1월 「아직 발표 전」
