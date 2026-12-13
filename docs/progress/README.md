@@ -2,6 +2,25 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-13 — 비즈니스 `/flows` 내가 고른 대표 (`feat/flows-business-picks`, Cursor)
+**한 일**
+- `origin/dev` `b855c00`에서 `feat/flows-business-picks`를 땀. `docs/flows-merge-log`는 따로 둠
+- 비즈니스 테마 줄에 「내가 고른 대표」 목록·삭제·`ThemePickForm`. 그룹 끝 `ThemeAddForm`은 이미 있었음
+- 구성 기업 표에 「내가 고름」 열. 고른 종목이 표에 없으면 해당 행은 「—」
+- 일반·비즈니스 × 라이트·다크 `/flows` 확인. 비즈니스 라이트에서 반도체 추가 칸에 `005930`을 넣으면 검색 결과가 뜸. 추가 클릭은 하지 않음
+- 검증 `docs/verification/2026-12-13-cursor-flows-business-picks.md`. typecheck 8/8. 커밋·push·머지 안 함
+
+**다음 할 일**
+1. `feat/flows-business-picks` 커밋·push·dev 머지(사용자 지시)
+2. 리뷰 Y2 다음 항목은 e2e 스모크. ERP는 ADR 0050 답 전까지 보류
+3. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 구성 기업 표에서 「내가 고름」이 찍힌 행은 이번 데이터에 없음. 반도체 고른 종목은 PLTR이고, 표의 삼성전자 행은 「—」
+
 ## 2026-12-13 — 관심 링크 Y1 스크롤 멈춤 (`fix/flows-surging-quality`, Cursor)
 **한 일**
 - stash `flows-watchlist-wip`를 `fix/flows-surging-quality`에 복원. ERP 작업은 `erp-desk-menus-wip`에 그대로 둠
