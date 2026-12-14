@@ -2378,6 +2378,30 @@ table tbody tr[role="button"]:hover td { background: color-mix(in srgb, var(--ac
 .practice-page.erp .practice-indicator-grid dt { color: var(--erp-label); }
 .practice-indicator-grid dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; font-weight: 650; }
 .practice-ma, .practice-band { stroke: var(--muted); stroke-width: 1.25; }
+.practice-trend { opacity: 0.12; }
+.practice-trend-up { fill: var(--tone-up); }
+.practice-trend-down { fill: var(--tone-down); }
+.practice-trend-side { fill: var(--tone-flat); }
+.practice-band-support { fill: var(--tone-down); opacity: 0.16; }
+.practice-band-resist { fill: var(--tone-up); opacity: 0.16; }
+.practice-mark { fill: var(--tone-warn); opacity: 0.14; stroke: none; }
+.practice-pick { fill: none; stroke: var(--fg); stroke-width: 1; }
+.practice-pivot-high { fill: var(--tone-up); }
+.practice-pivot-low { fill: var(--tone-down); }
+.practice-machine-line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.practice-line-up { stroke: var(--tone-up); }
+.practice-line-down { stroke: var(--tone-down); }
+.practice-user-line { stroke: var(--tone-warn); stroke-width: 1.75; }
+.practice-user-point { fill: var(--tone-warn); stroke: none; }
+.practice-vol-up { fill: var(--tone-up); }
+.practice-vol-down { fill: var(--tone-down); }
+.practice-vol-mark { stroke: var(--tone-warn); stroke-width: 1.5; }
+.learn-page { display: flex; flex-direction: column; gap: 12px; }
+.learn-lesson, .learn-quiz { display: flex; flex-direction: column; gap: 10px; }
+.learn-step, .learn-links, .learn-ohlc { margin: 0; }
+.learn-symbol, .learn-rules { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.learn-nav, .learn-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.learn-choices button[aria-pressed="true"] { outline: 2px solid var(--fg); }
 .practice-band { stroke-dasharray: 3 3; }
 .practice-up line, .practice-up rect, rect.practice-up { stroke: var(--practice-up, var(--tone-up)); fill: var(--practice-up, var(--tone-up)); }
 .practice-down line, .practice-down rect, rect.practice-down { stroke: var(--practice-down, var(--tone-down)); fill: var(--practice-down, var(--tone-down)); }

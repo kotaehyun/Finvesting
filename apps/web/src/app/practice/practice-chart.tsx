@@ -1,6 +1,6 @@
 "use client";
 
-import { bollinger, sma, toDailyBars, type PracticeSettings, type QuoteRowLike } from "@finvesting/core";
+import { bollinger, linePriceAt, sma, toDailyBars, type PracticeSettings, type QuoteRowLike, type SwingPoint } from "@finvesting/core";
 
 function formatPx(n: number, currency: string) {
   if (currency === "KRW") return Math.round(n).toLocaleString("ko-KR");
@@ -8,16 +8,43 @@ function formatPx(n: number, currency: string) {
   return n.toLocaleString("en-US", { maximumFractionDigits: 6 });
 }
 
+export type ChartBand = { kind: "support" | "resistance"; low: number; high: number };
+export type ChartLine = { from: SwingPoint; to: SwingPoint; kind?: "up" | "down" };
+export type ChartUserPoint = { index: number; price: number };
+
+export function lineOf(a: ChartUserPoint, b: ChartUserPoint): ChartLine {
+  return {
+    from: { index: a.index, date: "", price: a.price, kind: "low" },
+    to: { index: b.index, date: "", price: b.price, kind: "low" },
+  };
+}
+
+export type PracticeChartOverlay = {
+  trend?: "up" | "down" | "side" | null;
+  highs?: SwingPoint[];
+  lows?: SwingPoint[];
+  bands?: ChartBand[];
+  line?: ChartLine | null;
+  userLine?: ChartLine | null;
+  userPoints?: ChartUserPoint[];
+  selectedIndex?: number | null;
+  markDates?: string[];
+  onCandle?: (index: number) => void;
+  onPoint?: (point: ChartUserPoint) => void;
+};
+
 export function PracticeChart({
   bars,
   currency,
   settings,
   hideDates,
+  overlay,
 }: {
   bars: QuoteRowLike[];
   currency: string;
   settings: PracticeSettings;
   hideDates: boolean;
+  overlay?: PracticeChartOverlay;
 }) {
   const ohlc = toDailyBars(bars);
   const w = 720;
@@ -40,6 +67,10 @@ export function PracticeChart({
     if (b.upper != null && b.upper > hi) hi = b.upper;
     if (b.lower != null && b.lower < lo) lo = b.lower;
   }
+  for (const band of overlay?.bands ?? []) {
+    if (band.high > hi) hi = band.high;
+    if (band.low < lo) lo = band.low;
+  }
   if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo === hi) {
     lo = (lo || 0) * 0.98;
     hi = (hi || 1) * 1.02;
@@ -48,6 +79,7 @@ export function PracticeChart({
   const min = lo - span * 0.06;
   const max = hi + span * 0.06;
   const yOf = (v: number) => padT + ((max - v) / (max - min || 1)) * plotH;
+  const priceOf = (y: number) => max - ((y - padT) / plotH) * (max - min);
   const slot = plotW / Math.max(ohlc.length, 1);
   const bodyW = Math.max(2, Math.min(10, slot * 0.55));
   const first = ohlc[0];
@@ -58,6 +90,7 @@ export function PracticeChart({
   const showVolume = settings.indicators.includes("volume");
   const volumes = ohlc.map((b) => b.volume);
   const volMax = volumes.reduce<number>((m, v) => (v != null && v > m ? v : m), 0);
+  const markDates = new Set(overlay?.markDates ?? []);
 
   if (!first || !last) {
     return <p className="muted">보여 줄 봉이 없습니다.</p>;
@@ -71,14 +104,54 @@ export function PracticeChart({
     return <polyline className={cls} fill="none" points={pts.join(" ")} />;
   };
 
+  const trendPoints = (chartLine: ChartLine) => {
+    const pts: string[] = [];
+    for (let i = 0; i < ohlc.length; i++) {
+      const price = linePriceAt(chartLine.from, chartLine.to, i);
+      if (price == null || !Number.isFinite(price)) continue;
+      pts.push(`${padL + slot * i + slot / 2},${yOf(price)}`);
+    }
+    return pts.join(" ");
+  };
+
   const tone = {
     ["--practice-up" as string]: up || "var(--tone-up)",
     ["--practice-down" as string]: down || "var(--tone-down)",
   };
 
+  const pick = (event: React.MouseEvent<SVGSVGElement>) => {
+    if (!overlay?.onCandle && !overlay?.onPoint) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * w;
+    const y = ((event.clientY - rect.top) / rect.height) * h;
+    const index = Math.max(0, Math.min(ohlc.length - 1, Math.floor((x - padL) / slot)));
+    overlay.onCandle?.(index);
+    if (overlay.onPoint) {
+      const price = priceOf(y);
+      if (Number.isFinite(price)) overlay.onPoint({ index, price });
+    }
+  };
+
   return (
     <div className="practice-chart-wrap" style={tone}>
-      <svg className="hold-candle-svg practice-chart" viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`${ohlc.length}개 봉`}>
+      <svg
+        className="hold-candle-svg practice-chart"
+        viewBox={`0 0 ${w} ${h}`}
+        role="img"
+        aria-label={`${ohlc.length}개 봉`}
+        onClick={pick}
+      >
+        {overlay?.trend && <rect className={`practice-trend practice-trend-${overlay.trend}`} x={padL} y={padT} width={plotW} height={plotH} />}
+        {(overlay?.bands ?? []).map((band, i) => (
+          <rect
+            key={`${band.kind}-${i}`}
+            className={band.kind === "support" ? "practice-band-support" : "practice-band-resist"}
+            x={padL}
+            y={yOf(band.high)}
+            width={plotW}
+            height={Math.max(1, yOf(band.low) - yOf(band.high))}
+          />
+        ))}
         {ticks.map((v, i) => (
           <g key={i}>
             <line x1={padL} x2={w - padR} y1={yOf(v)} y2={yOf(v)} className="hold-candle-grid" />
@@ -94,6 +167,7 @@ export function PracticeChart({
         ))}
         {ohlc.map((b, i) => {
           const cx = padL + slot * i + slot / 2;
+          const marked = markDates.has(b.date);
           if (b.ohlcMissing) {
             return <circle key={`${b.date}-${i}`} className="hold-candle-close-dot" cx={cx} cy={yOf(b.close)} r={2.5} />;
           }
@@ -108,11 +182,38 @@ export function PracticeChart({
                 {hideDates ? "날짜 숨김" : b.date} 시 {formatPx(b.open, currency)} 고 {formatPx(b.high, currency)} 저{" "}
                 {formatPx(b.low, currency)} 종 {formatPx(b.close, currency)}
               </title>
+              {marked && <rect className="practice-mark" x={cx - slot / 2} y={padT} width={slot} height={plotH} />}
+              {overlay?.selectedIndex === i && (
+                <rect className="practice-pick" x={cx - bodyW} y={padT} width={bodyW * 2} height={plotH} />
+              )}
               <line x1={cx} x2={cx} y1={yOf(b.high)} y2={yOf(b.low)} />
               <rect x={cx - bodyW / 2} y={top} width={bodyW} height={bodyH} />
             </g>
           );
         })}
+        {(overlay?.highs ?? []).map((p) => (
+          <circle key={`h-${p.index}`} className="practice-pivot-high" cx={padL + slot * p.index + slot / 2} cy={yOf(p.price)} r={3.5} />
+        ))}
+        {(overlay?.lows ?? []).map((p) => (
+          <circle key={`l-${p.index}`} className="practice-pivot-low" cx={padL + slot * p.index + slot / 2} cy={yOf(p.price)} r={3.5} />
+        ))}
+        {overlay?.line && (
+          <polyline
+            className={`practice-machine-line ${overlay.line.kind === "up" ? "practice-line-up" : overlay.line.kind === "down" ? "practice-line-down" : ""}`}
+            fill="none"
+            points={trendPoints(overlay.line)}
+          />
+        )}
+        {overlay?.userLine && <polyline className="practice-user-line" fill="none" points={trendPoints(overlay.userLine)} />}
+        {(overlay?.userPoints ?? []).map((point, i) => (
+          <circle
+            key={`user-${i}-${point.index}`}
+            className="practice-user-point"
+            cx={padL + slot * point.index + slot / 2}
+            cy={yOf(point.price)}
+            r={4}
+          />
+        ))}
         <text x={padL} y={h - 8} className="hold-candle-axis">
           {hideDates ? "날짜 숨김" : first.date}
         </text>
@@ -133,7 +234,7 @@ export function PracticeChart({
                 return (
                   <rect
                     key={`${b.date}-${i}`}
-                    className={rising ? "practice-up" : "practice-down"}
+                    className={`${rising ? "practice-vol-up" : "practice-vol-down"}${markDates.has(b.date) ? " practice-vol-mark" : ""}`}
                     x={cx - bodyW / 2}
                     y={56 - barH}
                     width={bodyW}

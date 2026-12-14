@@ -13,13 +13,18 @@ import {
   signedPct,
   signedWon,
   sma,
+  LEARN_LESSONS,
+  judgeTrend,
+  supportResistanceBands,
+  toDailyBars,
+  trendLine,
   type PracticeSettings,
 } from "@finvesting/core";
 import { trpc } from "@/lib/trpc";
 import { useUiMode } from "@/lib/ui-mode";
 import { DataTable, type DataTableCol } from "@/components/data-table";
 import { DetailsMore } from "@/components/details-more";
-import { PracticeChart } from "./practice-chart";
+import { PracticeChart, lineOf, type ChartUserPoint } from "./practice-chart";
 
 const ACTION_LABEL = { buy: "산다", sell: "판다", hold: "기다린다" } as const;
 const FRAME_LABEL = { "1d": "일", "1w": "주", "1M": "월" } as const;
@@ -109,6 +114,11 @@ export default function PracticePage() {
   const [startDate, setStartDate] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [presetName, setPresetName] = useState("기본");
+  const [showTrend, setShowTrend] = useState(false);
+  const [draw, setDraw] = useState<ChartUserPoint[]>([]);
+  useEffect(() => {
+    setDraw([]);
+  }, [sessionId]);
   const dates = trpc.practice.startDates.useQuery(
     { instrumentId, settings },
     { enabled: instrumentId.length > 0 && settings.symbolPick === "manual" },
@@ -652,7 +662,56 @@ export default function PracticePage() {
                   </dd>
                 </div>
               </dl>
-              <PracticeChart bars={view.bars} currency={view.currency} settings={activeSettings} hideDates={hide} />
+              <label className="practice-check">
+                <input type="checkbox" checked={showTrend} onChange={(e) => setShowTrend(e.target.checked)} />
+                이 차트에서 추세 보기
+              </label>
+              <button type="button" className="practice-quiet" onClick={() => setDraw([])}>
+                그린 선 지우기
+              </button>
+              <p className="muted">두 점을 누르면 선이 생겨요. 이 선은 저장하지 않아요.</p>
+              {showTrend && (
+                <p className="muted">
+                  {LEARN_LESSONS.machineLine}. {LEARN_LESSONS.rulesNote}. 좌우 {LEARN_LESSONS.rules.pivot}봉, 띠 ±
+                  {(LEARN_LESSONS.rules.bandPct * 100).toFixed(1)}%, 닿은 횟수 {LEARN_LESSONS.rules.minTouches}번 이상. 이 구간은{" "}
+                  {judgeTrend(
+                    toDailyBars(view.bars).map((b) => ({ date: b.date, high: b.high, low: b.low, close: b.close })),
+                    LEARN_LESSONS.rules.pivot,
+                  ).trend === "up"
+                    ? "오름세"
+                    : judgeTrend(
+                          toDailyBars(view.bars).map((b) => ({ date: b.date, high: b.high, low: b.low, close: b.close })),
+                          LEARN_LESSONS.rules.pivot,
+                        ).trend === "down"
+                      ? "내림세"
+                      : "옆걸음"}
+                  로 읽어요.
+                </p>
+              )}
+              <PracticeChart
+                bars={view.bars}
+                currency={view.currency}
+                settings={activeSettings}
+                hideDates={hide}
+                overlay={(() => {
+                  const drawn = {
+                    userLine: draw.length === 2 ? lineOf(draw[0]!, draw[1]!) : null,
+                    userPoints: draw,
+                    onPoint: (point: ChartUserPoint) => setDraw((prev) => (prev.length >= 2 ? [point] : [...prev, point])),
+                  };
+                  if (!showTrend) return drawn;
+                  const bars = toDailyBars(view.bars).map((b) => ({ date: b.date, high: b.high, low: b.low, close: b.close }));
+                  const judged = judgeTrend(bars, LEARN_LESSONS.rules.pivot);
+                  return {
+                    ...drawn,
+                    trend: judged.trend,
+                    highs: judged.highs,
+                    lows: judged.lows,
+                    bands: supportResistanceBands(bars, LEARN_LESSONS.rules),
+                    line: trendLine(bars, LEARN_LESSONS.rules),
+                  };
+                })()}
+              />
               {view.actions.length > 0 && (
                 <p className="practice-last">
                   방금 {ACTION_LABEL[view.actions[view.actions.length - 1]!.action]}

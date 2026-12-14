@@ -90,3 +90,4 @@
 | 0085 | [머지 전 검사는 typecheck·단위 테스트·Playwright 스모크](./0085-e2e-smoke-check.md) | 채택 |
 | 0086 | [사업부문 키워드 「건설」은 부문 이름 전체가 같을 때만](./0086-infra-segment-construction-exact.md) | 채택 |
 | 0087 | [트레이드 훈련(복기)·주봉·설정 프리셋](./0087-trade-replay.md) | 채택 |
+| 0088 | [차트 배우기](./0088-chart-learn.md) | 채택 |

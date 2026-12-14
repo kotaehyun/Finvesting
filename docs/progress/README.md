@@ -2,6 +2,62 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-14 — 차트 복기에서 선 긋기 (`feat/chart-learn`, Cursor)
+**한 일**
+- `/practice` 진행 중 차트에 두 점을 누르면 직접 선이 생김. 「그린 선 지우기」. 점 표시. 저장하지 않음
+- 세션이 바뀌거나 「다시 고르기」하면 선이 없음. 레슨 6과 `lineOf`를 같이 씀
+- `pnpm typecheck` 8/8. 일반·비즈니스 × 라이트·다크, 390. 레슨 6 비즈니스 라이트에서 다시 그음. 검증 `docs/verification/2026-12-14-cursor-chart-learn.md`
+- 사용자 지시로 커밋. push·머지는 아직
+
+**다음 할 일**
+1. 사용자 지시가 있으면 push. 머지는 그다음
+2. 주봉·월봉을 하려면 사용자가 `DAYS_MAX`로 Yahoo·업비트 백필
+3. ERP는 ADR 0050 답 전까지 보류
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 비즈니스 390 레슨 6 그리기, 390 `/practice` `scrollWidth`, 개인 레슨 6은 이번 선 확인에서 다시 열지 않음
+
+## 2026-12-14 — 차트 선·거래량 색 (`feat/chart-learn`, Cursor)
+**한 일**
+- 거래량 막대: 오른 날 `--tone-up`, 내린 날 `--tone-down`. 캔들 색을 따로 정해도 이 토큰
+- 오름 예시선 `--tone-up`, 내림 예시선 `--tone-down`, 직접 그은 추세선 `--tone-warn`
+- `pnpm typecheck` 8/8. 일반·비즈니스 × 라이트·다크, 390. 검증 `docs/verification/2026-12-14-cursor-chart-learn.md`
+- 커밋·push·머지는 사용자 지시 전
+
+**다음 할 일**
+1. 사용자 지시가 있으면 커밋·push. 머지는 그다음
+2. 주봉·월봉을 하려면 사용자가 `DAYS_MAX`로 Yahoo·업비트 백필
+3. ERP는 ADR 0050 답 전까지 보류
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 비즈니스 390에서 레슨 6 두 점 그리기와 `/practice` 추세 보기는 이번 색 확인에서 다시 열지 않음
+
+## 2026-12-14 — 차트 배우기 (`feat/chart-learn`, Cursor)
+**한 일**
+- `dev`에서 `feat/chart-learn`. `chart-patterns.ts`: 좌우 N봉 고점·저점, 오름·내림·옆걸음, 지지·저항 띠, 추세선. 테스트 13
+- `packages/core/data/learn/lessons.json` 레슨 9개. 첫머리·끝 공통 문장. 금지어 테스트
+- `/practice/learn`: 저장된 일봉 예시. 레슨 6은 두 점 선과 기계 예시선 토글. 그린 선은 저장하지 않음. 연습은 오름·내림·옆걸음만
+- `/practice` 「이 차트에서 추세 보기」. 기계 선 문구와 규칙 값
+- `pnpm typecheck` 8/8. core 633. 일반·비즈니스 × 라이트·다크, 390. 검증 `docs/verification/2026-12-14-cursor-chart-learn.md`
+- 커밋·push·머지는 사용자 지시 전
+
+**다음 할 일**
+1. 사용자 지시가 있으면 커밋·push. 머지는 그다음
+2. 주봉·월봉을 하려면 사용자가 `DAYS_MAX`로 Yahoo·업비트 백필
+3. ERP는 ADR 0050 답 전까지 보류
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 예시 시세가 없는 화면은 이번 데이터로는 보지 않음
+
 ## 2026-12-14 — `feat/trade-replay` dev 머지 (Cursor)
 **한 일**
 - 사용자 지시로 `feat/trade-replay`를 `dev`에 `--no-ff` 머지하고 push. `origin/dev` `cd59093`

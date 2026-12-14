@@ -61,7 +61,7 @@ describe("메뉴 정의", () => {
     expect(BUSINESS_NAV).toHaveLength(7);
   });
   it("지금 있는 화면은 두 모드 중 적어도 한 곳 메뉴에 있다", () => {
-    const pages = ["/", "/timeline", "/accounts", "/settle", "/calendar", "/goals", "/holdings", "/invest", "/markets", "/flows", "/practice", "/realty", "/statements", "/fundamentals", "/profile", "/tax", "/accounting", "/news", "/opinions", "/chat", "/erp"];
+    const pages = ["/", "/timeline", "/accounts", "/settle", "/calendar", "/goals", "/holdings", "/invest", "/markets", "/flows", "/practice", "/practice/learn", "/realty", "/statements", "/fundamentals", "/profile", "/tax", "/accounting", "/news", "/opinions", "/chat", "/erp"];
     for (const p of pages) {
       const inAny = !isHiddenInMode("personal", p) || !isHiddenInMode("business", p);
       expect(inAny, p).toBe(true);
@@ -74,5 +74,10 @@ describe("메뉴 정의", () => {
   it("차트 복기는 일반 더 보기·비즈니스 투자·기업", () => {
     expect(activeNav("personal", "/practice")?.group.id).toBe("more");
     expect(activeNav("business", "/practice")?.group.id).toBe("corp");
+  });
+  it("차트 배우기는 차트 복기보다 긴 주소를 고른다", () => {
+    expect(activeNav("personal", "/practice/learn")?.item.href).toBe("/practice/learn");
+    expect(activeNav("business", "/practice/learn")?.item.label).toBe("차트 배우기");
+    expect(activeNav("personal", "/practice")?.item.href).toBe("/practice");
   });
 });
