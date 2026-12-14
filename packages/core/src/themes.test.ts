@@ -67,6 +67,17 @@ describe("matchThemesForCompany", () => {
     expect(matchThemesForCompany({ industryCode: "2629" }).themeIds).toEqual([]);
   });
 
+  it("사업부문 「건설」은 이름 전체가 같을 때만 (「건설공사」 제외)", () => {
+    expect(matchThemesForCompany({ industryCode: "2611", segments: ["반도체", "합금철", "부동산", "건설공사"] }).themeIds).not.toContain(
+      "infra",
+    );
+    expect(matchThemesForCompany({ industryCode: "2611", segments: ["건설공사"] }).themeIds).not.toContain("infra");
+    expect(matchThemesForCompany({ industryCode: null, segments: ["건설"] }).themeIds).toContain("infra");
+    expect(matchThemesForCompany({ industryCode: "41200", segments: ["건설공사"] }).themeIds).toContain("infra");
+    expect(matchThemesForCompany({ industryCode: null, segments: ["토목"] }).themeIds).toContain("infra");
+    expect(matchThemesForNews({ title: "데이터센터 건설 수주" }).themeIds).toContain("infra");
+  });
+
   it("금융 사업부문 키워드는 은행·보험·증권만 (「비금융업」·자동차 「금융」 제외)", () => {
     expect(matchThemesForCompany({ industryCode: "63120", segments: ["비금융업", "금융업"] }).themeIds).not.toContain("finance");
     expect(matchThemesForCompany({ industryCode: "30121", segments: ["차량", "금융", "기타"] }).themeIds).not.toContain("finance");

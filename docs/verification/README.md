@@ -36,7 +36,8 @@
 ✅ 실행 확인 · ⏸ 키/대상 없어 보류(코드 경로는 skip까지 확인) · ❌ 아무도 실행 안 함 · ⚠️ 실행했으나 실패
 | 항목 | 상태 | 마지막 검증 | 누가 |
 |---|---|---|---|
-| e2e 스모크·구성 기업 밖 고른 종목 (`chore/e2e-smoke`) | ✅ `pnpm check` typecheck 8/8·core 592·interop 18·e2e 4. 일반·비즈니스 × 라이트·다크 `/flows`. 비즈니스 라이트·다크 AAPL 추가·삭제. 줄 「구성 기업 밖에서 고른 종목 1개: Palantir Technologies Inc. PLTR」. 일반 390 `scrollWidth` 390. 비즈니스 390 `scrollWidth` 531(`.bshell-tree`). 「내가 고름」 데이터 행 ❌. 머지 ❌ | 2026-12-14 | Cursor |
+| 사업부문 「건설」 전체 일치 (`fix/infra-segment-construction`, ADR 0086) | ✅ core 593·typecheck 8/8·e2e 4. DB하이텍 2025 부문 「건설공사」. 일반·비즈니스 × 라이트·다크 `/flows`에서 DB하이텍은 반도체 업종 근거만. 「건설공사」 없음. 부문 이름 「건설」 저장 행 ❌. 390 ❌. 머지 ❌ | 2026-12-14 | Cursor |
+| e2e 스모크·구성 기업 밖 고른 종목 (`chore/e2e-smoke`) | ✅ `pnpm check` typecheck 8/8·core 592·interop 18·e2e 4. 일반·비즈니스 × 라이트·다크 `/flows`. 비즈니스 라이트·다크 AAPL 추가·삭제. 줄 「구성 기업 밖에서 고른 종목 1개: Palantir Technologies Inc. PLTR」. 일반 390 `scrollWidth` 390. 비즈니스 390 `scrollWidth` 531(`.bshell-tree`). 「내가 고름」 데이터 행 ❌. 머지 `77e3008` | 2026-12-14 | Cursor |
 | `/realty` 일반 모드 v2 (리뷰 12-13-2 X1·X5·X6, `fix/realty-personal-v2`) | ✅ typecheck 8/8·core 588. MutationObserver 없음. 일반 라이트·다크 × 1440·390. 요약 전월비·4묶음·이모지 0. 비즈니스 KPI·탭·이모지 유지. DB 끊김 문구 화면 ❌. 머지 후 화면 재확인 ❌ | 2026-12-13 | Cursor |
 | `pnpm install` | ✅ | 2026-09-02 | Cursor |
 | dev 머지 `feat/flows-business-picks` | ✅ 머지 전 typecheck 8/8·core 582·interop 18. `origin/dev` `3753a4e`. 머지 후 화면 재확인 ❌ | 2026-12-13 | Cursor |

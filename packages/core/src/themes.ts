@@ -171,6 +171,9 @@ function industryMatchesPrefix(code: string, prefix: string): boolean {
   return code === prefix || code.startsWith(prefix);
 }
 
+/** 사업부문 키워드 「건설」은 부문 이름 전체가 같을 때만. 「건설공사」는 부분일치로 걸리지 않는다. */
+const EXACT_SEGMENT_KEYWORDS = new Set(["건설"]);
+
 function textHasKeyword(haystack: string, keyword: string): boolean {
   const h = haystack.normalize("NFC");
   const k = keyword.normalize("NFC").trim();
@@ -184,6 +187,15 @@ function textHasKeyword(haystack: string, keyword: string): boolean {
   if (h.includes(k)) return true;
   if (base.length >= 2 && base !== k && h.includes(base)) return true;
   return false;
+}
+
+/** 사업부문 매칭. 「건설」만 이름 전체 일치, 나머지 키워드는 기존 부분일치. */
+function segmentHasKeyword(segment: string, keyword: string): boolean {
+  const k = keyword.normalize("NFC").trim();
+  if (EXACT_SEGMENT_KEYWORDS.has(k)) {
+    return segment.normalize("NFC").trim() === k;
+  }
+  return textHasKeyword(segment, keyword);
 }
 
 /** 제외어는 문장에 그대로 있을 때만(조사 제거 확장 없음). */
@@ -233,7 +245,7 @@ export function matchThemesForCompany(
     if (!hit) {
       for (const seg of segments) {
         for (const kw of theme.segmentKeywords) {
-          if (textHasKeyword(seg, kw)) {
+          if (segmentHasKeyword(seg, kw)) {
             reasons.push({ themeId: theme.id, reason: { kind: "segment", keyword: kw, segment: seg } });
             hit = true;
             break;
