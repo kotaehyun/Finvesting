@@ -47,6 +47,6 @@ Single user, fixed via `DEFAULT_USER_ID`. An empty `APP_PASSWORD` leaves the app
 `apps/web/tsconfig.json` pins `@types/react` 19 via `typeRoots` and `paths`. Mobile Expo’s `@types/react` 18 leaking through Next `styled-jsx` breaks JSX component types. Do not hide this with type assertions.
 
 ## Runtime
-- Local: `pnpm dev` (web + worker together), Docker Postgres
+- Local: `pnpm dev` (web + worker together), Docker Postgres. Pre-merge check is `pnpm check` (typecheck, core·interop tests, Playwright smoke). ADR 0085
 - Mobile: Expo Go on the same Wi-Fi, calling the MacBook's IP on port 3000. Default `pnpm dev:web` binds `127.0.0.1` only. Use `pnpm --filter @finvesting/web dev:lan` (`0.0.0.0`) for a phone. With `APP_PASSWORD` set, mobile has no login screen and the API rejects it.
 - As a service: web on Vercel/container, worker as one container, DB on Supabase/RDS — swap `DATABASE_URL` only. No hosted URL yet.

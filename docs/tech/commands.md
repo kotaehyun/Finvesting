@@ -22,6 +22,8 @@ Finvesting 모노레포에서 사용하는 개발, 데이터베이스, 워커, �
 | `pnpm typecheck` | 전체 모노레포 TypeScript 타입 검사 | `turbo run typecheck` |
 | `pnpm --filter @finvesting/core test` | Core 패키지 단위 테스트 실행 | Vitest |
 | `pnpm --filter @finvesting/interop test` | Interop 패키지 단위 테스트 실행 | Vitest |
+| `pnpm e2e` | 웹 스모크(Playwright) | DB와 `http://127.0.0.1:3000` 필요. 서버가 없으면 웹을 띄운다 |
+| `pnpm check` | 머지 전 검사 | typecheck + core·interop test + e2e |
 | `pnpm build` | 프로덕션 빌드 | |
 
 ---
@@ -180,6 +182,13 @@ pnpm --filter @finvesting/core test
 
 # Interop 파일 파서 단위 테스트 (통장/증권사 CSV, 엑셀 파서 등)
 pnpm --filter @finvesting/interop test
+
+# 웹 스모크. 관심 링크 클릭, 모드 전환 뒤 홈·/flows·/realty, 일반 모드 이모지, 비즈니스 고른 대표 추가·삭제
+# 처음 한 번: pnpm exec playwright install chromium
+pnpm e2e
+
+# 머지 전 한 줄 검사
+pnpm check
 
 # 전체 프로덕션 빌드 검증
 pnpm build
