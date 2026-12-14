@@ -3,6 +3,7 @@
  * yahoo.ts의 자동 채우기는 「마지막 저장일 이후」만 보므로, 그보다 앞의 구멍은 이 스크립트로 채운다.
  * 이미 있는 날짜는 건드리지 않는다(INSERT … ON CONFLICT DO NOTHING). 날짜는 거래소 시간대.
  * 기본은 dry-run(종목별 넣을 건수만). APPLY=1 이면 INSERT. DAYS로 기간(기본 90).
+ * DAYS 상한은 기본 365. DAYS_MAX를 주면 그 값까지(최대 3650). 실행은 사용자가 한다.
  *
  * 실행: pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-yahoo-history.ts
  * 적용: APPLY=1 pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-yahoo-history.ts
@@ -13,7 +14,8 @@ import YahooFinance from "yahoo-finance2";
 import { db, instrumentIdentifiers, quotes } from "@finvesting/db";
 
 const APPLY = process.env.APPLY === "1";
-const DAYS = Math.min(365, Math.max(1, Number(process.env.DAYS ?? 90)));
+const DAYS_CAP = Math.min(3650, Math.max(365, Number(process.env.DAYS_MAX ?? 365)));
+const DAYS = Math.min(DAYS_CAP, Math.max(1, Number(process.env.DAYS ?? 90)));
 const GAP_MS = Number(process.env.YAHOO_GAP_MS ?? 1500);
 const period1 = new Date(Date.now() - DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? String(v) : null);

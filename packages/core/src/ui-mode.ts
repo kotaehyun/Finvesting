@@ -74,6 +74,7 @@ export const PERSONAL_NAV: NavGroup[] = [
       { href: "/news", label: "뉴스" },
       { href: "/opinions", label: "오피니언" },
       { href: "/flows", label: "돈의 흐름" },
+      { href: "/practice", label: "차트 복기" },
       { href: "/realty", label: "집" },
     ],
   },
@@ -123,6 +124,7 @@ export const BUSINESS_NAV: NavGroup[] = [
       { href: "/holdings", label: "보유·체결" },
       { href: "/statements", label: "재무제표" },
       { href: "/fundamentals", label: "기업 숫자" },
+      { href: "/practice", label: "차트 복기" },
     ],
   },
   {

@@ -122,8 +122,16 @@ pnpm --filter @finvesting/worker exec tsx src/scripts/fix-asia-quote-dates.ts
 APPLY=1 pnpm --filter @finvesting/worker exec tsx src/scripts/fix-asia-quote-dates.ts
 
 # 2) 지난 일봉 구멍 채우기: Yahoo 식별자별 DAYS(기본 90)일 일봉 중 없는 날짜만 INSERT. 오늘 봉은 넣지 않음
+#    DAYS 상한은 기본 365. DAYS_MAX를 주면 그 값까지(최대 3650). 실행은 사용자가 한다.
 pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-yahoo-history.ts
 APPLY=1 pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-yahoo-history.ts
+DAYS=400 DAYS_MAX=400 APPLY=1 pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-yahoo-history.ts
+
+# 3) 업비트 지난 일봉 구멍 채우기. 공개 `GET /v1/candles/days`, count 최대 200, `to`는 그 시각 이전.
+#    이미 있는 날짜는 그대로. 오늘(한국 시간) 봉은 넣지 않음. DAYS 기본 90, 상한 기본 365, DAYS_MAX는 최대 3650.
+pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-upbit-history.ts
+APPLY=1 pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-upbit-history.ts
+DAYS=400 DAYS_MAX=400 APPLY=1 pnpm --filter @finvesting/worker exec tsx src/scripts/backfill-upbit-history.ts
 ```
 
 Windows(PowerShell)는 `$env:APPLY=1; pnpm --filter @finvesting/worker exec tsx src/scripts/…` 처럼 환경 변수를 먼저 둔다.
