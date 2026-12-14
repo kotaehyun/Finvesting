@@ -2585,6 +2585,7 @@ table tbody tr[role="button"]:hover td { background: color-mix(in srgb, var(--ac
 }
 .flows-panel h2 { margin: 0 0 10px; font-size: 15px; }
 .flows-empty { margin: 0; padding: 12px 2px; font-size: 13px; line-height: 1.45; }
+.flows-outside-picks { margin: 10px 2px 2px; font-size: 13px; line-height: 1.45; max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
 .flows-company-list, .flows-article-list {
   list-style: none;
   margin: 0 0 14px;

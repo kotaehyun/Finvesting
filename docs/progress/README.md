@@ -2,6 +2,26 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-14 — e2e 스모크와 구성 기업 밖 고른 종목 (`chore/e2e-smoke`, Cursor)
+**한 일**
+- `origin/dev` `bc1df18`에서 `chore/e2e-smoke`를 땀
+- Playwright 스모크 4개: 관심 링크 클릭, 모드 전환 뒤 홈·`/flows`·`/realty`, 일반 모드 이모지, 비즈니스 고른 대표 추가·삭제
+- 루트 `pnpm e2e`, `pnpm check` = typecheck + core·interop test + e2e. ADR 0085. `docs/tech/commands.md`
+- 비즈니스 `/flows` 표 아래, 구성 기업에 없는 고른 종목이 있을 때만 「구성 기업 밖에서 고른 종목 N개: …」
+- `pnpm check` 통과. 일반·비즈니스 × 라이트·다크 `/flows` 확인. 비즈니스 라이트·다크에서 AAPL 추가·삭제
+- 검증 `docs/verification/2026-12-14-cursor-e2e-smoke.md`. 사용자 지시로 커밋·push. 머지는 지시 전
+
+**다음 할 일**
+1. 사용자 지시가 있으면 `dev` 머지. 머지 기록은 별도 docs 브랜치 없이 머지 커밋 메시지·진행 로그
+2. ERP는 ADR 0050 답 전까지 보류
+3. 사업부문 키워드 오탐 후보(DB하이텍 「건설공사」→건설·인프라) 확인
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. Yahoo 검색 `005930` 결과는 `005930.KS`이고 DB 심볼은 `005930`이라, 그 클릭으로는 구성 기업 행의 「내가 고름」을 확인하지 못함
+
 ## 2026-12-13 — `/realty` 일반 모드 v2 (`fix/realty-personal-v2`, Cursor)
 **한 일**
 - `origin/dev` `1615e77`에서 `fix/realty-personal-v2`를 땀

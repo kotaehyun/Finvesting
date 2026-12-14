@@ -47,6 +47,6 @@
 `apps/web/tsconfig.json`은 `typeRoots`와 `paths`로 `@types/react` 19만 보게 한다. 모노레포의 모바일 Expo(`@types/react` 18)가 Next `styled-jsx`를 통해 섞이면 JSX 컴포넌트 오류가 난다. 타입 단언으로 가리지 않는다.
 
 ## 실행 형태
-- 로컬: `pnpm dev` (web + worker 동시), Docker Postgres
+- 로컬: `pnpm dev` (web + worker 동시), Docker Postgres. 머지 전 검사는 `pnpm check`(typecheck, core·interop 테스트, Playwright 스모크). ADR 0085
 - 모바일: Expo Go, 같은 Wi‑Fi에서 맥북 IP의 3000 포트 호출. 웹 기본 `pnpm dev:web`은 `127.0.0.1`만 연다. 폰에서 보려면 `pnpm --filter @finvesting/web dev:lan` (`0.0.0.0`). `APP_PASSWORD`가 있으면 모바일 로그인 화면은 없어 API가 거절한다.
 - 서비스화 시: web은 Vercel/컨테이너, worker는 컨테이너 1개(`Dockerfile`, `docker compose up worker`), DB는 Supabase/RDS — `DATABASE_URL`만 교체. 호스팅 주소는 아직 없다.

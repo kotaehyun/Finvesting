@@ -9,6 +9,8 @@ import {
   THEME_GROUP_LABEL,
   flowsCopyHasBannedPhrase,
   moneyFlowsEnabled,
+  outsideCompanyPicks,
+  outsideCompanyPicksLine,
   parseThemeKeywords,
   quoteStaleItemsMessage,
   type ThemeGroup,
@@ -528,6 +530,12 @@ export default function FlowsPage() {
       picked: picked.has(c.symbol) ? "내가 고름" : "—",
     }));
   });
+  const outsideLine = outsideCompanyPicksLine(
+    outsideCompanyPicks(
+      companyRows.map((c) => c.symbol),
+      data.themes.flatMap((t) => (t.myPicks ?? []).map((p) => ({ symbol: p.symbol, name: p.name }))),
+    ),
+  );
 
   const themeCols: DataTableCol<ThemeRow>[] = [
     { key: "groupLabel", title: "구분" },
@@ -787,6 +795,7 @@ export default function FlowsPage() {
             ) : (
               <DataTable storageKey="flows-companies" columns={companyCols} rows={companyRows} />
             )}
+            {outsideLine && <p className="muted flows-outside-picks">{outsideLine}</p>}
           </section>
         </>
       )}
