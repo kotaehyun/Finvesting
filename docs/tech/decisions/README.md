@@ -89,3 +89,4 @@
 | 0084 | [미발표 간소화 일정은 날짜를 만들지 않고, 요율 파일이 없는 해는 계산하지 않는다](./0084-year-end-pending-and-payroll-year.md) | 채택 |
 | 0085 | [머지 전 검사는 typecheck·단위 테스트·Playwright 스모크](./0085-e2e-smoke-check.md) | 채택 |
 | 0086 | [사업부문 키워드 「건설」은 부문 이름 전체가 같을 때만](./0086-infra-segment-construction-exact.md) | 채택 |
+| 0087 | [트레이드 훈련(복기)·주봉·설정 프리셋](./0087-trade-replay.md) | 채택 |

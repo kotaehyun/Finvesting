@@ -35,6 +35,9 @@
 | `investment_incomes` | 배당·이자 수취 (세금·현금흐름 양쪽에 사용). `/profile` 12는 해당 연 합만. 세율 추정·입력 UI 없음 |
 | `research_notes` | 종목 노트, 매수/매도 근거 |
 | `watchlist` | 관심 종목. `user_id` → `users.id` FK. 워커 수집 대상. 웹 검색에서 `market.watchAdd` / 목록에서 삭제 |
+| `replay_sessions` | 차트 복기 훈련 세션(ADR 0087). `user_id`·`instrument_id` FK만. `holdings`·`trades`·`transactions`와 연결하지 않음. 시작일·현금·수량·진행 봉·최대 낙폭·결과 jsonb·설정 jsonb. 마이그레이션 0014, 설정 칸은 0015 |
+| `replay_actions` | 복기 훈련의 한 행동. `session_id`·`user_id` FK. 행동·봉 날짜·체결가·체결 여부. 실제 체결과 별개 |
+| `practice_presets` | 차트 복기 설정 프리셋. `user_id` FK. `name`·`settings` jsonb·`is_default`. `(user_id, name)` 유니크. holdings·trades·transactions와 연결하지 않음. 마이그레이션 0015 |
 
 ## 재무제표·펀더멘털 (worker가 채움)
 | 테이블 | 역할 | 유니크 |

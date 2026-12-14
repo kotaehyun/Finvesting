@@ -1,0 +1,29 @@
+{
+  "defaults": {
+    "sourceTitle": "데이터 없음",
+    "sourceUrl": "",
+    "asOf": null,
+    "effectiveFrom": null,
+    "effectiveTo": null,
+    "article": null,
+    "verifiedBy": "미검증",
+    "verifiedOn": null,
+    "source": "수수료·증권거래세 원문을 이 파일에 대조하지 않음",
+    "checkedAt": null
+  },
+  "kind": "config",
+  "entries": [
+    {
+      "id": "commissionRate",
+      "value": null,
+      "unit": "ratio",
+      "note": "데이터 없음"
+    },
+    {
+      "id": "sellTaxRate",
+      "value": null,
+      "unit": "ratio",
+      "note": "데이터 없음"
+    }
+  ]
+}

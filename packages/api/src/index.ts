@@ -17,6 +17,7 @@ import { settleRouter } from "./routers/settle";
 import { calendarRouter } from "./routers/calendar";
 import { goalsRouter } from "./routers/goals";
 import { flowsRouter } from "./routers/flows";
+import { practiceRouter } from "./routers/practice";
 import { systemRouter } from "./routers/system";
 
 export const appRouter = router({
@@ -38,6 +39,7 @@ export const appRouter = router({
   calendar: calendarRouter,
   goals: goalsRouter,
   flows: flowsRouter,
+  practice: practiceRouter,
   system: systemRouter,
 });
 export type AppRouter = typeof appRouter;
