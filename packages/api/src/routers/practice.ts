@@ -12,6 +12,7 @@ import {
   startPracticeSession,
   stepPracticeSession,
 } from "../lib/practice";
+import { learnExample } from "../lib/learn";
 
 const settingsInput = z.unknown().optional();
 
@@ -19,6 +20,9 @@ export const practiceRouter = router({
   symbols: publicProcedure.input(z.object({ settings: settingsInput }).optional()).query(({ ctx, input }) =>
     listPracticeSymbols(ctx.db, input?.settings),
   ),
+  learn: publicProcedure
+    .input(z.object({ instrumentId: z.string().uuid().optional() }).optional())
+    .query(({ ctx, input }) => learnExample(ctx.db, input?.instrumentId)),
   startDates: publicProcedure
     .input(z.object({ instrumentId: z.string().uuid(), settings: settingsInput }))
     .query(({ ctx, input }) => practiceStartDates(ctx.db, input.instrumentId, input.settings)),

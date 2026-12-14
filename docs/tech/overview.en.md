@@ -22,7 +22,8 @@ A personal finance work terminal that connects scattered account, card, brokerag
 - News dashboard at `/news` (KR/global plus economy/finance/realty/markets/crypto/FX/central-bank; title, link, summary only)
 - Opinion/column dashboard at `/opinions` (KR columns, analyst takes, global opinion; title/link/summary only; no sell-side report RSS)
 - Investment dashboard at `/invest` (indices, bitcoin, commodities, FX, KOFIA investor-deposit/credit doughnut — unpaid margin is a slot unless it appears on the main HTML, Yahoo market-cap ranks for collected KR/overseas names with related news headlines, company search that adds a watchlist, holdings; links out to markets)
-- Chart replay at `/practice` (stored daily bars only; weekly and monthly bars are built from those daily bars; separate from holdings and fills; no recommendations; home use only. ADR 0087)
+- Chart replay at `/practice` (stored daily bars only; weekly and monthly bars are built from those daily bars; separate from holdings and fills; no recommendations; home use only; during a session, two clicks draw a line that is not saved. ADR 0087)
+- Chart lessons at `/practice/learn` (stored daily-bar examples; nine lessons; machine example lines are not answers; no forecast questions. ADR 0088)
 - Markets `/markets` (World Bank inflation and BIS policy-rate cells, volume heatmap, KRX flow links, crypto/FX heatmaps and news, technical analysis, company search)
 - ~~Realty `/realty`~~ **frozen** (ADR 0050). Route kept; nav and roadmap exclude it; no new features
 - Statements & audit opinion at `/statements` (`?q=` selects that ticker only when collected; otherwise official lookup links; Korea DART / US EDGAR numbers + opinion; “재무제표를 읽는 사람들” only on Korean lookups; no report body; local LLM reading)

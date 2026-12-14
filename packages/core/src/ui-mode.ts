@@ -75,6 +75,7 @@ export const PERSONAL_NAV: NavGroup[] = [
       { href: "/opinions", label: "오피니언" },
       { href: "/flows", label: "돈의 흐름" },
       { href: "/practice", label: "차트 복기" },
+      { href: "/practice/learn", label: "차트 배우기" },
       { href: "/realty", label: "집" },
     ],
   },
@@ -125,6 +126,7 @@ export const BUSINESS_NAV: NavGroup[] = [
       { href: "/statements", label: "재무제표" },
       { href: "/fundamentals", label: "기업 숫자" },
       { href: "/practice", label: "차트 복기" },
+      { href: "/practice/learn", label: "차트 배우기" },
     ],
   },
   {
@@ -179,11 +181,14 @@ export function activeNav(
   pathname: string,
 ): { group: NavGroup; item: NavLink } | null {
   const path = pathname.split(/[?#]/)[0] || "/";
+  let best: { group: NavGroup; item: NavLink } | null = null;
   for (const group of navFor(mode)) {
-    const item = group.items.find((i) => matches(path, i.href));
-    if (item) return { group, item };
+    for (const item of group.items) {
+      if (!matches(path, item.href)) continue;
+      if (!best || item.href.length > best.item.href.length) best = { group, item };
+    }
   }
-  return null;
+  return best;
 }
 
 /** 모드 메뉴에 없는 주소. 화면은 열리지만 메뉴 강조가 없다(예: 일반 모드의 /erp). */

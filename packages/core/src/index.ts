@@ -110,6 +110,8 @@ export * from "./candles";
 export * from "./indicators";
 export * from "./practice-settings";
 export * from "./trade-replay";
+export * from "./chart-patterns";
+export * from "./learn-lessons";
 export * from "./tv-holdings-symbol";
 export * from "./live-holdings";
 export * from "./quote-freshness";
