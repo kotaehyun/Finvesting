@@ -2,6 +2,24 @@
 
 최신이 위. 형식: 날짜 / 한 일 / 다음 할 일 / 막힌 것.
 
+## 2026-12-14 — `feat/trade-replay` dev 머지 (Cursor)
+**한 일**
+- 사용자 지시로 `feat/trade-replay`를 `dev`에 `--no-ff` 머지하고 push. `origin/dev` `cd59093`
+- 머지 전 커밋 `b200021`. `pnpm check`: typecheck 8/8, core 616, interop 18, e2e 4
+- 브랜치는 로컬·원격에서 삭제
+- 검증 `docs/verification/2026-12-14-cursor-trade-replay-merge.md`
+
+**다음 할 일**
+1. 주봉·월봉을 하려면 사용자가 `DAYS_MAX`로 Yahoo·업비트 백필
+2. 차트 배우기 2단계는 `feat/chart-learn`
+3. ERP는 ADR 0050 답 전까지 보류
+4. 간소화 개통 보도자료가 나오면 2027 날짜를 entries에 넣기
+5. 장기요양 시행령 공포 뒤 2027 요율 재확인
+6. worker 상시 실행·윈도우 DB 정정은 사용자
+
+**막힌 것**
+- 없음. 머지 뒤 `/practice` 화면 재확인은 하지 않음
+
 ## 2026-12-14 — 차트 복기 금액 단위 (`feat/trade-replay`, Cursor)
 **한 일**
 - `/practice` 시작 금액 입력을 천 단위 쉼표로 보여 줌. 입력 `2500000`은 `2,500,000`. 규칙 칩·행동 체결가도 쉼표
